@@ -1,0 +1,112 @@
+import React from 'react';
+import { ArrowUp, Instagram, Facebook, Linkedin } from 'lucide-react';
+import { usePageTransition } from './PageTransitionOverlay';
+import { navLinks } from './Navbar';
+
+export const Footer: React.FC = () => {
+  const { navigateWithTransition } = usePageTransition();
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleNavClick = (e: React.MouseEvent, path: string, number: string, label: string) => {
+    e.preventDefault();
+    navigateWithTransition(path, number, label);
+  };
+
+  return (
+    <footer className="w-full bg-[#000000] text-white pt-20 pb-12 px-5 sm:px-8 md:px-12 border-t border-neutral-900 relative z-20">
+      {/* Subtle blue ambient glow at top */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[1px] bg-gradient-to-r from-transparent via-[#2563EB]/25 to-transparent pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto">
+        {/* Top Row: Brand Statement + Back to Top */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-14 border-b border-neutral-900">
+          <div className="space-y-3">
+            <span className="text-2xl sm:text-4xl font-black tracking-[0.25em] uppercase text-white font-['Inter',sans-serif] block">
+              YOUMATTERS
+            </span>
+            <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] uppercase text-[#5E0ED7]">
+              CREATIVE. DIGITAL. PERFORMANCE.
+            </p>
+          </div>
+
+          <button
+            id="footer-back-to-top-btn"
+            onClick={scrollToTop}
+            className="self-start md:self-end flex items-center gap-3 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors cursor-pointer group"
+          >
+            <span>BACK TO TOP</span>
+            <div className="w-9 h-9 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7] group-hover:text-white transition-all">
+              <ArrowUp className="w-4 h-4" />
+            </div>
+          </button>
+        </div>
+
+        {/* Middle Row: Navigation Links & Social Channels */}
+        <div className="py-12 flex flex-col md:flex-row md:items-center justify-between gap-8 border-b border-neutral-900">
+          {/* Navigation Items */}
+          <nav className="flex flex-wrap gap-x-6 sm:gap-x-8 gap-y-3">
+            {navLinks.map((link) => (
+              <a
+                key={link.path}
+                href={link.path}
+                onClick={(e) => handleNavClick(e, link.path, link.number, link.label)}
+                className="text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-[#5E0ED7] transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Social Icons */}
+          <div className="flex items-center gap-6">
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7]/20">
+                <Instagram className="w-3.5 h-3.5" />
+              </div>
+              <span className="hidden sm:inline">INSTAGRAM</span>
+            </a>
+            <a
+              href="https://facebook.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7]/20">
+                <Facebook className="w-3.5 h-3.5" />
+              </div>
+              <span className="hidden sm:inline">FACEBOOK</span>
+            </a>
+            <a
+              href="https://linkedin.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7]/20">
+                <Linkedin className="w-3.5 h-3.5" />
+              </div>
+              <span className="hidden sm:inline">LINKEDIN</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Bottom Row: Legal & Brand Punchline */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold tracking-[0.25em] text-[#777777] uppercase">
+          <p>© 2026 YOUMATTERS. ALL RIGHTS RESERVED.</p>
+          <p className="text-[#B8B8B8]">WHERE LUXURY MEETS PERFORMANCE</p>
+        </div>
+      </div>
+    </footer>
+  );
+};
