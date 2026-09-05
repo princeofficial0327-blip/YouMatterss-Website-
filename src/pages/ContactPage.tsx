@@ -6,6 +6,7 @@ import { Footer } from '../components/Footer';
 import { TiltCard } from '../components/3d/TiltCard';
 import { HeavyButton } from '../components/3d/MagneticButton';
 import { usePageTransition } from '../components/PageTransitionOverlay';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ContactPageProps {
   onOpenMenu: () => void;
@@ -13,6 +14,7 @@ interface ContactPageProps {
 
 export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
   const { navigateWithTransition } = usePageTransition();
+  const { t } = useLanguage();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -20,7 +22,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
     phone: '',
     company: '',
     service: '01 BRANDING',
-    budget: '₹35,000 - ₹75,000',
+    budget: '₹30,000 - ₹45,000',
     message: '',
   });
 
@@ -48,16 +50,16 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
           <div className="flex items-center gap-3 mb-6">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
             <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-              09 / CONTACT
+              {t.contact.badge}
             </span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase text-white mb-6 font-['Inter',sans-serif]">
-            LET'S BUILD SOMETHING THAT MATTERS.
+            {t.contact.heroTitle}
           </h1>
 
           <p className="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[#B8B8B8] max-w-4xl leading-relaxed uppercase">
-            TELL US WHAT YOU'RE BUILDING, WHERE YOU WANT TO GO, AND WE'LL FIGURE OUT THE NEXT MOVE TOGETHER.
+            {t.contact.heroSubtitle}
           </p>
         </div>
       </section>
@@ -69,13 +71,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-3">
               <span className="text-xs font-mono font-black tracking-widest text-[#5E0ED7] uppercase">
-                DIRECT INTAKE
+                {t.contact.directIntake}
               </span>
               <h2 className="text-3xl sm:text-5xl font-black tracking-tight uppercase text-white">
-                WORK WITH US
+                {t.contact.workWithUs}
               </h2>
               <p className="text-xs font-black tracking-widest uppercase text-[#777777]">
-                INITIATE A STRATEGIC CONVERSATION
+                {t.contact.initiateConversation}
               </p>
             </div>
 
@@ -91,7 +93,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                 </div>
                 <div>
                   <span className="text-[10px] font-mono font-black tracking-widest text-[#777777] uppercase block">
-                    DIRECT INQUIRIES
+                    {t.contact.directInquiries}
                   </span>
                   <p className="text-sm font-black uppercase text-white tracking-wider">
                     hello@youmatters.in
@@ -168,7 +170,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                         INQUIRY RECEIVED.
                       </h3>
                       <p className="text-xs sm:text-sm text-[#B8B8B8] max-w-md mx-auto leading-relaxed font-bold uppercase tracking-wide">
-                        Thank you for reaching out to YOUMATTERS. Our strategy partners are reviewing your specifications and will respond within 24 hours.
+                        {t.contact.success}
                       </p>
                     </div>
 
@@ -197,7 +199,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                           htmlFor="contact-name"
                           className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
                         >
-                          YOUR FULL NAME *
+                          {t.contact.nameLabel} *
                         </label>
                         <input
                           id="contact-name"
@@ -215,7 +217,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                           htmlFor="contact-email"
                           className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
                         >
-                          WORK EMAIL ADDRESS *
+                          {t.contact.emailLabel} *
                         </label>
                         <input
                           id="contact-email"
@@ -236,7 +238,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                           htmlFor="contact-phone"
                           className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
                         >
-                          PHONE / WHATSAPP *
+                          {t.contact.phoneLabel} *
                         </label>
                         <input
                           id="contact-phone"
@@ -254,7 +256,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                           htmlFor="contact-company"
                           className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
                         >
-                          COMPANY / VENTURE NAME *
+                          {t.contact.companyLabel} *
                         </label>
                         <input
                           id="contact-company"
@@ -274,7 +276,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                         htmlFor="contact-service"
                         className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
                       >
-                        SERVICE OF INTEREST *
+                        {t.contact.serviceLabel} *
                       </label>
                       <select
                         id="contact-service"
@@ -295,10 +297,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                     {/* Budget Selection */}
                     <div>
                       <label className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-2">
-                        ESTIMATED MONTHLY / PROJECT BUDGET
+                        {t.contact.budgetLabel}
                       </label>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {['₹20,000 - ₹35,000', '₹35,000 - ₹75,000', '₹75,000 - ₹1,50,000', '₹1,50,000+'].map((tier) => (
+                        {['₹30,000 - ₹45,000', '₹45,000 - ₹60,000', '₹60,000 - ₹1,00,000', '₹1,00,000+'].map((tier) => (
                           <button
                             type="button"
                             key={tier}
@@ -321,7 +323,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                         htmlFor="contact-message"
                         className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
                       >
-                        TELL US WHAT YOU'RE BUILDING & WHERE YOU WANT TO GO *
+                        {t.contact.messageLabel} *
                       </label>
                       <textarea
                         id="contact-message"
@@ -340,7 +342,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                         type="submit"
                         className="w-full py-4 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.25em] uppercase shadow-xl border border-[#5E0ED7]"
                       >
-                        <span>SEND PROPOSAL BRIEF</span>
+                        <span>{t.contact.submit}</span>
                         <ArrowUpRight className="w-4 h-4 ml-1" />
                       </HeavyButton>
                     </div>

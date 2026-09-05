@@ -18,114 +18,116 @@ import { Footer } from '../components/Footer';
 import { TiltCard } from '../components/3d/TiltCard';
 import { HeavyButton } from '../components/3d/MagneticButton';
 import { usePageTransition } from '../components/PageTransitionOverlay';
+import { useLanguage } from '../context/LanguageContext';
 import { ServiceItem } from '../types';
 
 interface ExpertisePageProps {
   onOpenMenu: () => void;
 }
 
-const servicesData: ServiceItem[] = [
-  {
-    id: 'branding',
-    number: '01',
-    title: 'BRANDING',
-    description: 'Brand identity, positioning, visual identity, logo systems, brand guidelines, messaging and creative direction.',
-    deliverables: [
-      'Comprehensive Brand Strategy & Positioning Architecture',
-      'Primary & Secondary Logo Architecture Systems',
-      'Modular Design System & Color Spectrum',
-      'Typography Hierarchy & Verbal Brand Voice Guidelines',
-      'Complete Master Brand Guidelines Book',
-    ],
-    timeline: '3 - 5 WEEKS',
-    iconName: 'Compass',
-    tags: ['STRATEGY', 'IDENTITY', 'POSITIONING', 'CREATIVE DIRECTION'],
-  },
-  {
-    id: 'web-dev',
-    number: '02',
-    title: 'WEBSITE DEVELOPMENT',
-    description: 'Premium responsive websites, digital experiences, UI/UX and conversion-focused development.',
-    deliverables: [
-      'Bespoke React / Vite / Modern SPA Architecture',
-      'Sub-Second Performance & Fluid 3D Micro-interactions',
-      'Conversion Funnel Engineering & Frictionless Checkout',
-      'Mobile-First Responsive Precision Across All Viewports',
-      'Enterprise SEO Architecture & Technical Indexing',
-    ],
-    timeline: '4 - 6 WEEKS',
-    iconName: 'Code2',
-    tags: ['FULL-STACK', 'REACT', 'UI/UX', 'PERFORMANCE'],
-  },
-  {
-    id: 'social-media',
-    number: '03',
-    title: 'SOCIAL MEDIA MARKETING',
-    description: 'Content strategy, social media management, creative production, campaigns and audience growth.',
-    deliverables: [
-      'Omnichannel Editorial Narrative & Strategy',
-      'High-Impact Static & Dynamic Motion Feed Production',
-      'Active Community Cultivation & Audience Growth Engine',
-      'Influencer & Cultural Collaboration Frameworks',
-      'Performance Reporting & Iterative Trend Optimization',
-    ],
-    timeline: 'MONTHLY ENGAGEMENT',
-    iconName: 'Share2',
-    tags: ['CONTENT', 'COMMUNITY', 'CAMPAIGNS', 'AUDIENCE GROWTH'],
-  },
-  {
-    id: 'performance-marketing',
-    number: '04',
-    title: 'PERFORMANCE MARKETING',
-    description: 'Meta Ads, Google Ads, lead generation, retargeting and conversion optimization.',
-    deliverables: [
-      'Meta (Instagram/Facebook) & Google Ads Infrastructure Setup',
-      'Aggressive Multivariate Ad Creative & Hook Testing',
-      'Full-Funnel Retargeting & Custom Audience Segments',
-      'Server-Side Event Tracking (CAPI) & Pixel Instrumentation',
-      'CPA / CAC Reduction & ROAS Scaling Systems',
-    ],
-    timeline: 'MONTHLY ENGAGEMENT',
-    iconName: 'TrendingUp',
-    tags: ['META ADS', 'GOOGLE ADS', 'LEAD GEN', 'CONVERSION OPT'],
-  },
-  {
-    id: 'creative-content',
-    number: '05',
-    title: 'CREATIVE CONTENT',
-    description: 'Reels, advertising creatives, campaign concepts, promotional graphics and visual storytelling.',
-    deliverables: [
-      'High-Engagement Short-Form Reels & Commercial Formats',
-      'Bespoke Campaign Concepts & Creative Directives',
-      'Promotional 3D Graphics & Visual Storytelling Systems',
-      'Motion Design & High-Converting Paid Creative Hooks',
-      'High-Fidelity Audio Engineering & Editorial Pacing',
-    ],
-    timeline: 'BI-WEEKLY RELEASES',
-    iconName: 'Video',
-    tags: ['REELS', 'AD CREATIVES', 'CAMPAIGNS', 'STORYTELLING'],
-  },
-  {
-    id: 'digital-growth',
-    number: '06',
-    title: 'DIGITAL GROWTH',
-    description: 'Growth strategy, customer acquisition, conversion systems and performance optimization.',
-    deliverables: [
-      'Comprehensive Growth Architecture & Customer Acquisition Roadmap',
-      'Conversion Rate Optimization (CRO) & High-Velocity A/B Testing',
-      'Automated Retention Loops & Customer Lifecycle Funnels',
-      'Attribution Modeling & Executive ROI Intelligence Dashboards',
-      'Continuous Performance Optimization Systems',
-    ],
-    timeline: 'QUARTERLY CADENCE',
-    iconName: 'Cpu',
-    tags: ['ACQUISITION', 'CONVERSION', 'GROWTH STRATEGY', 'OPTIMIZATION'],
-  },
-];
-
 export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
   const { navigateWithTransition } = usePageTransition();
+  const { t } = useLanguage();
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
+
+  const servicesData: ServiceItem[] = [
+    {
+      id: 'branding',
+      number: '01',
+      title: t.expertise.brandingTitle,
+      description: t.expertise.brandingDesc,
+      deliverables: [
+        'Brand Strategy & Positioning Architecture',
+        'Primary & Secondary Logo Architecture Systems',
+        'Modular Design System & Color Spectrum',
+        'Typography Hierarchy & Brand Voice Guidelines',
+        'Complete Master Brand Guidelines Book',
+      ],
+      timeline: t.expertise.brandingTimeline,
+      iconName: 'Compass',
+      tags: ['STRATEGY', 'IDENTITY', 'POSITIONING', 'CREATIVE DIRECTION'],
+    },
+    {
+      id: 'web-dev',
+      number: '02',
+      title: t.expertise.webTitle,
+      description: t.expertise.webDesc,
+      deliverables: [
+        'Bespoke React / Vite / Modern Architecture',
+        'Sub-Second Performance & Fluid Micro-interactions',
+        'Conversion Funnel Engineering & Frictionless Flow',
+        'Mobile-First Responsive Precision Across All Viewports',
+        'Enterprise SEO Architecture & Technical Indexing',
+      ],
+      timeline: t.expertise.webTimeline,
+      iconName: 'Code2',
+      tags: ['FULL-STACK', 'REACT', 'UI/UX', 'PERFORMANCE'],
+    },
+    {
+      id: 'social-media',
+      number: '03',
+      title: t.expertise.socialTitle,
+      description: t.expertise.socialDesc,
+      deliverables: [
+        'Omnichannel Editorial Narrative & Strategy',
+        'High-Impact Static & Dynamic Motion Feed Production',
+        'Active Community Cultivation & Audience Growth Engine',
+        'Influencer & Cultural Collaboration Frameworks',
+        'Performance Reporting & Iterative Trend Optimization',
+      ],
+      timeline: t.expertise.socialTimeline,
+      iconName: 'Share2',
+      tags: ['CONTENT', 'COMMUNITY', 'CAMPAIGNS', 'AUDIENCE GROWTH'],
+    },
+    {
+      id: 'performance-marketing',
+      number: '04',
+      title: t.expertise.perfTitle,
+      description: t.expertise.perfDesc,
+      deliverables: [
+        'Meta (Instagram/Facebook) & Google Ads Infrastructure Setup',
+        'Aggressive Multivariate Ad Creative & Hook Testing',
+        'Full-Funnel Retargeting & Custom Audience Segments',
+        'Server-Side Event Tracking & Pixel Instrumentation',
+        'CPA / CAC Reduction & ROAS Scaling Systems',
+      ],
+      timeline: t.expertise.perfTimeline,
+      iconName: 'TrendingUp',
+      tags: ['META ADS', 'GOOGLE ADS', 'LEAD GEN', 'CONVERSION OPT'],
+    },
+    {
+      id: 'creative-content',
+      number: '05',
+      title: t.expertise.creativeContentTitle,
+      description: t.expertise.creativeContentDesc,
+      deliverables: [
+        'High-Engagement Short-Form Reels & Commercial Formats',
+        'Bespoke Campaign Concepts & Creative Directives',
+        'Promotional Graphics & Visual Storytelling Systems',
+        'Motion Design & High-Converting Paid Creative Hooks',
+        'High-Fidelity Audio Engineering & Editorial Pacing',
+      ],
+      timeline: t.expertise.creativeContentTimeline,
+      iconName: 'Video',
+      tags: ['REELS', 'AD CREATIVES', 'CAMPAIGNS', 'STORYTELLING'],
+    },
+    {
+      id: 'digital-growth',
+      number: '06',
+      title: t.expertise.aiTitle,
+      description: t.expertise.aiDesc,
+      deliverables: [
+        'Comprehensive Workflow & Routing Roadmap',
+        'Automated Retention Loops & Customer Lifecycle Funnels',
+        'Attribution Modeling & Executive ROI Intelligence',
+        'Smart CRM Integrations & Real-Time Sync',
+        'Continuous Performance Optimization Systems',
+      ],
+      timeline: t.expertise.aiTimeline,
+      iconName: 'Cpu',
+      tags: ['AUTOMATION', 'AI WORKFLOW', 'INTELLIGENCE', 'OPTIMIZATION'],
+    },
+  ];
 
   const getIcon = (name: string) => {
     switch (name) {
@@ -155,23 +157,23 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
           <div className="flex items-center gap-3 mb-6">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
             <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-              02 / EXPERTISE
+              {t.expertise.badge}
             </span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase text-white mb-6 font-['Inter',sans-serif]">
-            WHAT WE DO
+            {t.expertise.heroTitle}
           </h1>
 
           <div className="space-y-2">
             <p className="text-lg sm:text-2xl md:text-3xl font-black tracking-tight text-[#B8B8B8] max-w-4xl leading-snug uppercase">
-              CREATIVE THINKING.
+              {t.expertise.creativeThinking}
             </p>
             <p className="text-lg sm:text-2xl md:text-3xl font-black tracking-tight text-[#B8B8B8] max-w-4xl leading-snug uppercase">
-              DIGITAL EXECUTION.
+              {t.expertise.digitalExecution}
             </p>
             <p className="text-lg sm:text-2xl md:text-3xl font-black tracking-tight text-[#5E0ED7] max-w-4xl leading-snug uppercase">
-              PERFORMANCE THAT MATTERS.
+              {t.expertise.performanceMatters}
             </p>
           </div>
         </div>
@@ -221,7 +223,7 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
                   </div>
 
                   <div className="flex items-center justify-between text-xs font-black tracking-widest uppercase text-white group-hover:text-[#5E0ED7] transition-colors">
-                    <span>EXPLORE CAPABILITY</span>
+                    <span>{t.expertise.viewDetails}</span>
                     <div className="w-7 h-7 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7] group-hover:text-white transition-all">
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </div>
@@ -237,20 +239,20 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
       <section className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 bg-[#000000] text-center">
         <div className="max-w-4xl mx-auto space-y-6">
           <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-            ELEVATE YOUR BUSINESS
+            {t.story.nextStepBadge}
           </span>
           <h2 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase text-white">
-            READY TO ELEVATE YOUR BRAND?
+            {t.story.nextStepTitle}
           </h2>
           <p className="text-xs sm:text-sm text-[#B8B8B8] font-bold tracking-wider uppercase max-w-xl mx-auto">
-            Discuss your requirements with our creative strategists and performance engineers.
+            {t.story.nextStepDesc}
           </p>
           <div className="pt-4 flex justify-center">
             <HeavyButton
-              onClick={() => navigateWithTransition('/contact', '08', 'CONTACT')}
+              onClick={() => navigateWithTransition('/contact', '08', t.nav.contact)}
               className="px-8 py-4 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.25em] uppercase border border-[#5E0ED7]"
             >
-              <span>WORK WITH US</span>
+              <span>{t.expertise.workWithUs}</span>
               <ArrowUpRight className="w-4 h-4 ml-1" />
             </HeavyButton>
           </div>
@@ -272,7 +274,7 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
               <button
                 onClick={() => setSelectedService(null)}
                 className="absolute top-6 right-6 w-9 h-9 rounded-full border border-neutral-800 bg-[#080808] flex items-center justify-center text-white hover:bg-[#5E0ED7] hover:border-[#5E0ED7] transition-all cursor-pointer"
-                aria-label="Close modal"
+                aria-label={t.expertise.closeDetails}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -283,7 +285,7 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
                   {selectedService.number}
                 </span>
                 <span className="text-xs font-black tracking-widest uppercase text-[#777777]">
-                  DEEP DIVE SPECIFICATION
+                  {t.expertise.deliverablesLabel}
                 </span>
               </div>
 
@@ -297,7 +299,7 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
               {/* Deliverables List */}
               <div className="space-y-4 mb-8">
                 <h4 className="text-xs font-mono font-black tracking-widest text-[#5E0ED7] uppercase">
-                  CORE DELIVERABLES & OUTCOMES
+                  {t.expertise.deliverablesLabel}
                 </h4>
                 <div className="space-y-2.5">
                   {selectedService.deliverables.map((item, idx) => (
@@ -315,18 +317,18 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
               <div className="pt-6 border-t border-neutral-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#777777] uppercase">
                   <Clock className="w-4 h-4 text-[#5E0ED7]" />
-                  <span>EXPECTED TIMELINE: {selectedService.timeline}</span>
+                  <span>{t.expertise.timelineLabel}: {selectedService.timeline}</span>
                 </div>
 
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                   <HeavyButton
                     onClick={() => {
                       setSelectedService(null);
-                      navigateWithTransition('/contact', '08', 'CONTACT');
+                      navigateWithTransition('/contact', '08', t.nav.contact);
                     }}
                     className="w-full sm:w-auto px-6 py-3 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.2em] uppercase border border-[#5E0ED7]"
                   >
-                    <span>REQUEST THIS SERVICE</span>
+                    <span>{t.expertise.workWithUs}</span>
                     <ArrowUpRight className="w-4 h-4 ml-1" />
                   </HeavyButton>
                 </div>

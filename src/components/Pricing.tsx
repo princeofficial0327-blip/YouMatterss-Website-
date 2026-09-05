@@ -1,212 +1,286 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, ArrowUpRight } from 'lucide-react';
-import { PricingPlan } from '../types';
+import { Check, ArrowUpRight, Star } from 'lucide-react';
 import { usePageTransition } from './PageTransitionOverlay';
-
-const plans: PricingPlan[] = [
-  {
-    id: 'starter',
-    name: 'STARTER',
-    price: '₹10,000',
-    period: '/ MONTH',
-    description: 'For businesses beginning their digital journey.',
-    features: [
-      'Social media strategy',
-      '12 social media creatives',
-      'Basic content planning',
-      'Profile optimization',
-      'Monthly performance review',
-      'Basic creative support',
-    ],
-    cta: 'START WITH US ↗',
-    popular: false,
-  },
-  {
-    id: 'growth',
-    name: 'GROWTH',
-    price: '₹20,000',
-    period: '/ MONTH',
-    description: 'For businesses ready to build a consistent and stronger digital presence.',
-    features: [
-      'Everything in Starter',
-      '20 social media creatives',
-      'Reels / short-form content',
-      'Content strategy',
-      'Audience growth strategy',
-      'Campaign creative',
-      'Monthly analytics',
-      'Growth consultation',
-    ],
-    cta: 'CHOOSE GROWTH ↗',
-    popular: true,
-  },
-  {
-    id: 'scale',
-    name: 'SCALE',
-    price: '₹35,000',
-    period: '/ MONTH',
-    description: 'For businesses serious about aggressive digital growth.',
-    features: [
-      'Everything in Growth',
-      'Performance marketing strategy',
-      'Meta Ads management',
-      'Lead generation campaigns',
-      'Advanced creative production',
-      'Conversion optimization',
-      'Funnel strategy',
-      'Detailed monthly reporting',
-      'Strategy consultation',
-    ],
-    cta: "LET'S SCALE ↗",
-    popular: false,
-  },
-];
+import { useCurrency } from '../context/CurrencyContext';
+import { useLanguage } from '../context/LanguageContext';
 
 interface PricingProps {
-  onSelectPlan: (planName: string) => void;
+  onSelectPlan?: (planName: string) => void;
 }
 
 export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
-  const { transitionTo } = usePageTransition();
+  const { navigateWithTransition } = usePageTransition();
+  const { planPrices, countryConfig } = useCurrency();
+  const { t } = useLanguage();
+  const [activeCategory, setActiveCategory] = useState<'marketing' | 'websites'>('marketing');
 
-  const handleSelect = (planName: string) => {
-    onSelectPlan(planName);
-    transitionTo('#contact', `PLAN: ${planName}`);
+  const handlePlanClick = (planId: string, name: string, price: string) => {
+    if (onSelectPlan) {
+      onSelectPlan(`${name} (${price})`);
+    } else {
+      sessionStorage.setItem('selectedPlan', `${name} (${price})`);
+      navigateWithTransition(`/checkout?plan=${planId}`, '05', name);
+    }
   };
 
+  const marketingPlans = [
+    {
+      id: 'welcome',
+      number: '01',
+      name: 'WELCOME PLAN',
+      badge: t.pricing.entryBadge,
+      price: planPrices.welcome.formatted,
+      description: t.pricing.welcomeSubtitle,
+      features: t.pricing.welcomeServices,
+      cta: 'SELECT WELCOME PLAN ↗',
+      popular: false,
+      flagship: false,
+    },
+    {
+      id: 'saga',
+      number: '02',
+      name: 'SAGA PLAN',
+      badge: t.pricing.popularBadge,
+      price: planPrices.saga.formatted,
+      description: t.pricing.sagaSubtitle,
+      features: t.pricing.sagaServices,
+      cta: 'CHOOSE SAGA PLAN ↗',
+      popular: true,
+      flagship: false,
+    },
+    {
+      id: 'pro-max',
+      number: '03',
+      name: 'PRO PLAN',
+      badge: t.pricing.flagshipBadge,
+      price: planPrices.proMax.formatted,
+      description: t.pricing.proMaxSubtitle,
+      features: t.pricing.proMaxServices,
+      cta: 'SELECT PRO PLAN ↗',
+      popular: false,
+      flagship: true,
+    },
+  ];
+
+  const websitePlans = [
+    {
+      id: 'basic-website',
+      number: '01',
+      name: 'BASIC WEBSITE',
+      badge: t.pricing.entryBadge,
+      price: planPrices.basicWeb.formatted,
+      description: 'Single-page luxury landing architecture engineered for maximum conversion speed.',
+      features: [
+        'Single-page luxury landing architecture',
+        'Mobile, tablet and desktop responsive',
+        'Smooth micro-interactions & entrance physics',
+        'Contact form + WhatsApp direct CTA',
+        'Fast CDN cloud hosting configuration',
+        'Essential on-page meta tags & SEO',
+      ],
+      cta: 'SELECT BASIC WEBSITE ↗',
+      popular: false,
+      flagship: false,
+    },
+    {
+      id: 'business-website',
+      number: '02',
+      name: 'BUSINESS WEBSITE',
+      badge: t.pricing.popularBadge,
+      price: planPrices.businessWeb.formatted,
+      description: '4-6 page bespoke brand infrastructure engineered for established presence.',
+      features: [
+        '4-6 bespoke designed corporate pages',
+        'True glassmorphism & 3D tilt interactions',
+        'Custom corporate inquiry funnel',
+        'Advanced performance optimization (95+ PageSpeed)',
+        'Domain setup + SSL certification',
+        'CMS readiness for effortless updates',
+      ],
+      cta: 'SELECT BUSINESS WEBSITE ↗',
+      popular: true,
+      flagship: false,
+    },
+    {
+      id: 'ecommerce-website',
+      number: '03',
+      name: 'E-COMMERCE WEBSITE',
+      badge: t.pricing.flagshipBadge,
+      price: planPrices.ecommerceWeb.formatted,
+      description: 'Full-scale luxury digital flagship store with seamless international checkout.',
+      features: [
+        'Full catalog management & payment gateway',
+        'Cart, checkout, and inventory synchronization',
+        'Multi-currency support architecture',
+        'International checkout & tax calculations',
+        'Automated customer email dispatches',
+        'Security hardening & SSL infrastructure',
+      ],
+      cta: 'SELECT E-COMMERCE WEBSITE ↗',
+      popular: false,
+      flagship: true,
+    },
+  ];
+
+  const currentPlans = activeCategory === 'marketing' ? marketingPlans : websitePlans;
+
   return (
-    <section id="pricing" className="w-full bg-white py-20 sm:py-28 md:py-36 px-5 sm:px-8 md:px-12 border-b border-neutral-200">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 sm:pb-16 border-b border-neutral-300">
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="w-2 h-2 rounded-full bg-[#5E0ED7]" />
-              <span className="text-xs font-semibold tracking-widest uppercase text-neutral-500">
-                TRANSPARENT ENGAGEMENT
+    <section id="pricing-section" className="w-full bg-[#000000] py-24 sm:py-32 px-5 sm:px-8 md:px-12 relative overflow-hidden border-b border-white/10">
+      {/* Ambient background glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-[#5E0ED7]/[0.08] rounded-full blur-[150px] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="space-y-4 max-w-2xl">
+            <div className="flex items-center gap-3">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
+              <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
+                {t.pricing.badge}
               </span>
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-6xl font-semibold tracking-tight uppercase text-black">
-              SIMPLE PLANS. SERIOUS GROWTH.
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase text-white leading-tight font-['Inter',sans-serif]">
+              {t.pricing.title}
             </h2>
+            <p className="text-xs sm:text-sm font-bold text-[#B8B8B8] uppercase tracking-wider">
+              {t.pricing.countryNotice} {countryConfig.countryName} ({countryConfig.currency} {countryConfig.symbol})
+            </p>
           </div>
-          <p className="max-w-md text-xs sm:text-sm font-semibold tracking-wider uppercase text-neutral-600 leading-relaxed">
-            PREDICTABLE MONTHLY COMMITMENTS BACKED BY MEASURABLE EXECUTION AND METRICS.
-          </p>
+
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            {/* Category Toggle Tabs */}
+            <div className="p-1 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-xl flex items-center gap-1">
+              <button
+                type="button"
+                id="toggle-marketing-plans"
+                onClick={() => setActiveCategory('marketing')}
+                className={`px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-black uppercase tracking-wider transition-all cursor-pointer ${
+                  activeCategory === 'marketing'
+                    ? 'bg-[#5E0ED7] text-white shadow-[0_0_20px_rgba(94,14,215,0.4)]'
+                    : 'text-[#B8B8B8] hover:text-white'
+                }`}
+              >
+                MARKETING PLANS (3)
+              </button>
+              <button
+                type="button"
+                id="toggle-website-plans"
+                onClick={() => setActiveCategory('websites')}
+                className={`px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-black uppercase tracking-wider transition-all cursor-pointer ${
+                  activeCategory === 'websites'
+                    ? 'bg-[#5E0ED7] text-white shadow-[0_0_20px_rgba(94,14,215,0.4)]'
+                    : 'text-[#B8B8B8] hover:text-white'
+                }`}
+              >
+                WEBSITES (3)
+              </button>
+            </div>
+
+            <button
+              onClick={() => navigateWithTransition('/pricing', '06', 'PRICING')}
+              className="px-6 py-3 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7] text-white text-xs font-black tracking-[0.2em] uppercase border border-white/10 cursor-pointer transition-colors whitespace-nowrap"
+            >
+              <span>VIEW FULL SPECS</span>
+              <ArrowUpRight className="w-3.5 h-3.5 ml-1.5 inline-block text-[#5E0ED7]" />
+            </button>
+          </div>
         </div>
 
-        {/* 3 Cards Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-14 sm:mt-20">
-          {plans.map((plan, idx) => (
+        {/* Pricing Cards Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+          {currentPlans.map((plan) => (
             <motion.div
-              key={plan.id}
-              id={`pricing-card-${plan.id}`}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ delay: idx * 0.12, duration: 0.5 }}
-              whileHover={{ y: -6 }}
-              className={`p-8 sm:p-10 flex flex-col justify-between relative transition-all duration-300 ${
-                plan.popular
-                  ? 'bg-black text-white shadow-2xl ring-2 ring-[#5E0ED7]'
-                  : 'bg-[#FBFBFC] text-black border border-neutral-200 hover:border-black'
+              key={`${activeCategory}-${plan.id}`}
+              whileHover={{ y: -6, scale: 1.01 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              className={`p-7 sm:p-9 flex flex-col justify-between transition-all duration-300 relative group cursor-default select-none ${
+                plan.flagship
+                  ? 'bg-[rgba(255,255,255,0.045)] border-2 border-[#5E0ED7] shadow-[0_20px_60px_rgba(94,14,215,0.3)] rounded-[32px]'
+                  : plan.popular
+                  ? 'bg-[rgba(255,255,255,0.038)] border border-[#5E0ED7]/80 hover:border-[#5E0ED7] shadow-[0_20px_60px_rgba(0,0,0,0.40)] rounded-[28px]'
+                  : 'bg-[rgba(255,255,255,0.035)] border border-white/10 hover:border-white/20 shadow-[0_20px_60px_rgba(0,0,0,0.40)] rounded-[24px]'
               }`}
+              style={{
+                backdropFilter: 'blur(20px)',
+                WebkitBackdropFilter: 'blur(20px)',
+              }}
             >
-              {/* Most Popular Badge */}
-              {plan.popular && (
-                <div className="absolute -top-3.5 right-8 bg-[#5E0ED7] text-white text-[10px] font-semibold tracking-widest uppercase px-3 py-1 rounded-full shadow-sm">
-                  MOST POPULAR
+              {plan.flagship && (
+                <div className="absolute top-0 right-8 -translate-y-1/2 px-4 py-1.5 bg-[#5E0ED7] text-white text-[10px] font-mono font-black tracking-[0.25em] uppercase rounded-full shadow-lg flex items-center gap-1.5">
+                  <Star className="w-3 h-3 fill-white" />
+                  <span>{plan.badge}</span>
+                </div>
+              )}
+
+              {plan.popular && !plan.flagship && (
+                <div className="absolute top-0 right-8 -translate-y-1/2 px-4 py-1.5 bg-white/[0.08] text-white text-[10px] font-mono font-black tracking-[0.2em] uppercase rounded-full backdrop-blur-md border border-[#5E0ED7] shadow-lg">
+                  <span>{plan.badge}</span>
                 </div>
               )}
 
               <div>
-                {/* Plan Header */}
-                <div className="mb-6">
-                  <span className={`text-xs font-semibold tracking-widest uppercase ${plan.popular ? 'text-purple-300' : 'text-neutral-500'}`}>
-                    PACKAGE 0{idx + 1}
+                <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
+                  <span className="text-xs font-mono font-black text-[#5E0ED7] tracking-widest">
+                    PACKAGE #{plan.number}
                   </span>
-                  <h3 className="text-2xl font-semibold tracking-wider uppercase mt-1">
-                    {plan.name}
-                  </h3>
-                  <p className={`text-xs mt-2 normal-case font-normal ${plan.popular ? 'text-neutral-300' : 'text-neutral-600'}`}>
-                    {plan.description}
-                  </p>
+                  <span className="text-[10px] font-mono font-bold text-[#B8B8B8] uppercase tracking-wider px-3 py-1 bg-white/[0.04] rounded-full border border-white/10">
+                    {plan.badge}
+                  </span>
                 </div>
 
-                {/* Price Display */}
-                <div className="pb-8 mb-8 border-b border-neutral-200/40">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl sm:text-4xl font-semibold tracking-tight">
-                      {plan.price}
-                    </span>
-                    <span className={`text-xs font-semibold uppercase tracking-wider ${plan.popular ? 'text-neutral-400' : 'text-neutral-500'}`}>
-                      {plan.period}
-                    </span>
-                  </div>
+                <h3 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-white mb-2 font-['Inter',sans-serif]">
+                  {plan.name}
+                </h3>
+                <p className="text-xs font-bold text-[#5E0ED7] uppercase mb-6 tracking-wide leading-relaxed">
+                  {plan.description}
+                </p>
+
+                <div className="flex flex-col mb-8 pb-6 border-b border-white/10">
+                  <span className="text-4xl sm:text-5xl font-black tracking-tight text-white font-['Inter',sans-serif]">
+                    {plan.price}
+                  </span>
+                  <span className="text-[10px] font-mono font-bold text-[#777777] uppercase tracking-widest mt-1">
+                    PRICE CONFIGURED FOR {countryConfig.countryName.toUpperCase()}
+                  </span>
                 </div>
 
-                {/* Features List */}
-                <ul className="space-y-3.5 mb-10">
+                <div className="space-y-3 mb-10">
+                  <span className="text-[10px] font-mono font-black tracking-widest text-[#777777] uppercase block">
+                    SERVICES INCLUDED ({plan.features.length}):
+                  </span>
                   {plan.features.map((feature, fIdx) => (
-                    <li key={fIdx} className="flex items-start gap-3 text-xs sm:text-sm normal-case font-normal">
-                      <span className={`mt-0.5 p-0.5 rounded-full shrink-0 ${plan.popular ? 'text-[#5E0ED7] bg-white' : 'text-white bg-[#5E0ED7]'}`}>
-                        <Check className="w-3 h-3 stroke-[3]" />
-                      </span>
-                      <span className={plan.popular ? 'text-neutral-200' : 'text-neutral-700'}>
+                    <div key={fIdx} className="flex items-start gap-3 text-xs">
+                      <Check className="w-4 h-4 text-[#5E0ED7] shrink-0 mt-0.5" />
+                      <span className="text-[#B8B8B8] font-bold uppercase tracking-wide leading-snug">
                         {feature}
                       </span>
-                    </li>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
 
-              {/* Button */}
-              <button
-                id={`choose-plan-${plan.id}`}
-                onClick={() => handleSelect(`${plan.name} Plan (${plan.price})`)}
-                className={`w-full py-4 px-6 text-xs font-semibold tracking-widest uppercase flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer active:scale-98 ${
-                  plan.popular
-                    ? 'bg-[#5E0ED7] text-white hover:bg-[#4d0bb5]'
-                    : 'bg-black text-white hover:bg-[#5E0ED7]'
-                }`}
-              >
-                <span>{plan.cta}</span>
-              </button>
+              <div className="pt-6 border-t border-white/10">
+                <button
+                  id={`btn-select-plan-${plan.id}`}
+                  onClick={() => handlePlanClick(plan.id, plan.name, plan.price)}
+                  className={`w-full py-4 text-xs font-black tracking-[0.2em] uppercase flex items-center justify-center gap-2 transition-all rounded-full border cursor-pointer active:scale-95 ${
+                    plan.flagship
+                      ? 'bg-[#5E0ED7] hover:bg-[#4e09b5] text-white border-[#5E0ED7] shadow-[0_8px_25px_rgba(94,14,215,0.4)]'
+                      : plan.popular
+                      ? 'bg-[#5E0ED7]/90 hover:bg-[#5E0ED7] text-white border-[#5E0ED7]'
+                      : 'bg-white/[0.04] hover:bg-[#5E0ED7] hover:border-[#5E0ED7] text-white border-white/10'
+                  }`}
+                >
+                  <span>{plan.cta}</span>
+                  <ArrowUpRight className="w-4 h-4 ml-1" />
+                </button>
+              </div>
             </motion.div>
           ))}
         </div>
-
-        {/* Custom Project Box */}
-        <motion.div
-          id="custom-project-card"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mt-12 p-8 sm:p-10 bg-neutral-50 border border-neutral-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-        >
-          <div>
-            <span className="text-xs font-semibold tracking-widest text-[#5E0ED7] uppercase block mb-1">
-              CUSTOM BUILDS & SPECIAL VENTURES
-            </span>
-            <h4 className="text-lg sm:text-xl font-semibold uppercase tracking-wider text-black">
-              NEED A WEBSITE, BRAND IDENTITY OR CUSTOM CAMPAIGN?
-            </h4>
-            <p className="text-xs sm:text-sm font-semibold tracking-widest uppercase text-neutral-600 mt-1">
-              TELL US WHAT YOU'RE BUILDING.
-            </p>
-          </div>
-
-          <button
-            id="quote-custom-btn"
-            onClick={() => handleSelect('Custom Project / Campaign')}
-            className="inline-flex items-center gap-2 py-3.5 px-6 bg-black text-white hover:bg-[#5E0ED7] text-xs font-semibold tracking-widest uppercase transition-colors shrink-0 cursor-pointer group"
-          >
-            <span>GET A CUSTOM QUOTE</span>
-            <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </button>
-        </motion.div>
       </div>
     </section>
   );
 };
+

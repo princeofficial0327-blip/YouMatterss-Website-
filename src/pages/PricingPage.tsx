@@ -1,358 +1,479 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Check, ArrowUpRight, Globe, TrendingUp, Sparkles, ShoppingBag } from 'lucide-react';
+import { Check, ArrowUpRight, Sparkles, Globe, ShieldCheck, Star, Clock } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { TiltCard } from '../components/3d/TiltCard';
 import { HeavyButton } from '../components/3d/MagneticButton';
 import { usePageTransition } from '../components/PageTransitionOverlay';
+import { useCurrency } from '../context/CurrencyContext';
+import { useLanguage } from '../context/LanguageContext';
+import { CountryCurrencySelector } from '../components/CountryCurrencySelector';
+import { isOfferActive, isOfferClaimed, calculateDiscount, claimOffer } from '../config/offer';
+import { formatPrice } from '../config/pricing';
 
 interface PricingPageProps {
   onOpenMenu: () => void;
 }
 
-interface PlanItem {
-  id: string;
-  number: string;
-  name: string;
-  price: string;
-  period: string;
-  positioning: string;
-  speciality: string;
-  specialityLabel: string;
-  deliverables: string[];
-  cta: string;
-  popular?: boolean;
-}
-
-// Category 1: Digital Growth Plans (Retained monthly scale plans)
-const digitalGrowthPlans: PlanItem[] = [
-  {
-    id: 'starter',
-    number: '01',
-    name: 'STARTER',
-    price: '₹10,000',
-    period: '/ MONTH',
-    positioning: 'FOR BUSINESSES BEGINNING THEIR DIGITAL JOURNEY.',
-    speciality: 'Establish your brand foundation with focused creative assets and initial audience reach.',
-    specialityLabel: 'BEST FOR EARLY STAGE',
-    deliverables: [
-      'Social media strategic foundation',
-      '12 high-impact social media creatives',
-      'Basic monthly content planning & schedule',
-      'Profile optimization & digital touchpoints',
-      'Monthly performance review & insights',
-      'Dedicated creative account producer',
-    ],
-    cta: 'START WITH US',
-  },
-  {
-    id: 'growth',
-    number: '02',
-    name: 'GROWTH',
-    price: '₹20,000',
-    period: '/ MONTH',
-    positioning: 'FOR BUSINESSES READY TO BUILD A STRONGER DIGITAL PRESENCE.',
-    speciality: 'Our premier recurring engine combining luxury visuals, short-form video, and active audience expansion.',
-    specialityLabel: 'MOST POPULAR GROWTH',
-    deliverables: [
-      'Everything in Starter tier',
-      '20 high-conversion social media creatives',
-      'Reels & short-form video production',
-      'Omnichannel content calendar & hooks',
-      'Audience growth & engagement strategy',
-      'Campaign creative & visual branding',
-      'Bi-weekly performance analytics',
-      'Monthly strategic growth consultation',
-    ],
-    popular: true,
-    cta: 'CHOOSE GROWTH',
-  },
-  {
-    id: 'scale',
-    number: '03',
-    name: 'SCALE',
-    price: '₹35,000',
-    period: '/ MONTH',
-    positioning: 'FOR BUSINESSES SERIOUS ABOUT AGGRESSIVE DIGITAL GROWTH.',
-    speciality: 'High-intensity performance marketing and conversion optimization designed to capture market dominance.',
-    specialityLabel: 'BEST FOR AGGRESSIVE SCALE',
-    deliverables: [
-      'Everything in Growth tier',
-      'Performance marketing strategy',
-      'Meta Ads management & creative scaling',
-      'Lead generation campaign funnels',
-      'Advanced creative production & hooks',
-      'Conversion rate optimization (CRO)',
-      'Full-funnel retargeting architecture',
-      'Detailed monthly attribution reporting',
-      'Direct partner & strategy lead access',
-    ],
-    cta: "LET'S SCALE",
-  },
-];
-
-// Category 2: Website Development Plans (New One-Time Project Pricing)
-const websitePlans: PlanItem[] = [
-  {
-    id: 'basic-website',
-    number: '01',
-    name: 'BASIC WEBSITE',
-    price: '₹30,000',
-    period: 'ONE-TIME PROJECT',
-    positioning: 'FOR INDIVIDUALS, STARTUPS AND SMALL BUSINESSES THAT NEED A PROFESSIONAL DIGITAL PRESENCE.',
-    speciality: 'A clean, premium and responsive website designed to establish your brand online.',
-    specialityLabel: 'BEST FOR STARTUPS & SMALL BUSINESSES',
-    deliverables: [
-      'Up to 5 pages',
-      'Premium responsive design',
-      'Mobile optimization',
-      'Desktop optimization',
-      'Contact form',
-      'WhatsApp integration',
-      'Basic SEO setup',
-      'Social media integration',
-      'Fast-loading structure',
-      'Basic animations',
-      'Professional typography',
-      'Deployment assistance',
-    ],
-    cta: 'BUILD MY WEBSITE',
-  },
-  {
-    id: 'business-website',
-    number: '02',
-    name: 'BUSINESS WEBSITE',
-    price: '₹45,000',
-    period: 'ONE-TIME PROJECT',
-    positioning: 'FOR BUSINESSES THAT NEED A STRONGER BRAND EXPERIENCE AND A WEBSITE DESIGNED TO GENERATE LEADS.',
-    speciality: 'A premium multi-page business website combining strong branding, modern UX and conversion-focused design.',
-    specialityLabel: 'BEST FOR GROWING BUSINESSES',
-    deliverables: [
-      'Up to 10 pages',
-      'Premium custom UI/UX',
-      'Fully responsive design',
-      'Advanced animations',
-      'Framer Motion interactions',
-      'Contact forms',
-      'WhatsApp integration',
-      'Lead-generation sections',
-      'Basic SEO setup',
-      'Google Maps integration',
-      'Social media integration',
-      'Analytics integration',
-      'Performance optimization',
-      'Deployment assistance',
-    ],
-    popular: true,
-    cta: 'BUILD MY BUSINESS WEBSITE',
-  },
-  {
-    id: 'ecommerce-website',
-    number: '03',
-    name: 'E-COMMERCE WEBSITE',
-    price: '₹60,000',
-    period: 'ONE-TIME PROJECT',
-    positioning: 'FOR BUSINESSES READY TO SELL PRODUCTS ONLINE WITH A PROFESSIONAL DIGITAL STORE.',
-    speciality: 'A complete e-commerce experience designed around products, customers, conversion and growth.',
-    specialityLabel: 'BEST FOR ONLINE STORES',
-    deliverables: [
-      'Custom e-commerce design',
-      'Product catalogue',
-      'Product detail pages',
-      'Shopping cart',
-      'Checkout experience',
-      'Payment gateway integration',
-      'Order management structure',
-      'Customer account functionality',
-      'Mobile optimization',
-      'Desktop optimization',
-      'Search functionality',
-      'Product filtering',
-      'WhatsApp integration',
-      'Basic SEO setup',
-      'Analytics integration',
-      'Performance optimization',
-      'Deployment assistance',
-    ],
-    cta: 'BUILD MY STORE',
-  },
-];
-
 export const PricingPage: React.FC<PricingPageProps> = ({ onOpenMenu }) => {
+  const [searchParams] = useSearchParams();
   const { navigateWithTransition } = usePageTransition();
+  const { selectedCountry, countryConfig, planPrices, availableCountries, setCountry } = useCurrency();
+  const { t } = useLanguage();
 
-  const handleSelectPlan = (planName: string, price: string) => {
-    navigateWithTransition('/contact', '07', `INQUIRE: ${planName} (${price})`);
+  // Check if user claimed offer or query param ?offer=active is passed
+  const [offerActive, setOfferActive] = useState(() => {
+    return isOfferClaimed() || searchParams.get('offer') === 'active';
+  });
+  const [activeCategory, setActiveCategory] = useState<'all' | 'growth' | 'websites'>('all');
+
+  useEffect(() => {
+    if (searchParams.get('offer') === 'active') {
+      claimOffer();
+      setOfferActive(true);
+    }
+  }, [searchParams]);
+
+  const handleSelectPlan = (planId: string) => {
+    navigateWithTransition(`/checkout?plan=${planId}`, '05', t.checkout.orderSummary);
   };
+
+  // Primary Main Plans Configuration
+  const primaryPlans = [
+    {
+      id: 'welcome',
+      number: '01',
+      name: t.pricing.welcomeName,
+      badge: t.pricing.entryBadge,
+      rawPrice: planPrices.welcome.raw,
+      priceFormatted: planPrices.welcome.formatted,
+      positioning: t.pricing.welcomeSubtitle,
+      services: t.pricing.welcomeServices,
+      cta: t.pricing.selectWelcome,
+      popular: false,
+      flagship: false,
+      accentGlow: 'from-white/[0.04] to-transparent',
+    },
+    {
+      id: 'saga',
+      number: '02',
+      name: t.pricing.sagaName,
+      badge: t.pricing.popularBadge,
+      rawPrice: planPrices.saga.raw,
+      priceFormatted: planPrices.saga.formatted,
+      positioning: t.pricing.sagaSubtitle,
+      services: t.pricing.sagaServices,
+      cta: t.pricing.chooseSaga,
+      popular: true,
+      flagship: false,
+      accentGlow: 'from-[#5E0ED7]/[0.12] to-transparent',
+    },
+    {
+      id: 'pro-max',
+      number: '03',
+      name: t.pricing.proMaxName,
+      badge: t.pricing.flagshipBadge,
+      rawPrice: planPrices.proMax.raw,
+      priceFormatted: planPrices.proMax.formatted,
+      positioning: t.pricing.proMaxSubtitle,
+      services: t.pricing.proMaxServices,
+      cta: t.pricing.commissionProMax,
+      popular: false,
+      flagship: true,
+      accentGlow: 'from-[#5E0ED7]/[0.22] via-[#2563EB]/[0.08] to-transparent',
+    },
+  ];
+
+  // Dedicated Website Plans
+  const websitePlans = [
+    {
+      id: 'basic-website',
+      number: '01',
+      name: t.pricing.basicWebName,
+      subtitle: t.pricing.basicWebSubtitle,
+      rawPrice: planPrices.basicWeb.raw,
+      priceFormatted: planPrices.basicWeb.formatted,
+      specialityLabel: t.pricing.entryBadge,
+      popular: false,
+      cta: t.pricing.commissionBasic,
+      deliverables: [
+        'Single-page luxury landing architecture',
+        'Mobile, tablet and desktop responsive',
+        'Smooth micro-interactions & entrance physics',
+        'Contact form + WhatsApp direct CTA',
+        'Fast CDN cloud hosting configuration',
+        'Essential on-page meta tags & SEO',
+      ],
+    },
+    {
+      id: 'business-website',
+      number: '02',
+      name: t.pricing.businessWebName,
+      subtitle: t.pricing.businessWebSubtitle,
+      rawPrice: planPrices.businessWeb.raw,
+      priceFormatted: planPrices.businessWeb.formatted,
+      specialityLabel: t.pricing.popularBadge,
+      popular: true,
+      cta: t.pricing.buildBusiness,
+      deliverables: [
+        '4-6 bespoke designed pages (Home, About, Services, Case Studies, Contact)',
+        'True glassmorphism & 3D tilt interactions',
+        'Custom corporate inquiry funnel',
+        'Advanced performance optimization (95+ Google PageSpeed)',
+        'Domain setup + SSL certification',
+        'CMS readiness for effortless updates',
+      ],
+    },
+    {
+      id: 'ecommerce-website',
+      number: '03',
+      name: t.pricing.ecommerceWebName,
+      subtitle: t.pricing.ecommerceWebSubtitle,
+      rawPrice: planPrices.ecommerceWeb.raw,
+      priceFormatted: planPrices.ecommerceWeb.formatted,
+      specialityLabel: t.pricing.flagshipBadge,
+      popular: false,
+      cta: t.pricing.launchCommerce,
+      deliverables: [
+        'Full catalog management & secure payment gateway',
+        'Cart, checkout, and inventory synchronization',
+        'Multi-currency support architecture',
+        'International checkout & tax calculations',
+        'Automated customer email dispatches',
+        'Security hardening & SSL infrastructure',
+      ],
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-[#000000] text-white flex flex-col relative overflow-x-hidden selection:bg-[#5E0ED7] selection:text-white">
       {/* Top Navbar */}
-      <div className="sticky top-0 z-30">
-        <Navbar onOpenMenu={onOpenMenu} darkTheme={true} />
-      </div>
+      <Navbar onOpenMenu={onOpenMenu} />
 
-      {/* Page Hero */}
-      <section className="w-full pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-8 md:px-12 border-b border-white/10 bg-[#000000] relative overflow-hidden">
-        {/* Subtle blue environmental glow */}
-        <div className="absolute top-10 right-1/4 w-[600px] h-[600px] bg-[#2563EB]/[0.05] rounded-full blur-[140px] pointer-events-none" />
+      {/* ========================================================================= */}
+      {/* SECTION 1: HERO & THREE PRIMARY PLANS (WELCOME, SAGA, PRO PLAN) */}
+      {/* ========================================================================= */}
+      <section className="w-full pt-16 sm:pt-24 pb-20 sm:pb-32 px-4 sm:px-8 md:px-12 relative overflow-hidden border-b border-white/10">
+        {/* Environmental luxury lighting */}
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[#5E0ED7]/[0.12] rounded-full blur-[160px] pointer-events-none" />
+        <div className="absolute top-1/2 -right-48 w-96 h-96 bg-[#2563EB]/[0.06] rounded-full blur-[140px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto relative z-10">
-          <div className="flex items-center gap-3 mb-6">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
-            <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-              05 / PRICING
-            </span>
-          </div>
+          {/* Header & Tagline */}
+          <div className="text-center max-w-4xl mx-auto space-y-4 mb-12 sm:mb-16">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md">
+              <span className="w-2 h-2 rounded-full bg-[#5E0ED7] animate-pulse" />
+              <span className="text-[10px] sm:text-xs font-mono font-black tracking-[0.25em] text-[#B8B8B8] uppercase">
+                {t.pricing.badge}
+              </span>
+            </div>
 
-          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase text-white mb-6 font-['Inter',sans-serif]">
-            SIMPLE PLANS.
-            <br />
-            SERIOUS PERFORMANCE.
-          </h1>
+            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase text-white leading-tight font-['Inter',sans-serif]">
+              {t.pricing.title}
+            </h1>
 
-          <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight text-[#B8B8B8] max-w-4xl leading-relaxed uppercase">
-            TRANSPARENT, PERFORMANCE-ALIGNED COMMITMENTS CRAFTED FOR UNFAIR COMMERCIAL ADVANTAGE.
-          </p>
-        </div>
-      </section>
+            <p className="text-sm sm:text-base md:text-lg text-[#B8B8B8] font-bold uppercase tracking-wider max-w-2xl mx-auto leading-relaxed">
+              {t.pricing.subtitle}
+            </p>
 
-      {/* ========================================================================= */}
-      {/* SECTION 1: DIGITAL GROWTH PLANS (Existing 3 Plans in Glassmorphic Cards) */}
-      {/* ========================================================================= */}
-      <section className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 bg-[#000000] border-b border-white/10 relative">
-        <div className="max-w-7xl mx-auto">
-          {/* Category Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-            <div className="space-y-3 max-w-2xl">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#5E0ED7]" />
-                <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-                  CATEGORY 01
+            {/* Offer active indicator banner if claimed */}
+            {offerActive && (
+              <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#5E0ED7]/20 border border-[#5E0ED7] text-[#5E0ED7]">
+                <Clock className="w-3.5 h-3.5 animate-pulse" />
+                <span className="text-xs font-mono font-black tracking-[0.2em] uppercase">
+                  {t.offer.activePrivilege} • {t.offer.discountActivated}
                 </span>
               </div>
-              <h2 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase text-white font-['Inter',sans-serif]">
-                DIGITAL GROWTH PLANS
-              </h2>
-            </div>
-            <p className="max-w-md text-xs sm:text-sm text-[#B8B8B8] font-bold tracking-wider uppercase leading-relaxed">
-              RECURRING SOCIAL, CREATIVE, AND PERFORMANCE MARKETING INFRASTRUCTURE TO POWER SUSTAINED BRAND TRACTION.
-            </p>
+            )}
           </div>
 
-          {/* 3 Digital Growth Cards (Dark Glassmorphism) */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-            {digitalGrowthPlans.map((tier) => (
-              <TiltCard
-                key={tier.id}
-                className={`p-8 sm:p-10 flex flex-col justify-between transition-all duration-300 relative backdrop-blur-xl rounded-[28px] sm:rounded-[32px] shadow-[0_20px_50px_rgba(0,0,0,0.85)] ${
-                  tier.popular
-                    ? 'bg-white/[0.05] border-2 border-[#5E0ED7] shadow-[0_20px_50px_rgba(94,14,215,0.25)]'
-                    : 'bg-white/[0.035] border border-white/10 hover:border-white/20'
-                }`}
-              >
-                {/* Speciality Badge */}
-                {tier.popular && (
-                  <div className="absolute top-0 right-8 -translate-y-1/2 px-4 py-1.5 bg-[#5E0ED7] text-white text-[10px] font-mono font-black tracking-widest uppercase rounded-full shadow-lg">
-                    {tier.specialityLabel}
-                  </div>
-                )}
-
-                <div>
-                  {/* Top Meta */}
-                  <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
-                    <span className="text-xs font-mono font-black text-[#5E0ED7] tracking-widest">
-                      TIER #{tier.number}
-                    </span>
-                    <span className="text-[10px] font-mono font-bold text-[#777777] uppercase tracking-wider px-2.5 py-1 bg-white/[0.03] rounded-full border border-white/5">
-                      {tier.specialityLabel}
-                    </span>
-                  </div>
-
-                  {/* Plan Name & Positioning */}
-                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-white mb-2 font-['Inter',sans-serif]">
-                    {tier.name}
-                  </h3>
-                  <p className="text-xs font-black tracking-wider text-[#5E0ED7] uppercase mb-4">
-                    {tier.positioning}
-                  </p>
-                  <p className="text-xs text-[#B8B8B8] leading-relaxed mb-6 font-bold uppercase tracking-wide">
-                    {tier.speciality}
-                  </p>
-
-                  {/* Investment Amount */}
-                  <div className="flex items-baseline gap-2 mb-8 pb-6 border-b border-white/10">
-                    <span className="text-4xl sm:text-5xl font-black tracking-tight text-white font-['Inter',sans-serif]">
-                      {tier.price}
-                    </span>
-                    <span className="text-xs font-bold text-[#777777] uppercase tracking-widest">
-                      {tier.period}
-                    </span>
-                  </div>
-
-                  {/* Deliverables Checklist */}
-                  <div className="space-y-3 mb-10">
-                    <span className="text-[10px] font-mono font-black tracking-widest text-[#777777] uppercase block">
-                      DELIVERABLE SPECIFICATIONS:
-                    </span>
-                    {tier.deliverables.map((item, idx) => (
-                      <div key={idx} className="flex items-start gap-3 text-xs">
-                        <Check className="w-4 h-4 text-[#5E0ED7] shrink-0 mt-0.5" />
-                        <span className="text-[#B8B8B8] font-bold uppercase tracking-wide leading-snug">
-                          {item}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+          {/* ===================================================================== */}
+          {/* COUNTRY & CURRENCY SELECTION CONTROL BAR */}
+          {/* ===================================================================== */}
+          <div className="mb-14 sm:mb-20 p-4 sm:p-6 rounded-[28px] bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.40)] flex flex-col md:flex-row items-center justify-between gap-5">
+            <div className="flex items-center gap-3 text-left w-full md:w-auto">
+              <div className="w-10 h-10 rounded-2xl bg-[#5E0ED7]/20 border border-[#5E0ED7]/40 flex items-center justify-center shrink-0">
+                <Globe className="w-5 h-5 text-[#5E0ED7]" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono font-black tracking-widest text-white uppercase">
+                    {t.pricing.countryNotice}
+                  </span>
+                  <span className="text-xs font-black text-[#5E0ED7] uppercase flex items-center gap-1.5">
+                    <span>{countryConfig.flag}</span>
+                    <span>{countryConfig.countryName}</span>
+                    <span>({countryConfig.currency} {countryConfig.symbol})</span>
+                  </span>
                 </div>
+                <p className="text-[11px] text-[#777777] font-medium tracking-wide">
+                  {t.common.selectCountry}
+                </p>
+              </div>
+            </div>
 
-                {/* Button Action */}
-                <div className="pt-6 border-t border-white/10">
-                  <HeavyButton
-                    onClick={() => handleSelectPlan(tier.name, tier.price)}
-                    className={`w-full py-4 text-xs font-black tracking-[0.2em] uppercase flex items-center justify-center gap-2 transition-all rounded-full border ${
-                      tier.popular
-                        ? 'bg-[#5E0ED7] hover:bg-[#4e09b5] text-white border-[#5E0ED7] shadow-[0_4px_20px_rgba(94,14,215,0.4)]'
-                        : 'bg-white/[0.04] hover:bg-[#5E0ED7] hover:border-[#5E0ED7] text-white border-white/10'
+            {/* Quick Country Switcher Chips */}
+            <div className="flex flex-wrap items-center gap-2 justify-start md:justify-end w-full md:w-auto">
+              {availableCountries.slice(0, 5).map((item) => {
+                const isActive = item.countryCode === selectedCountry;
+                return (
+                  <button
+                    key={item.countryCode}
+                    id={`quick-country-${item.countryCode}`}
+                    onClick={() => setCountry(item.countryCode)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
+                      isActive
+                        ? 'bg-[#5E0ED7] text-white border-[#5E0ED7] shadow-[0_0_15px_rgba(94,14,215,0.4)]'
+                        : 'bg-white/[0.04] hover:bg-white/[0.08] text-white/80 border-white/10 hover:border-white/20'
                     }`}
                   >
-                    <span>{tier.cta}</span>
-                    <ArrowUpRight className="w-4 h-4 ml-1" />
-                  </HeavyButton>
+                    <span>{item.flag}</span>
+                    <span>{item.currency}</span>
+                  </button>
+                );
+              })}
+
+              <CountryCurrencySelector />
+            </div>
+          </div>
+
+          {/* ===================================================================== */}
+          {/* CATEGORY SWITCH TOGGLE (ALL 6 PLANS / DIGITAL GROWTH / WEBSITES) */}
+          {/* ===================================================================== */}
+          <div className="mb-10 flex flex-col sm:flex-row items-center justify-between gap-4 p-3 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-xl">
+            <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+              <button
+                type="button"
+                id="filter-all-plans"
+                onClick={() => setActiveCategory('all')}
+                className={`px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-black uppercase tracking-wider transition-all cursor-pointer ${
+                  activeCategory === 'all'
+                    ? 'bg-[#5E0ED7] text-white shadow-[0_0_20px_rgba(94,14,215,0.4)]'
+                    : 'bg-transparent text-[#B8B8B8] hover:text-white hover:bg-white/[0.04]'
+                }`}
+              >
+                ALL 6 PLANS (6)
+              </button>
+              <button
+                type="button"
+                id="filter-growth-plans"
+                onClick={() => setActiveCategory('growth')}
+                className={`px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-black uppercase tracking-wider transition-all cursor-pointer ${
+                  activeCategory === 'growth'
+                    ? 'bg-[#5E0ED7] text-white shadow-[0_0_20px_rgba(94,14,215,0.4)]'
+                    : 'bg-transparent text-[#B8B8B8] hover:text-white hover:bg-white/[0.04]'
+                }`}
+              >
+                DIGITAL GROWTH (3)
+              </button>
+              <button
+                type="button"
+                id="filter-website-plans"
+                onClick={() => setActiveCategory('websites')}
+                className={`px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-black uppercase tracking-wider transition-all cursor-pointer ${
+                  activeCategory === 'websites'
+                    ? 'bg-[#5E0ED7] text-white shadow-[0_0_20px_rgba(94,14,215,0.4)]'
+                    : 'bg-transparent text-[#B8B8B8] hover:text-white hover:bg-white/[0.04]'
+                }`}
+              >
+                WEBSITE DEVELOPMENT (3)
+              </button>
+            </div>
+
+            <div className="text-[11px] font-mono font-bold text-[#888888] uppercase tracking-wider text-center sm:text-right">
+              {activeCategory === 'all' && '6 OF 6 PACKAGES VISIBLE'}
+              {activeCategory === 'growth' && '3 DIGITAL GROWTH PACKAGES'}
+              {activeCategory === 'websites' && '3 WEBSITE PACKAGES'}
+            </div>
+          </div>
+
+          {/* ===================================================================== */}
+          {/* CATEGORY 01: DIGITAL GROWTH (WELCOME, SAGA, PRO PLAN) */}
+          {/* ===================================================================== */}
+          {activeCategory !== 'websites' && (
+            <div>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-white/10">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#5E0ED7]" />
+                    <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
+                      CATEGORY 01 // DIGITAL GROWTH
+                    </span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight text-white font-['Inter',sans-serif]">
+                    STRATEGIC GROWTH & MOMENTUM
+                  </h2>
                 </div>
-              </TiltCard>
-            ))}
+                <p className="text-xs font-bold uppercase tracking-wider text-[#B8B8B8] max-w-sm sm:text-right">
+                  Foundational branding, continuous brand presence & enterprise growth engineering.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 sm:gap-10 items-stretch">
+            {primaryPlans.map((tier) => {
+              const discount = offerActive
+                ? calculateDiscount(tier.id, tier.rawPrice, countryConfig.symbol, countryConfig.currency)
+                : { hasDiscount: false, finalPrice: tier.rawPrice, discountAmount: 0 };
+
+              return (
+                <motion.div
+                  key={tier.id}
+                  id={`pricing-card-${tier.id}`}
+                  whileHover={{
+                    y: -8,
+                    scale: 1.015,
+                    boxShadow: tier.flagship
+                      ? '0 30px 80px rgba(94,14,215,0.35)'
+                      : '0 25px 70px rgba(0,0,0,0.60)',
+                  }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  className={`p-7 sm:p-9 md:p-10 flex flex-col justify-between transition-all duration-300 relative group cursor-default select-none ${
+                    tier.flagship
+                      ? 'bg-[rgba(255,255,255,0.045)] border-2 border-[#5E0ED7] shadow-[0_20px_60px_rgba(94,14,215,0.28)] rounded-[32px] sm:rounded-[40px]'
+                      : tier.popular
+                      ? 'bg-[rgba(255,255,255,0.038)] border border-[#5E0ED7]/80 hover:border-[#5E0ED7] shadow-[0_20px_60px_rgba(0,0,0,0.40)] rounded-[28px] sm:rounded-[36px]'
+                      : 'bg-[rgba(255,255,255,0.035)] border border-white/10 hover:border-white/25 shadow-[0_20px_60px_rgba(0,0,0,0.40)] rounded-[24px] sm:rounded-[32px]'
+                  }`}
+                  style={{
+                    backdropFilter: 'blur(20px)',
+                    WebkitBackdropFilter: 'blur(20px)',
+                  }}
+                >
+                  {/* Flagship Ambient Gradient Header Light */}
+                  <div
+                    className={`absolute inset-0 rounded-[inherit] bg-gradient-to-b ${tier.accentGlow} pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity`}
+                  />
+
+                  {/* Top Badge: Flagship or Popular */}
+                  {tier.flagship && (
+                    <div className="absolute top-0 right-8 -translate-y-1/2 px-4 py-1.5 bg-[#5E0ED7] text-white text-[10px] font-mono font-black tracking-[0.25em] uppercase rounded-full shadow-[0_4px_20px_rgba(94,14,215,0.6)] flex items-center gap-1.5 border border-white/20">
+                      <Star className="w-3 h-3 fill-white" />
+                      <span>{tier.badge}</span>
+                    </div>
+                  )}
+                  {tier.popular && !tier.flagship && (
+                    <div className="absolute top-0 right-8 -translate-y-1/2 px-4 py-1.5 bg-white/[0.08] text-white text-[10px] font-mono font-black tracking-[0.2em] uppercase rounded-full backdrop-blur-md border border-[#5E0ED7] shadow-lg">
+                      <span>{tier.badge}</span>
+                    </div>
+                  )}
+
+                  <div className="relative z-10">
+                    {/* Tier Number & Hierarchy Category */}
+                    <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
+                      <span className="text-xs font-mono font-black text-[#5E0ED7] tracking-widest">
+                        PACKAGE #{tier.number}
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-[#B8B8B8] uppercase tracking-wider px-3 py-1 bg-white/[0.04] rounded-full border border-white/10">
+                        {tier.badge}
+                      </span>
+                    </div>
+
+                    {/* Plan Name & Positioning */}
+                    <h3 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-white mb-2 font-['Inter',sans-serif]">
+                      {tier.name}
+                    </h3>
+                    <p className="text-xs font-bold text-[#5E0ED7] uppercase mb-4 tracking-wider leading-relaxed">
+                      {tier.positioning}
+                    </p>
+
+                    {/* Investment Amount Display */}
+                    <div className="flex flex-col mb-8 pb-6 border-b border-white/10">
+                      <span className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white font-['Inter',sans-serif]">
+                        {tier.priceFormatted}
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-[#777777] uppercase tracking-widest mt-1.5 flex items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#5E0ED7]" />
+                        <span>{t.pricing.priceConfiguredFor} {countryConfig.countryName.toUpperCase()}</span>
+                      </span>
+                    </div>
+
+                    {/* Services Included List */}
+                    <div className="space-y-3 mb-10">
+                      <span className="text-[10px] font-mono font-black tracking-widest text-[#777777] uppercase block mb-3">
+                        {t.pricing.servicesIncluded} ({tier.services.length}):
+                      </span>
+
+                      {tier.services.map((service, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-start gap-3 text-xs p-1.5 rounded-lg transition-colors hover:bg-white/[0.02]"
+                        >
+                          <Check className="w-4 h-4 shrink-0 mt-0.5 text-[#5E0ED7]" />
+                          <span className="text-[#B8B8B8] font-bold uppercase tracking-wide leading-snug">
+                            {service}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Button Action -> Leads to Checkout */}
+                  <div className="pt-6 border-t border-white/10 relative z-10">
+                    <button
+                      id={`btn-select-${tier.id}`}
+                      onClick={() => handleSelectPlan(tier.id)}
+                      className={`w-full py-4 text-xs font-black tracking-[0.2em] uppercase flex items-center justify-center gap-2 transition-all duration-200 rounded-full border cursor-pointer active:scale-[0.98] ${
+                        tier.flagship
+                          ? 'bg-[#5E0ED7] hover:bg-[#4e09b5] text-white border-[#5E0ED7] shadow-[0_8px_30px_rgba(94,14,215,0.5)]'
+                          : tier.popular
+                          ? 'bg-[#5E0ED7]/90 hover:bg-[#5E0ED7] text-white border-[#5E0ED7] shadow-[0_4px_20px_rgba(94,14,215,0.3)]'
+                          : 'bg-white/[0.05] hover:bg-[#5E0ED7] hover:border-[#5E0ED7] text-white border-white/15'
+                      }`}
+                    >
+                      <span>{tier.cta}</span>
+                      <ArrowUpRight className="w-4 h-4 ml-1" />
+                    </button>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
-      </section>
+      )}
 
-      {/* ========================================================================= */}
-      {/* SECTION 2: DRAMATIC TRANSITION & WEBSITE DEVELOPMENT PRICING */}
-      {/* ========================================================================= */}
-      <section className="w-full py-24 sm:py-32 px-5 sm:px-8 md:px-12 bg-[#000000] border-b border-white/10 relative overflow-hidden">
-        {/* Environmental lighting */}
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-[#5E0ED7]/[0.06] rounded-full blur-[150px] pointer-events-none" />
+      {/* Quick link banner if viewing only website packages */}
+      {activeCategory === 'websites' && (
+        <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 text-center space-y-2">
+          <p className="text-xs font-bold text-[#B8B8B8] uppercase">
+            Viewing Website Development packages. Want brand momentum and performance marketing?
+          </p>
+          <button
+            type="button"
+            onClick={() => setActiveCategory('growth')}
+            className="text-xs font-mono font-black text-[#5E0ED7] hover:underline uppercase tracking-wider cursor-pointer"
+          >
+            SWITCH TO DIGITAL GROWTH (3) →
+          </button>
+        </div>
+      )}
+    </div>
+  </section>
 
-        <div className="max-w-7xl mx-auto relative z-10">
-          {/* Dramatic Typography Category Header */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 sm:mb-20 pb-12 border-b border-white/10">
-            <div className="space-y-4 max-w-3xl">
+  {/* ========================================================================= */}
+  {/* SECTION 2: DEDICATED WEBSITES CATEGORY */}
+  {/* ========================================================================= */}
+  {activeCategory !== 'growth' && (
+    <section id="website-development-section" className="w-full py-20 sm:py-28 px-4 sm:px-8 md:px-12 bg-[#000000] border-b border-white/10 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto relative z-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14 pb-10 border-b border-white/10">
+            <div className="space-y-3 max-w-3xl">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#5E0ED7]" />
                 <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-                  CATEGORY 02 — DEDICATED WEBSITES
+                  {t.pricing.categoryWebsites}
                 </span>
               </div>
-              <h2 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight uppercase text-white leading-tight font-['Inter',sans-serif]">
-                WEBSITES BUILT TO PERFORM.
+              <h2 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase text-white leading-tight font-['Inter',sans-serif]">
+                {t.pricing.websitesTitle}
               </h2>
-              <p className="text-sm sm:text-base font-extrabold tracking-wider uppercase text-[#5E0ED7] leading-relaxed">
-                FROM SIMPLE BUSINESS PRESENCES TO COMPLETE E-COMMERCE EXPERIENCES, WE BUILD FAST, PREMIUM AND CONVERSION-FOCUSED WEBSITES.
+              <p className="text-xs sm:text-sm font-extrabold tracking-wider uppercase text-[#5E0ED7] leading-relaxed">
+                {t.pricing.websitesSubtitle}
               </p>
             </div>
 
-            <div className="p-6 rounded-[24px] bg-white/[0.035] border border-white/10 backdrop-blur-xl max-w-sm">
+            <div className="p-5 rounded-[22px] bg-white/[0.035] border border-white/10 backdrop-blur-xl max-w-sm">
               <span className="text-[10px] font-mono font-black tracking-widest text-[#B8B8B8] uppercase block mb-1">
                 ENGINEERING STANDARD
               </span>
@@ -362,124 +483,124 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenMenu }) => {
             </div>
           </div>
 
-          {/* 3 Website Plans Cards (Dark Glassmorphism with Curved Corners) */}
+          {/* 3 Dedicated Website Plans */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-            {websitePlans.map((plan) => (
-              <TiltCard
-                key={plan.id}
-                className={`p-8 sm:p-10 flex flex-col justify-between transition-all duration-300 relative backdrop-blur-xl rounded-[28px] sm:rounded-[32px] shadow-[0_20px_50px_rgba(0,0,0,0.85)] ${
-                  plan.popular
-                    ? 'bg-white/[0.05] border-2 border-[#5E0ED7] shadow-[0_20px_50px_rgba(94,14,215,0.25)]'
-                    : 'bg-white/[0.035] border border-white/10 hover:border-white/20'
-                }`}
-              >
-                {/* Most Popular Website Highlight */}
-                {plan.popular && (
-                  <div className="absolute top-0 right-8 -translate-y-1/2 px-4 py-1.5 bg-[#5E0ED7] text-white text-[10px] font-mono font-black tracking-widest uppercase rounded-full shadow-lg">
-                    MOST POPULAR WEBSITE
+            {websitePlans.map((plan) => {
+              const discount = offerActive
+                ? calculateDiscount(plan.id, plan.rawPrice, countryConfig.symbol, countryConfig.currency)
+                : { hasDiscount: false, finalPrice: plan.rawPrice, discountAmount: 0 };
+
+              return (
+                <div
+                  key={plan.id}
+                  className={`p-7 sm:p-9 flex flex-col justify-between transition-all duration-300 relative backdrop-blur-xl rounded-[28px] sm:rounded-[32px] shadow-[0_20px_50px_rgba(0,0,0,0.85)] ${
+                    plan.popular
+                      ? 'bg-white/[0.05] border-2 border-[#5E0ED7] shadow-[0_20px_50px_rgba(94,14,215,0.25)]'
+                      : 'bg-white/[0.035] border border-white/10 hover:border-white/20'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
+                      <span className="text-xs font-mono font-black text-[#5E0ED7] tracking-widest">
+                        TIER #{plan.number}
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-[#B8B8B8] uppercase tracking-wider px-3 py-1 bg-white/[0.04] rounded-full border border-white/10">
+                        {plan.specialityLabel}
+                      </span>
+                    </div>
+
+                    <h3 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-white mb-2 font-['Inter',sans-serif]">
+                      {plan.name}
+                    </h3>
+                    <p className="text-xs font-black tracking-wider text-[#5E0ED7] uppercase mb-4">
+                      {plan.subtitle}
+                    </p>
+
+                    <div className="flex flex-col mb-8 pb-6 border-b border-white/10">
+                      <span className="text-4xl sm:text-5xl font-black tracking-tight text-white font-['Inter',sans-serif]">
+                        {plan.priceFormatted}
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-[#777777] uppercase tracking-widest mt-1">
+                        ONE-TIME PROJECT PRICE
+                      </span>
+                    </div>
+
+                    <div className="space-y-3 mb-10">
+                      <span className="text-[10px] font-mono font-black tracking-widest text-[#777777] uppercase block">
+                        INCLUDED ARCHITECTURE:
+                      </span>
+                      {plan.deliverables.map((item, idx) => (
+                        <div key={idx} className="flex items-start gap-3 text-xs">
+                          <Check className="w-4 h-4 text-[#5E0ED7] shrink-0 mt-0.5" />
+                          <span className="text-[#B8B8B8] font-bold uppercase tracking-wide leading-snug">
+                            {item}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                )}
 
-                <div>
-                  {/* Top Meta */}
-                  <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
-                    <span className="text-xs font-mono font-black text-[#5E0ED7] tracking-widest">
-                      TIER #{plan.number}
-                    </span>
-                    <span className="text-[10px] font-mono font-bold text-[#B8B8B8] uppercase tracking-wider px-3 py-1 bg-white/[0.04] rounded-full border border-white/10">
-                      {plan.specialityLabel}
-                    </span>
-                  </div>
-
-                  {/* Plan Name & Positioning */}
-                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-white mb-2 font-['Inter',sans-serif]">
-                    {plan.name}
-                  </h3>
-                  <p className="text-xs font-black tracking-wider text-[#5E0ED7] uppercase mb-4">
-                    {plan.positioning}
-                  </p>
-                  <p className="text-xs text-[#B8B8B8] leading-relaxed mb-6 font-bold uppercase tracking-wide">
-                    {plan.speciality}
-                  </p>
-
-                  {/* Investment Amount (Prominent One-Time Price) */}
-                  <div className="flex flex-col mb-8 pb-6 border-b border-white/10">
-                    <span className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white font-['Inter',sans-serif]">
-                      {plan.price}
-                    </span>
-                    <span className="text-[10px] font-mono font-bold text-[#777777] uppercase tracking-widest mt-1">
-                      ONE-TIME PROJECT PRICE
-                    </span>
-                  </div>
-
-                  {/* Inclusions / Deliverables Checklist */}
-                  <div className="space-y-3 mb-10">
-                    <span className="text-[10px] font-mono font-black tracking-widest text-[#777777] uppercase block">
-                      INCLUDED ARCHITECTURE:
-                    </span>
-                    {plan.deliverables.map((item, idx) => (
-                      <div key={idx} className="flex items-start gap-3 text-xs">
-                        <Check className="w-4 h-4 text-[#5E0ED7] shrink-0 mt-0.5" />
-                        <span className="text-[#B8B8B8] font-bold uppercase tracking-wide leading-snug">
-                          {item}
-                        </span>
-                      </div>
-                    ))}
+                  <div className="pt-6 border-t border-white/10">
+                    <HeavyButton
+                      onClick={() => handleSelectPlan(plan.id)}
+                      className={`w-full py-4 text-xs font-black tracking-[0.2em] uppercase flex items-center justify-center gap-2 transition-all rounded-full border ${
+                        plan.popular
+                          ? 'bg-[#5E0ED7] hover:bg-[#4e09b5] text-white border-[#5E0ED7] shadow-[0_4px_20px_rgba(94,14,215,0.4)]'
+                          : 'bg-white/[0.04] hover:bg-[#5E0ED7] hover:border-[#5E0ED7] text-white border-white/10'
+                      }`}
+                    >
+                      <span>{plan.cta}</span>
+                      <ArrowUpRight className="w-4 h-4 ml-1" />
+                    </HeavyButton>
                   </div>
                 </div>
-
-                {/* Button Action */}
-                <div className="pt-6 border-t border-white/10">
-                  <HeavyButton
-                    onClick={() => handleSelectPlan(plan.name, plan.price)}
-                    className={`w-full py-4 text-xs font-black tracking-[0.2em] uppercase flex items-center justify-center gap-2 transition-all rounded-full border ${
-                      plan.popular
-                        ? 'bg-[#5E0ED7] hover:bg-[#4e09b5] text-white border-[#5E0ED7] shadow-[0_4px_20px_rgba(94,14,215,0.4)]'
-                        : 'bg-white/[0.04] hover:bg-[#5E0ED7] hover:border-[#5E0ED7] text-white border-white/10'
-                    }`}
-                  >
-                    <span>{plan.cta}</span>
-                    <ArrowUpRight className="w-4 h-4 ml-1" />
-                  </HeavyButton>
-                </div>
-              </TiltCard>
-            ))}
+              );
+            })}
           </div>
 
-          {/* Bespoke Enterprise Architecture Notice */}
-          <div className="mt-16 sm:mt-24 p-8 sm:p-14 bg-white/[0.035] border border-white/10 backdrop-blur-xl rounded-[32px] shadow-2xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 relative overflow-hidden">
+          {/* Bespoke Enterprise Mandates Banner */}
+          <div className="mt-16 sm:mt-20 p-8 sm:p-12 bg-white/[0.035] border border-white/10 backdrop-blur-xl rounded-[32px] shadow-2xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 relative overflow-hidden">
             <div className="space-y-3 max-w-2xl relative z-10">
               <span className="text-xs font-mono font-black tracking-[0.25em] text-[#5E0ED7] uppercase">
-                BESPOKE ENTERPRISE MANDATES
+                {t.pricing.bespokeTitle}
               </span>
               <h3 className="text-2xl sm:text-4xl font-black tracking-tight uppercase text-white font-['Inter',sans-serif]">
-                NEED CUSTOM SOFTWARE OR ENTERPRISE COMMERCE?
+                {t.pricing.bespokeHeading}
               </h3>
               <p className="text-xs sm:text-sm text-[#B8B8B8] font-bold uppercase tracking-wide leading-relaxed">
-                For custom React/Next.js web applications, headless Shopify Plus architecture, multi-vendor marketplaces, or international conversion infrastructure.
+                {t.pricing.bespokeDesc}
               </p>
-              <div className="flex flex-wrap gap-2 pt-2">
-                {['CUSTOM WEB PLATFORMS', 'HEADLESS COMMERCE', 'BESPOKE 3D EXPERIENCES', 'API & CRM AUTOMATION'].map((tag, i) => (
-                  <span
-                    key={i}
-                    className="text-[10px] font-mono font-bold px-3 py-1 bg-black/50 border border-white/10 text-white rounded-full uppercase"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
             </div>
 
             <HeavyButton
-              onClick={() => handleSelectPlan('CUSTOM ENTERPRISE MANDATE', 'CUSTOM')}
+              onClick={() => navigateWithTransition('/contact', '07', t.nav.contact)}
               className="px-8 py-4 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.2em] uppercase whitespace-nowrap shadow-xl border border-[#5E0ED7] rounded-full relative z-10"
             >
-              <span>DISCUSS CUSTOM SCOPE</span>
+              <span>{t.pricing.discussCustomScope}</span>
               <ArrowUpRight className="w-4 h-4 ml-1" />
             </HeavyButton>
           </div>
         </div>
       </section>
+    )}
+
+    {/* Quick link banner if viewing only growth packages */}
+    {activeCategory === 'growth' && (
+      <section className="w-full py-12 px-4 sm:px-8 md:px-12 bg-[#000000] border-b border-white/10">
+        <div className="max-w-7xl mx-auto p-6 rounded-2xl bg-white/[0.03] border border-white/10 text-center space-y-2">
+          <p className="text-xs font-bold text-[#B8B8B8] uppercase">
+            Viewing Digital Growth packages. Need a dedicated custom website or e-commerce platform?
+          </p>
+          <button
+            type="button"
+            onClick={() => setActiveCategory('websites')}
+            className="text-xs font-mono font-black text-[#5E0ED7] hover:underline uppercase tracking-wider cursor-pointer"
+          >
+            SWITCH TO WEBSITE DEVELOPMENT (3) →
+          </button>
+        </div>
+      </section>
+    )}
 
       {/* Global Footer */}
       <Footer />

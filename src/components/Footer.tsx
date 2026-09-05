@@ -1,10 +1,13 @@
 import React from 'react';
 import { ArrowUp, Instagram, Facebook, Linkedin } from 'lucide-react';
 import { usePageTransition } from './PageTransitionOverlay';
-import { navLinks } from './Navbar';
+import { useLanguage } from '../context/LanguageContext';
+import { LanguageSelector } from './LanguageSelector';
+import { CountryCurrencySelector } from './CountryCurrencySelector';
 
 export const Footer: React.FC = () => {
   const { navigateWithTransition } = usePageTransition();
+  const { t } = useLanguage();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -15,10 +18,21 @@ export const Footer: React.FC = () => {
     navigateWithTransition(path, number, label);
   };
 
+  const dynamicFooterLinks = [
+    { label: t.nav.story, number: '01', path: '/story' },
+    { label: t.nav.expertise, number: '02', path: '/expertise' },
+    { label: t.nav.studios, number: '03', path: '/studios' },
+    { label: t.nav.work, number: '04', path: '/work' },
+    { label: t.nav.feedback, number: '05', path: '/feedback' },
+    { label: t.nav.pricing, number: '06', path: '/pricing' },
+    { label: t.nav.about, number: '07', path: '/about' },
+    { label: t.nav.contact, number: '08', path: '/contact' },
+  ];
+
   return (
     <footer className="w-full bg-[#000000] text-white pt-20 pb-12 px-5 sm:px-8 md:px-12 border-t border-neutral-900 relative z-20">
-      {/* Subtle blue ambient glow at top */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[1px] bg-gradient-to-r from-transparent via-[#2563EB]/25 to-transparent pointer-events-none" />
+      {/* Subtle purple ambient glow at top */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[1px] bg-gradient-to-r from-transparent via-[#5E0ED7]/40 to-transparent pointer-events-none" />
 
       <div className="max-w-7xl mx-auto">
         {/* Top Row: Brand Statement + Back to Top */}
@@ -32,23 +46,30 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          <button
-            id="footer-back-to-top-btn"
-            onClick={scrollToTop}
-            className="self-start md:self-end flex items-center gap-3 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors cursor-pointer group"
-          >
-            <span>BACK TO TOP</span>
-            <div className="w-9 h-9 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7] group-hover:text-white transition-all">
-              <ArrowUp className="w-4 h-4" />
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2">
+              <LanguageSelector compact />
+              <CountryCurrencySelector compact />
             </div>
-          </button>
+
+            <button
+              id="footer-back-to-top-btn"
+              onClick={scrollToTop}
+              className="flex items-center gap-3 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors cursor-pointer group"
+            >
+              <span>{t.common.backToTop}</span>
+              <div className="w-9 h-9 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7] group-hover:text-white transition-all">
+                <ArrowUp className="w-4 h-4" />
+              </div>
+            </button>
+          </div>
         </div>
 
         {/* Middle Row: Navigation Links & Social Channels */}
         <div className="py-12 flex flex-col md:flex-row md:items-center justify-between gap-8 border-b border-neutral-900">
           {/* Navigation Items */}
           <nav className="flex flex-wrap gap-x-6 sm:gap-x-8 gap-y-3">
-            {navLinks.map((link) => (
+            {dynamicFooterLinks.map((link) => (
               <a
                 key={link.path}
                 href={link.path}

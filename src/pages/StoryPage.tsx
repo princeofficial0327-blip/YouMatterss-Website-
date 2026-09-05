@@ -6,6 +6,7 @@ import { Footer } from '../components/Footer';
 import { TiltCard } from '../components/3d/TiltCard';
 import { HeavyButton } from '../components/3d/MagneticButton';
 import { usePageTransition } from '../components/PageTransitionOverlay';
+import { useLanguage } from '../context/LanguageContext';
 
 interface StoryPageProps {
   onOpenMenu: () => void;
@@ -13,6 +14,7 @@ interface StoryPageProps {
 
 export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
   const { navigateWithTransition } = usePageTransition();
+  const { t } = useLanguage();
 
   return (
     <div className="min-h-screen bg-[#000000] text-white flex flex-col relative overflow-x-hidden selection:bg-[#5E0ED7] selection:text-white">
@@ -32,18 +34,18 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
           <div className="flex items-center gap-3 mb-6">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
             <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-              01 / STORY
+              {t.story.badge}
             </span>
           </div>
 
           {/* Hero Heading */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase text-white max-w-5xl leading-[0.9] mb-8 font-['Inter',sans-serif]">
-            EVERY BUSINESS HAS A STORY.
+            {t.story.heroHeading}
           </h1>
 
           {/* Supporting Statement */}
           <p className="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[#B8B8B8] max-w-4xl leading-relaxed">
-            WE TURN YOUR STORY INTO A BRAND PEOPLE NOTICE, REMEMBER AND TRUST.
+            {t.story.heroSubtitle}
           </p>
         </div>
       </section>
@@ -53,35 +55,35 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           <div className="lg:col-span-4 space-y-4">
             <span className="text-xs font-mono font-bold tracking-[0.3em] text-[#5E0ED7] uppercase">
-              CHAPTER I
+              {t.story.chapter1Badge}
             </span>
             <h2 className="text-3xl sm:text-5xl font-black tracking-tight uppercase text-white leading-tight">
-              WHY YOUMATTERS EXISTS.
+              {t.story.chapter1Title}
             </h2>
             <p className="text-xs font-black tracking-[0.25em] text-[#777777] uppercase">
-              THE COMMODITY TRAP IN CONTEMPORARY BUSINESS
+              {t.story.chapter1Subtitle}
             </p>
           </div>
 
           <div className="lg:col-span-8 space-y-8 text-[#B8B8B8] text-base sm:text-lg leading-relaxed font-bold">
             <p className="text-xl sm:text-2xl font-extrabold leading-relaxed text-white">
-              Every day, extraordinary companies go completely unnoticed. They possess exceptional talent, proprietary capability, and undeniable vision—yet they look, sound, and convert identically to their competitors.
+              {t.story.chapter1Intro}
             </p>
 
             <div className="p-8 bg-[#050505] border border-neutral-900 space-y-3">
               <div className="flex items-center gap-2 text-[#5E0ED7]">
                 <ShieldAlert className="w-5 h-5" />
                 <span className="text-xs font-black tracking-widest uppercase">
-                  WHY BUSINESSES NEED MORE THAN A LOGO
+                  {t.story.boxTitle}
                 </span>
               </div>
               <p className="text-sm sm:text-base text-[#B8B8B8]">
-                A logo is not a brand, and an advertisement is not a strategy. Traditional agencies either design ornamental graphics without commercial teeth, or run reckless ad campaigns that incinerate capital without building long-term equity. The result is price resistance, invisible positioning, and zero defensibility.
+                {t.story.boxDesc}
               </p>
             </div>
 
             <p>
-              YOUMATTERS was founded on a singular realization: <strong>creative excellence and performance engineering must operate as one indivisible organism.</strong> When world-class aesthetics meet precision performance, a business stops competing on price and begins dominating its category.
+              {t.story.chapter1Conclusion}
             </p>
           </div>
         </div>
@@ -92,30 +94,30 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-6 space-y-6">
             <span className="text-xs font-mono font-bold tracking-[0.3em] text-[#5E0ED7] uppercase">
-              CHAPTER II
+              {t.story.chapter2Badge}
             </span>
             <h2 className="text-3xl sm:text-5xl font-black tracking-tight uppercase text-white leading-tight">
-              WHY CREATIVE & PERFORMANCE MUST WORK TOGETHER.
+              {t.story.chapter2Title}
             </h2>
             <p className="text-base sm:text-lg text-[#B8B8B8] leading-relaxed font-bold">
-              Luxury positioning without performance is vanity. Performance marketing without luxury creative is a race to the bottom. YOUMATTERS was engineered at the exact intersection of both disciplines.
+              {t.story.chapter2Intro}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
               <div className="p-5 bg-[#050505] border border-neutral-900">
                 <span className="text-xs font-mono font-black text-[#5E0ED7]">01</span>
-                <h4 className="text-sm font-black uppercase text-white mt-1.5">CREATIVE</h4>
-                <p className="text-xs text-[#777777] font-bold mt-1 uppercase">Stops the scroll and commands immediate authority.</p>
+                <h4 className="text-sm font-black uppercase text-white mt-1.5">{t.story.creativeTitle}</h4>
+                <p className="text-xs text-[#777777] font-bold mt-1 uppercase">{t.story.creativeDesc}</p>
               </div>
               <div className="p-5 bg-[#050505] border border-neutral-900">
                 <span className="text-xs font-mono font-black text-[#5E0ED7]">02</span>
-                <h4 className="text-sm font-black uppercase text-white mt-1.5">DIGITAL</h4>
-                <p className="text-xs text-[#777777] font-bold mt-1 uppercase">Delivers frictionless, high-converting customer touchpoints.</p>
+                <h4 className="text-sm font-black uppercase text-white mt-1.5">{t.story.digitalTitle}</h4>
+                <p className="text-xs text-[#777777] font-bold mt-1 uppercase">{t.story.digitalDesc}</p>
               </div>
               <div className="p-5 bg-[#050505] border border-neutral-900">
                 <span className="text-xs font-mono font-black text-[#5E0ED7]">03</span>
-                <h4 className="text-sm font-black uppercase text-white mt-1.5">PERFORMANCE</h4>
-                <p className="text-xs text-[#777777] font-bold mt-1 uppercase">Turns attention into predictable, compounding revenue.</p>
+                <h4 className="text-sm font-black uppercase text-white mt-1.5">{t.story.perfTitle}</h4>
+                <p className="text-xs text-[#777777] font-bold mt-1 uppercase">{t.story.perfDesc}</p>
               </div>
             </div>
           </div>
@@ -129,10 +131,10 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
                 <div className="w-2 h-2 rounded-full bg-[#5E0ED7]" />
               </div>
               <p className="text-2xl sm:text-3xl font-black tracking-tight uppercase leading-snug mb-6 text-white">
-                “WHEN YOU ALIGN LUXURY CREATIVE WITH RUTHLESS PERFORMANCE, YOU BECOME IMPOSSIBLE TO IGNORE.”
+                “{t.story.quoteText}”
               </p>
               <div className="text-xs font-bold tracking-[0.25em] text-[#777777] uppercase">
-                YOUMATTERS CREATIVE CODES
+                {t.story.quoteSub}
               </div>
             </TiltCard>
           </div>
@@ -147,10 +149,10 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20 space-y-4">
             <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-              OUR UNCOMPROMISING PHILOSOPHY
+              {t.story.philosophyBadge}
             </span>
             <h2 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase text-white">
-              WHAT WE STAND FOR.
+              {t.story.philosophyTitle}
             </h2>
           </div>
 
@@ -160,15 +162,15 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
               <span className="text-xs font-mono font-black text-[#5E0ED7]">01</span>
               <div className="space-y-3 my-auto">
                 <h3 className="text-2xl font-black tracking-tight uppercase text-white">
-                  YOU MATTER.
+                  {t.story.tenet1Title}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#B8B8B8] font-bold uppercase leading-relaxed tracking-wide">
-                  You took immense commercial risk to build something meaningful. Your ambition deserves more than lazy templates and uninspired compromises.
+                  {t.story.tenet1Desc}
                 </p>
               </div>
               <div className="pt-4 border-t border-neutral-900 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
-                <span className="text-[10px] tracking-widest text-[#777777] font-bold uppercase">YOUMATTERS TENET</span>
+                <span className="text-[10px] tracking-widest text-[#777777] font-bold uppercase">{t.story.tenetBadge}</span>
               </div>
             </TiltCard>
 
@@ -176,15 +178,15 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
               <span className="text-xs font-mono font-black text-[#5E0ED7]">02</span>
               <div className="space-y-3 my-auto">
                 <h3 className="text-2xl font-black tracking-tight uppercase text-white">
-                  YOUR BRAND MATTERS.
+                  {t.story.tenet2Title}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#B8B8B8] font-bold uppercase leading-relaxed tracking-wide">
-                  Your brand is your ultimate commercial asset. It dictates your pricing power, customer loyalty, and long-term valuation in the market.
+                  {t.story.tenet2Desc}
                 </p>
               </div>
               <div className="pt-4 border-t border-neutral-900 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
-                <span className="text-[10px] tracking-widest text-[#777777] font-bold uppercase">YOUMATTERS TENET</span>
+                <span className="text-[10px] tracking-widest text-[#777777] font-bold uppercase">{t.story.tenetBadge}</span>
               </div>
             </TiltCard>
 
@@ -192,15 +194,15 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
               <span className="text-xs font-mono font-black text-[#5E0ED7]">03</span>
               <div className="space-y-3 my-auto">
                 <h3 className="text-2xl font-black tracking-tight uppercase text-white">
-                  YOUR PERFORMANCE MATTERS.
+                  {t.story.tenet3Title}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#B8B8B8] font-bold uppercase leading-relaxed tracking-wide">
-                  Aesthetics without commercial conversion is useless. Every design system, line of code, and ad campaign must produce measurable growth.
+                  {t.story.tenet3Desc}
                 </p>
               </div>
               <div className="pt-4 border-t border-neutral-900 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
-                <span className="text-[10px] tracking-widest text-[#777777] font-bold uppercase">YOUMATTERS TENET</span>
+                <span className="text-[10px] tracking-widest text-[#777777] font-bold uppercase">{t.story.tenetBadge}</span>
               </div>
             </TiltCard>
           </div>
@@ -211,20 +213,20 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
       <section className="w-full py-24 sm:py-32 px-5 sm:px-8 md:px-12 bg-[#000000] text-center relative overflow-hidden">
         <div className="max-w-4xl mx-auto space-y-6 relative z-10">
           <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-            NEXT STEP
+            {t.story.nextStepBadge}
           </span>
           <h2 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight uppercase text-white">
-            YOUR STORY DESERVES MORE.
+            {t.story.nextStepTitle}
           </h2>
           <p className="text-sm sm:text-base text-[#B8B8B8] font-bold tracking-wider uppercase max-w-xl mx-auto">
-            Let’s construct a brand that commands immediate authority, sparks obsession, and scales with uncompromising performance.
+            {t.story.nextStepDesc}
           </p>
           <div className="pt-4 flex justify-center">
             <HeavyButton
               onClick={() => navigateWithTransition('/contact', '08', 'CONTACT')}
               className="px-8 py-4 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.25em] uppercase border border-[#5E0ED7]"
             >
-              <span>WORK WITH US</span>
+              <span>{t.story.workWithUs}</span>
               <ArrowUpRight className="w-4 h-4 ml-1" />
             </HeavyButton>
           </div>

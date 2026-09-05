@@ -1,18 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Quote, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
+import { Quote, ChevronLeft, ChevronRight, ArrowUpRight, Star } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { TiltCard } from '../components/3d/TiltCard';
 import { HeavyButton } from '../components/3d/MagneticButton';
+import { Feedback3DScene } from '../components/3d/Feedback3DScene';
+import { FeedbackForm } from '../components/FeedbackForm';
 import { usePageTransition } from '../components/PageTransitionOverlay';
+import { useLanguage } from '../context/LanguageContext';
 import { TestimonialItem } from '../types';
 
 interface FeedbackPageProps {
   onOpenMenu: () => void;
 }
 
-const testimonialsData: TestimonialItem[] = [
+const initialTestimonials: TestimonialItem[] = [
   {
     id: '1',
     quote: 'YOUMATTERS TRANSFORMED OUR POSITIONING ENTIRELY. WE STOPPED COMPETING ON PRICE AND COMMENCED CLOSING ENTERPRISE CONTRACTS AT 3X OUR PREVIOUS VALUATION.',
@@ -45,17 +48,39 @@ const testimonialsData: TestimonialItem[] = [
 
 export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
   const { navigateWithTransition } = usePageTransition();
+  const { t } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
 
+  // Load custom reviews submitted by clients from localStorage
+  const [allTestimonials, setAllTestimonials] = useState<TestimonialItem[]>(() => {
+    try {
+      const stored = localStorage.getItem('youmatters_user_reviews');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return [...parsed, ...initialTestimonials];
+        }
+      }
+    } catch {
+      // fallback
+    }
+    return initialTestimonials;
+  });
+
   const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % testimonialsData.length);
+    setActiveIndex((prev) => (prev + 1) % allTestimonials.length);
   };
 
   const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + testimonialsData.length) % testimonialsData.length);
+    setActiveIndex((prev) => (prev - 1 + allTestimonials.length) % allTestimonials.length);
   };
 
-  const current = testimonialsData[activeIndex];
+  const handleReviewSubmitted = (newReview: TestimonialItem) => {
+    setAllTestimonials((prev) => [newReview, ...prev]);
+    setActiveIndex(0);
+  };
+
+  const current = allTestimonials[activeIndex] || allTestimonials[0];
 
   return (
     <div className="min-h-screen bg-[#000000] text-white flex flex-col relative overflow-x-hidden selection:bg-[#5E0ED7] selection:text-white">
@@ -64,40 +89,45 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
         <Navbar onOpenMenu={onOpenMenu} darkTheme={true} />
       </div>
 
-      {/* Page Hero */}
-      <section className="w-full pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-8 md:px-12 border-b border-neutral-900 bg-[#000000] relative overflow-hidden">
-        {/* Ambient atmospheric glow */}
-        <div className="absolute top-10 right-1/4 w-[600px] h-[600px] bg-[#2563EB]/[0.05] rounded-full blur-[140px] pointer-events-none" />
+      {/* Page Hero with Integrated High-End 3D Visual Environment */}
+      <section className="w-full min-h-[550px] pt-20 sm:pt-28 pb-16 sm:pb-24 px-5 sm:px-8 md:px-12 border-b border-neutral-900 bg-[#000000] relative overflow-hidden flex items-center">
+        {/* Three.js 3D Visual Stage (Metallic Rings, Glass Facets, Ambient Refractions) */}
+        <div className="absolute inset-0 z-0 pointer-events-none opacity-85">
+          <Feedback3DScene />
+        </div>
 
-        <div className="max-w-7xl mx-auto relative z-10">
+        {/* Ambient atmospheric flare (0.04 opacity) */}
+        <div className="absolute top-10 right-1/4 w-[600px] h-[600px] bg-[#2563EB]/[0.04] rounded-full blur-[160px] pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto relative z-10 w-full">
           <div className="flex items-center gap-3 mb-6">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
             <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-              07 / FEEDBACK
+              {t.feedback.badge}
             </span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase text-white mb-6 font-['Inter',sans-serif]">
-            WORDS THAT MATTER.
+            {t.feedback.heroTitle}
           </h1>
 
           <p className="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[#B8B8B8] max-w-4xl leading-relaxed uppercase">
-            HEAR DIRECTLY FROM THE AMBITIOUS FOUNDERS, DIRECTORS, AND EXECUTIVES WE PARTNER WITH.
+            {t.feedback.heroSubtitle}
           </p>
         </div>
       </section>
 
-      {/* Featured Testimonial Slider (Typography-driven Luxury Editorial) */}
+      {/* Featured Testimonial Slider (Curved Glassmorphism Editorial Card) */}
       <section className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 bg-[#030303] border-b border-neutral-900 overflow-hidden">
         <div className="max-w-5xl mx-auto">
           {/* Controls Bar */}
           <div className="flex items-center justify-between mb-8 pb-4 border-b border-neutral-900">
             <div className="flex items-center gap-2">
               <span className="text-xs font-mono font-black text-[#5E0ED7]">
-                0{activeIndex + 1} / 0{testimonialsData.length}
+                0{activeIndex + 1} / 0{allTestimonials.length}
               </span>
               <span className="text-xs text-[#777777] font-bold uppercase tracking-widest">
-                • VERIFIED CLIENT PARTNERSHIP
+                • {t.feedback.verifiedPartnership}
               </span>
             </div>
 
@@ -105,14 +135,14 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
               <button
                 onClick={handlePrev}
                 aria-label="Previous testimonial"
-                className="w-10 h-10 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center text-white hover:bg-[#5E0ED7] hover:border-[#5E0ED7] transition-all cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center text-white hover:bg-[#5E0ED7] hover:border-[#5E0ED7] transition-all cursor-pointer shadow-md active:scale-95"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={handleNext}
                 aria-label="Next testimonial"
-                className="w-10 h-10 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center text-white hover:bg-[#5E0ED7] hover:border-[#5E0ED7] transition-all cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center text-white hover:bg-[#5E0ED7] hover:border-[#5E0ED7] transition-all cursor-pointer shadow-md active:scale-95"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -120,7 +150,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
           </div>
 
           {/* Featured Card */}
-          <TiltCard className="bg-[#050505] border border-neutral-800 p-8 sm:p-14 shadow-[0_20px_50px_rgba(0,0,0,0.9)] relative">
+          <TiltCard className="bg-[#050505]/90 border border-white/10 p-8 sm:p-14 shadow-[0_24px_80px_rgba(0,0,0,0.95)] backdrop-blur-2xl relative rounded-[32px] sm:rounded-[40px]">
             <div className="w-12 h-12 rounded-full bg-[#5E0ED7]/15 border border-[#5E0ED7]/30 flex items-center justify-center text-[#5E0ED7] mb-8">
               <Quote className="w-6 h-6" />
             </div>
@@ -139,7 +169,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
                 </p>
               </div>
 
-              <div className="px-4 py-1.5 bg-[#080808] border border-neutral-800 text-xs font-mono font-bold text-[#5E0ED7] uppercase">
+              <div className="px-4 py-1.5 rounded-full bg-[#080808] border border-neutral-800 text-xs font-mono font-bold text-[#5E0ED7] uppercase">
                 {current.metric}
               </div>
             </div>
@@ -148,27 +178,27 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
       </section>
 
       {/* Grid of All Editorial Quotes */}
-      <section className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 bg-[#000000]">
+      <section className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 bg-[#000000] border-b border-neutral-900">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-12">
             <h3 className="text-2xl sm:text-4xl font-black tracking-tight uppercase text-white">
-              EXECUTIVE ENDORSEMENTS
+              {t.feedback.executiveEndorsements}
             </h3>
             <span className="text-xs font-mono font-bold text-[#777777] uppercase">
-              CONFIDENTIAL CLIENT DOSSIER
+              {t.feedback.confidentialDossier}
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {testimonialsData.map((item, i) => (
+            {allTestimonials.map((item, i) => (
               <TiltCard
                 key={item.id}
-                className="bg-[#050505] border border-neutral-900 hover:border-neutral-800 p-8 sm:p-10 flex flex-col justify-between min-h-[280px] shadow-[0_8px_30px_rgba(0,0,0,0.8)]"
+                className="bg-[#050505]/90 border border-white/10 hover:border-[#5E0ED7]/50 p-8 sm:p-10 flex flex-col justify-between min-h-[280px] shadow-[0_8px_30px_rgba(0,0,0,0.8)] backdrop-blur-xl rounded-[28px] sm:rounded-[32px]"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono text-[#5E0ED7] font-black">#0{i + 1}</span>
-                    <span className="text-[10px] font-mono font-bold text-[#777777] uppercase px-2 py-0.5 bg-[#080808] border border-neutral-800">
+                    <span className="text-[10px] font-mono font-bold text-[#B8B8B8] uppercase px-3 py-1 rounded-full bg-[#080808] border border-neutral-800">
                       {item.metric}
                     </span>
                   </div>
@@ -187,16 +217,13 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
               </TiltCard>
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="mt-16 text-center">
-            <HeavyButton
-              onClick={() => navigateWithTransition('/contact', '09', 'CONTACT')}
-              className="px-8 py-4 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.25em] uppercase border border-[#5E0ED7]"
-            >
-              <span>DISCUSS YOUR OBJECTIVES</span>
-              <ArrowUpRight className="w-4 h-4 ml-1" />
-            </HeavyButton>
-          </div>
+      {/* INTERACTIVE CUSTOMER FEEDBACK FORM SECTION */}
+      <section className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 bg-[#030303]">
+        <div className="max-w-4xl mx-auto">
+          <FeedbackForm onReviewSubmitted={handleReviewSubmitted} />
         </div>
       </section>
 

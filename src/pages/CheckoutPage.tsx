@@ -1,0 +1,802 @@
+import React, { useState, useEffect } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ShieldCheck,
+  CreditCard,
+  Building2,
+  Smartphone,
+  Wallet,
+  Globe,
+  ArrowRight,
+  ArrowLeft,
+  CheckCircle2,
+  Lock,
+  Sparkles,
+  Check,
+  AlertCircle,
+  Clock,
+  Printer,
+  ChevronRight,
+} from 'lucide-react';
+import { Navbar } from '../components/Navbar';
+import { Footer } from '../components/Footer';
+import { useLanguage } from '../context/LanguageContext';
+import { useCurrency } from '../context/CurrencyContext';
+import { usePageTransition } from '../components/PageTransitionOverlay';
+import { getPlanDetailsById, formatPrice } from '../config/pricing';
+import { isOfferActive, isOfferClaimed, calculateDiscount, getOfferConfig } from '../config/offer';
+
+interface CheckoutPageProps {
+  onOpenMenu: () => void;
+}
+
+type PaymentMethodType = 'upi' | 'cards' | 'netBanking' | 'wallets' | 'internationalWire';
+
+export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const { selectedCountry, countryConfig, setCountry } = useCurrency();
+  const { navigateWithTransition } = usePageTransition();
+
+  // Plan identification
+  const planQuery = searchParams.get('plan') || 'saga';
+  const planDetails = getPlanDetailsById(planQuery, selectedCountry);
+
+  // Promo code & Offer calculation
+  const [promoInput, setPromoInput] = useState('');
+  const [promoError, setPromoError] = useState('');
+  const [promoSuccess, setPromoSuccess] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState<string | null>(() => {
+    if (searchParams.get('promo')?.toUpperCase() === 'YOUMATTERS10') {
+      return 'YOUMATTERS10';
+    }
+    return null;
+  });
+
+  const offerConfig = getOfferConfig();
+  const offerIsActive = Boolean(appliedPromo) && isOfferActive();
+  const discountInfo = offerIsActive
+    ? calculateDiscount(planDetails.id, planDetails.rawPrice, countryConfig.symbol, countryConfig.currency)
+    : {
+        hasDiscount: false,
+        discountType: 'percentage' as const,
+        discountValue: 0,
+        discountAmount: 0,
+        finalPrice: planDetails.rawPrice,
+      };
+
+  const handleApplyPromo = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPromoError('');
+    setPromoSuccess('');
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+
+    if (code === (offerConfig.OFFER_CODE || 'YOUMATTERS10').toUpperCase() && isOfferActive()) {
+      setAppliedPromo(code);
+      setPromoSuccess(`Promo ${code} applied successfully (10% discount)`);
+    } else {
+      setPromoError('Invalid or expired promotional code');
+    }
+  };
+
+  const handleRemovePromo = () => {
+    setAppliedPromo(null);
+    setPromoInput('');
+    setPromoSuccess('');
+    setPromoError('');
+  };
+
+  // Form State
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [company, setCompany] = useState('');
+  const [billingAddress, setBillingAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [stateRegion, setStateRegion] = useState('');
+  const [postalCode, setPostalCode] = useState('');
+  const [projectDetails, setProjectDetails] = useState('');
+
+  // Payment Options
+  const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType>(
+    selectedCountry === 'IN' ? 'upi' : 'cards'
+  );
+  const [upiId, setUpiId] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvv, setCardCvv] = useState('');
+
+  // Status & Validation
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [transactionId, setTransactionId] = useState('');
+
+  // Load session storage plan if present
+  useEffect(() => {
+    const saved = sessionStorage.getItem('selectedPlan');
+    if (saved && !searchParams.get('plan')) {
+      // already loaded default
+    }
+  }, [searchParams]);
+
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+    if (!fullName.trim()) {
+      newErrors.fullName = t.checkout.requiredFieldError;
+    }
+    if (!email.trim()) {
+      newErrors.email = t.checkout.requiredFieldError;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      newErrors.email = t.checkout.invalidEmailError;
+    }
+    if (!phone.trim()) {
+      newErrors.phone = t.checkout.requiredFieldError;
+    }
+
+    if (selectedMethod === 'upi' && selectedCountry === 'IN' && !upiId.trim()) {
+      newErrors.upiId = t.checkout.requiredFieldError;
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleProceedPayment = () => {
+    if (!validateForm()) {
+      // scroll to first error
+      window.scrollTo({ top: 300, behavior: 'smooth' });
+      return;
+    }
+
+    setIsProcessing(true);
+
+    // Simulate bank-grade transaction authorization
+    setTimeout(() => {
+      setIsProcessing(false);
+      const randomRef = 'YM-TXN-' + Math.floor(100000 + Math.random() * 900000);
+      setTransactionId(randomRef);
+      setPaymentSuccess(true);
+      window.scrollTo({ top: 100, behavior: 'smooth' });
+    }, 1800);
+  };
+
+  const handlePrintReceipt = () => {
+    window.print();
+  };
+
+  return (
+    <div className="min-h-screen bg-[#000000] text-white flex flex-col relative overflow-x-hidden selection:bg-[#5E0ED7] selection:text-white">
+      <Navbar onOpenMenu={onOpenMenu} />
+
+      {/* Background ambient lighting */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[550px] bg-[#5E0ED7]/[0.09] rounded-full blur-[160px] pointer-events-none" />
+      <div className="absolute top-1/3 -right-40 w-[500px] h-[500px] bg-[#2563EB]/[0.04] rounded-full blur-[140px] pointer-events-none" />
+
+      <main className="flex-1 w-full pt-16 sm:pt-24 pb-24 px-4 sm:px-8 md:px-12 relative z-10 max-w-7xl mx-auto">
+        {/* Progress Breadcrumbs */}
+        <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs font-mono font-bold tracking-widest text-[#777777] uppercase mb-8 sm:mb-12 overflow-x-auto pb-2">
+          <button
+            onClick={() => navigateWithTransition('/pricing', '05', t.nav.pricing)}
+            className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {t.nav.pricing}
+          </button>
+          <ChevronRight className="w-3.5 h-3.5 text-[#5E0ED7] shrink-0" />
+          <span className="text-white font-black whitespace-nowrap">{t.checkout.orderSummary}</span>
+          <ChevronRight className="w-3.5 h-3.5 text-[#5E0ED7] shrink-0" />
+          <span className={paymentSuccess ? 'text-[#5E0ED7] font-black' : 'text-[#777777] whitespace-nowrap'}>
+            {t.checkout.paymentOptionsTitle}
+          </span>
+        </div>
+
+        {paymentSuccess ? (
+          /* ========================================================================= */
+          /* SUCCESS ORDER CONFIRMATION PANEL */
+          /* ========================================================================= */
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="max-w-3xl mx-auto rounded-[32px] sm:rounded-[40px] bg-[#050505]/95 border border-[#5E0ED7]/40 shadow-[0_25px_80px_rgba(94,14,215,0.25)] p-8 sm:p-12 md:p-16 backdrop-blur-2xl text-center space-y-8"
+          >
+            <div className="w-20 h-20 rounded-full bg-[#5E0ED7]/20 border-2 border-[#5E0ED7] flex items-center justify-center mx-auto shadow-[0_0_40px_rgba(94,14,215,0.6)]">
+              <CheckCircle2 className="w-10 h-10 text-[#5E0ED7]" />
+            </div>
+
+            <div className="space-y-3">
+              <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
+                {t.checkout.welcomeMessage}
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase font-['Inter',sans-serif]">
+                {t.checkout.paymentSuccess}
+              </h1>
+              <p className="text-sm sm:text-base text-[#B8B8B8] font-bold uppercase tracking-wider">
+                {t.checkout.orderReceived}
+              </p>
+            </div>
+
+            {/* Receipt Details Card */}
+            <div className="rounded-[24px] bg-white/[0.03] border border-white/10 p-6 sm:p-8 text-left space-y-4 max-w-xl mx-auto">
+              <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm">
+                <span className="text-[#888888] font-mono uppercase">{t.checkout.transactionReference}</span>
+                <span className="font-mono font-black text-[#5E0ED7]">{transactionId}</span>
+              </div>
+              <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm">
+                <span className="text-[#888888] font-mono uppercase">{t.checkout.clientName}</span>
+                <span className="font-bold text-white uppercase">{fullName}</span>
+              </div>
+              <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm">
+                <span className="text-[#888888] font-mono uppercase">{t.checkout.selectedPlan}</span>
+                <span className="font-bold text-white uppercase">
+                  {t.pricing[planDetails.nameKey] || planDetails.id.toUpperCase()}
+                </span>
+              </div>
+              <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm">
+                <span className="text-[#888888] font-mono uppercase">{t.checkout.amountPaid}</span>
+                <span className="font-black text-xl text-white font-mono">
+                  {formatPrice(discountInfo.finalPrice, countryConfig)}
+                </span>
+              </div>
+            </div>
+
+            {/* Next Steps Briefing */}
+            <div className="p-6 rounded-[24px] bg-[#5E0ED7]/10 border border-[#5E0ED7]/30 text-left max-w-xl mx-auto space-y-2">
+              <span className="text-xs font-mono font-black text-[#5E0ED7] tracking-widest uppercase flex items-center gap-2">
+                <Sparkles className="w-4 h-4" />
+                {t.checkout.nextStepsTitle}
+              </span>
+              <p className="text-xs sm:text-sm text-[#CCCCCC] leading-relaxed">
+                {t.checkout.nextStepsDesc}
+              </p>
+            </div>
+
+            {/* Actions */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+              <button
+                onClick={() => navigateWithTransition('/', '', '')}
+                className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.2em] uppercase border border-[#5E0ED7] shadow-[0_8px_30px_rgba(94,14,215,0.4)] cursor-pointer"
+              >
+                {t.checkout.returnHome}
+              </button>
+              <button
+                onClick={handlePrintReceipt}
+                className="w-full sm:w-auto px-6 py-4 rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-white text-xs font-bold tracking-[0.15em] uppercase border border-white/10 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Printer className="w-4 h-4" />
+                <span>PRINT RECEIPT</span>
+              </button>
+            </div>
+          </motion.div>
+        ) : (
+          /* ========================================================================= */
+          /* TWO-COLUMN CHECKOUT EXPERIENCE */
+          /* ========================================================================= */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-start">
+            {/* LEFT COLUMN: Customer Details & Payment Methods (7 cols) */}
+            <div className="lg:col-span-7 space-y-8">
+              {/* Heading */}
+              <div className="space-y-2">
+                <span className="text-xs font-mono font-black tracking-[0.25em] text-[#5E0ED7] uppercase">
+                  STEP 01 OF 02
+                </span>
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase font-['Inter',sans-serif]">
+                  {t.checkout.heading}
+                </h1>
+                <p className="text-xs sm:text-sm text-[#888888] font-medium leading-relaxed uppercase tracking-wide">
+                  {t.checkout.subtitle}
+                </p>
+              </div>
+
+              {/* CUSTOMER DETAILS FORM */}
+              <div className="p-6 sm:p-8 rounded-[28px] bg-[rgba(255,255,255,0.035)] border border-white/10 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] space-y-6">
+                <h2 className="text-sm font-mono font-black tracking-widest text-white uppercase pb-4 border-b border-white/10 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#5E0ED7]" />
+                  <span>{t.checkout.customerDetails}</span>
+                </h2>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Full Name */}
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#A0A0A0] flex justify-between">
+                      <span>{t.checkout.fullName}</span>
+                      <span className="text-[#5E0ED7]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder={t.checkout.fullNamePlaceholder}
+                      className={`w-full px-4 py-3.5 rounded-xl bg-white/[0.04] border ${
+                        errors.fullName ? 'border-red-500' : 'border-white/10 focus:border-[#5E0ED7]'
+                      } text-white text-xs sm:text-sm placeholder-[#555555] focus:outline-none transition-colors`}
+                    />
+                    {errors.fullName && (
+                      <p className="text-[10px] text-red-400 font-mono">{errors.fullName}</p>
+                    )}
+                  </div>
+
+                  {/* Email */}
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#A0A0A0] flex justify-between">
+                      <span>{t.checkout.emailAddress}</span>
+                      <span className="text-[#5E0ED7]">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={t.checkout.emailPlaceholder}
+                      className={`w-full px-4 py-3.5 rounded-xl bg-white/[0.04] border ${
+                        errors.email ? 'border-red-500' : 'border-white/10 focus:border-[#5E0ED7]'
+                      } text-white text-xs sm:text-sm placeholder-[#555555] focus:outline-none transition-colors`}
+                    />
+                    {errors.email && (
+                      <p className="text-[10px] text-red-400 font-mono">{errors.email}</p>
+                    )}
+                  </div>
+
+                  {/* Phone */}
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#A0A0A0] flex justify-between">
+                      <span>{t.checkout.phoneNumber}</span>
+                      <span className="text-[#5E0ED7]">*</span>
+                    </label>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder={t.checkout.phonePlaceholder}
+                      className={`w-full px-4 py-3.5 rounded-xl bg-white/[0.04] border ${
+                        errors.phone ? 'border-red-500' : 'border-white/10 focus:border-[#5E0ED7]'
+                      } text-white text-xs sm:text-sm placeholder-[#555555] focus:outline-none transition-colors`}
+                    />
+                    {errors.phone && (
+                      <p className="text-[10px] text-red-400 font-mono">{errors.phone}</p>
+                    )}
+                  </div>
+
+                  {/* Company */}
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#A0A0A0]">
+                      {t.checkout.companyName}
+                    </label>
+                    <input
+                      type="text"
+                      value={company}
+                      onChange={(e) => setCompany(e.target.value)}
+                      placeholder={t.checkout.companyPlaceholder}
+                      className="w-full px-4 py-3.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#5E0ED7] text-white text-xs sm:text-sm placeholder-[#555555] focus:outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+
+                {/* Billing Address Row */}
+                <div className="space-y-1.5 pt-2">
+                  <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#A0A0A0]">
+                    {t.checkout.billingAddress}
+                  </label>
+                  <input
+                    type="text"
+                    value={billingAddress}
+                    onChange={(e) => setBillingAddress(e.target.value)}
+                    placeholder={t.checkout.billingPlaceholder}
+                    className="w-full px-4 py-3.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#5E0ED7] text-white text-xs sm:text-sm placeholder-[#555555] focus:outline-none transition-colors"
+                  />
+                </div>
+
+                {/* City, State, Postal */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-mono font-bold uppercase text-[#888888]">
+                      {t.checkout.city}
+                    </label>
+                    <input
+                      type="text"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder={t.checkout.cityPlaceholder}
+                      className="w-full px-3.5 py-3 rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#5E0ED7] text-white text-xs placeholder-[#555555] focus:outline-none transition-colors"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-mono font-bold uppercase text-[#888888]">
+                      {t.checkout.stateRegion}
+                    </label>
+                    <input
+                      type="text"
+                      value={stateRegion}
+                      onChange={(e) => setStateRegion(e.target.value)}
+                      placeholder={t.checkout.stateRegionPlaceholder}
+                      className="w-full px-3.5 py-3 rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#5E0ED7] text-white text-xs placeholder-[#555555] focus:outline-none transition-colors"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-mono font-bold uppercase text-[#888888]">
+                      {t.checkout.postalCode}
+                    </label>
+                    <input
+                      type="text"
+                      value={postalCode}
+                      onChange={(e) => setPostalCode(e.target.value)}
+                      placeholder={t.checkout.postalCodePlaceholder}
+                      className="w-full px-3.5 py-3 rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#5E0ED7] text-white text-xs placeholder-[#555555] focus:outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+
+                {/* Project Brief */}
+                <div className="space-y-1.5 pt-2">
+                  <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#A0A0A0]">
+                    {t.checkout.projectDetails}
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={projectDetails}
+                    onChange={(e) => setProjectDetails(e.target.value)}
+                    placeholder={t.checkout.projectDetailsPlaceholder}
+                    className="w-full px-4 py-3.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#5E0ED7] text-white text-xs sm:text-sm placeholder-[#555555] focus:outline-none transition-colors resize-none"
+                  />
+                </div>
+              </div>
+
+              {/* PAYMENT OPTIONS SELECTOR */}
+              <div className="p-6 sm:p-8 rounded-[28px] bg-[rgba(255,255,255,0.035)] border border-white/10 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] space-y-6">
+                <div className="space-y-1 pb-4 border-b border-white/10">
+                  <h2 className="text-sm font-mono font-black tracking-widest text-white uppercase flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-[#5E0ED7]" />
+                    <span>{t.checkout.paymentOptionsTitle}</span>
+                  </h2>
+                  <p className="text-[11px] text-[#777777] font-medium uppercase tracking-wide">
+                    {t.checkout.paymentOptionsSubtitle}
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  {/* UPI Option (Highlighted for India) */}
+                  <div
+                    onClick={() => setSelectedMethod('upi')}
+                    className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-4 ${
+                      selectedMethod === 'upi'
+                        ? 'bg-[#5E0ED7]/15 border-[#5E0ED7] shadow-[0_0_25px_rgba(94,14,215,0.25)]'
+                        : 'bg-white/[0.02] border-white/10 hover:border-white/20'
+                    }`}
+                  >
+                    <div
+                      className={`w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 ${
+                        selectedMethod === 'upi' ? 'border-[#5E0ED7]' : 'border-white/30'
+                      }`}
+                    >
+                      {selectedMethod === 'upi' && <div className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />}
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs sm:text-sm font-bold text-white uppercase">
+                          {t.checkout.upi}
+                        </span>
+                        {selectedCountry === 'IN' && (
+                          <span className="text-[9px] font-mono font-black px-2 py-0.5 rounded-full bg-[#5E0ED7] text-white">
+                            INSTANT
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[#888888]">{t.checkout.upiDesc}</p>
+                      {selectedMethod === 'upi' && (
+                        <div className="pt-2">
+                          <input
+                            type="text"
+                            value={upiId}
+                            onChange={(e) => setUpiId(e.target.value)}
+                            placeholder={t.checkout.upiPlaceholder}
+                            className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 focus:border-[#5E0ED7] text-white text-xs font-mono placeholder-[#555555] focus:outline-none"
+                          />
+                          {errors.upiId && (
+                            <p className="text-[10px] text-red-400 font-mono mt-1">{errors.upiId}</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Cards Option */}
+                  <div
+                    onClick={() => setSelectedMethod('cards')}
+                    className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-4 ${
+                      selectedMethod === 'cards'
+                        ? 'bg-[#5E0ED7]/15 border-[#5E0ED7] shadow-[0_0_25px_rgba(94,14,215,0.25)]'
+                        : 'bg-white/[0.02] border-white/10 hover:border-white/20'
+                    }`}
+                  >
+                    <div
+                      className={`w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 ${
+                        selectedMethod === 'cards' ? 'border-[#5E0ED7]' : 'border-white/30'
+                      }`}
+                    >
+                      {selectedMethod === 'cards' && <div className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />}
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs sm:text-sm font-bold text-white uppercase">
+                          {t.checkout.cards}
+                        </span>
+                        <div className="flex items-center gap-1.5 opacity-80">
+                          <CreditCard className="w-4 h-4 text-[#CCCCCC]" />
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-[#888888]">{t.checkout.cardsDesc}</p>
+                      {selectedMethod === 'cards' && (
+                        <div className="pt-3 space-y-2">
+                          <input
+                            type="text"
+                            value={cardNumber}
+                            onChange={(e) => setCardNumber(e.target.value)}
+                            placeholder="4000 1234 5678 9010"
+                            maxLength={19}
+                            className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 focus:border-[#5E0ED7] text-white text-xs font-mono placeholder-[#555555] focus:outline-none"
+                          />
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              value={cardExpiry}
+                              onChange={(e) => setCardExpiry(e.target.value)}
+                              placeholder="MM / YY"
+                              maxLength={5}
+                              className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 focus:border-[#5E0ED7] text-white text-xs font-mono placeholder-[#555555] focus:outline-none"
+                            />
+                            <input
+                              type="password"
+                              value={cardCvv}
+                              onChange={(e) => setCardCvv(e.target.value)}
+                              placeholder="CVV"
+                              maxLength={4}
+                              className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 focus:border-[#5E0ED7] text-white text-xs font-mono placeholder-[#555555] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Net Banking */}
+                  <div
+                    onClick={() => setSelectedMethod('netBanking')}
+                    className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-4 ${
+                      selectedMethod === 'netBanking'
+                        ? 'bg-[#5E0ED7]/15 border-[#5E0ED7] shadow-[0_0_25px_rgba(94,14,215,0.25)]'
+                        : 'bg-white/[0.02] border-white/10 hover:border-white/20'
+                    }`}
+                  >
+                    <div
+                      className={`w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 ${
+                        selectedMethod === 'netBanking' ? 'border-[#5E0ED7]' : 'border-white/30'
+                      }`}
+                    >
+                      {selectedMethod === 'netBanking' && <div className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />}
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <span className="text-xs sm:text-sm font-bold text-white uppercase block">
+                        {t.checkout.netBanking}
+                      </span>
+                      <p className="text-[11px] text-[#888888]">{t.checkout.netBankingDesc}</p>
+                    </div>
+                  </div>
+
+                  {/* Digital Wallets */}
+                  <div
+                    onClick={() => setSelectedMethod('wallets')}
+                    className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-4 ${
+                      selectedMethod === 'wallets'
+                        ? 'bg-[#5E0ED7]/15 border-[#5E0ED7] shadow-[0_0_25px_rgba(94,14,215,0.25)]'
+                        : 'bg-white/[0.02] border-white/10 hover:border-white/20'
+                    }`}
+                  >
+                    <div
+                      className={`w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 ${
+                        selectedMethod === 'wallets' ? 'border-[#5E0ED7]' : 'border-white/30'
+                      }`}
+                    >
+                      {selectedMethod === 'wallets' && <div className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />}
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <span className="text-xs sm:text-sm font-bold text-white uppercase block">
+                        {t.checkout.wallets}
+                      </span>
+                      <p className="text-[11px] text-[#888888]">{t.checkout.walletsDesc}</p>
+                    </div>
+                  </div>
+
+                  {/* International Wire */}
+                  <div
+                    onClick={() => setSelectedMethod('internationalWire')}
+                    className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-4 ${
+                      selectedMethod === 'internationalWire'
+                        ? 'bg-[#5E0ED7]/15 border-[#5E0ED7] shadow-[0_0_25px_rgba(94,14,215,0.25)]'
+                        : 'bg-white/[0.02] border-white/10 hover:border-white/20'
+                    }`}
+                  >
+                    <div
+                      className={`w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 ${
+                        selectedMethod === 'internationalWire' ? 'border-[#5E0ED7]' : 'border-white/30'
+                      }`}
+                    >
+                      {selectedMethod === 'internationalWire' && <div className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />}
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <span className="text-xs sm:text-sm font-bold text-white uppercase block">
+                        {t.checkout.internationalWire}
+                      </span>
+                      <p className="text-[11px] text-[#888888]">{t.checkout.internationalWireDesc}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Security statement */}
+                <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 flex items-start gap-3 text-[11px] text-[#888888] leading-relaxed">
+                  <ShieldCheck className="w-4 h-4 text-[#5E0ED7] shrink-0 mt-0.5" />
+                  <span>{t.checkout.securityNotice}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN: Order Summary & Checkout Trigger (5 cols) */}
+            <div className="lg:col-span-5 sticky top-28 space-y-6">
+              <div className="p-7 sm:p-9 rounded-[32px] bg-[rgba(255,255,255,0.04)] border-2 border-[#5E0ED7]/50 backdrop-blur-2xl shadow-[0_25px_70px_rgba(0,0,0,0.85)] space-y-6">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                  <span className="text-xs font-mono font-black tracking-widest text-[#5E0ED7] uppercase">
+                    {t.checkout.orderSummary}
+                  </span>
+                  <span className="text-[10px] font-mono font-bold text-[#B8B8B8] px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10">
+                    {countryConfig.flag} {countryConfig.countryName}
+                  </span>
+                </div>
+
+                {/* Plan Details */}
+                <div className="space-y-2 pb-4 border-b border-white/10">
+                  <span className="text-[10px] font-mono font-bold tracking-widest text-[#777777] uppercase">
+                    {t.checkout.selectedPlan}
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-black uppercase text-white tracking-tight font-['Inter',sans-serif]">
+                    {t.pricing[planDetails.nameKey] || planDetails.id.toUpperCase()}
+                  </h3>
+                  <p className="text-xs text-[#5E0ED7] font-bold uppercase tracking-wide">
+                    {t.pricing[planDetails.subtitleKey] || ''}
+                  </p>
+                </div>
+
+                {/* Financial Breakdown */}
+                <div className="space-y-3 pb-6 border-b border-white/10 text-xs sm:text-sm">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[#888888] font-mono uppercase">{t.checkout.planPrice}</span>
+                    <span className="font-mono font-bold text-white">
+                      {formatPrice(planDetails.rawPrice, countryConfig)}
+                    </span>
+                  </div>
+
+                  {discountInfo.hasDiscount && (
+                    <div className="flex justify-between items-center text-[#5E0ED7]">
+                      <span className="font-mono font-black uppercase flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        {t.checkout.discountApplied} ({appliedPromo})
+                      </span>
+                      <span className="font-mono font-black">
+                        -{formatPrice(discountInfo.discountAmount, countryConfig)}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex justify-between items-center">
+                    <span className="text-[#888888] font-mono uppercase">{t.checkout.currency}</span>
+                    <span className="font-mono font-bold text-white">{countryConfig.currency}</span>
+                  </div>
+
+                  {/* Promo Code Input */}
+                  <div className="pt-2">
+                    {appliedPromo ? (
+                      <div className="p-2.5 rounded-xl bg-[#5E0ED7]/10 border border-[#5E0ED7]/30 flex items-center justify-between text-xs font-mono">
+                        <div className="flex items-center gap-2 text-white">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#5E0ED7]" />
+                          <span className="font-bold">{appliedPromo}</span>
+                          <span className="text-[10px] text-[#5E0ED7] font-black uppercase">ACTIVE (10% OFF)</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleRemovePromo}
+                          className="text-[10px] text-[#AAAAAA] hover:text-white uppercase font-bold underline cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleApplyPromo} className="flex gap-2">
+                        <input
+                          type="text"
+                          value={promoInput}
+                          onChange={(e) => setPromoInput(e.target.value)}
+                          placeholder="PROMO CODE (e.g. YOUMATTERS10)"
+                          className="flex-1 px-3 py-2 text-xs bg-white/[0.04] border border-white/10 rounded-lg text-white uppercase placeholder:text-neutral-500 font-mono outline-none focus:border-[#5E0ED7]"
+                        />
+                        <button
+                          type="submit"
+                          className="px-3 py-2 bg-white/[0.08] hover:bg-[#5E0ED7] text-white text-xs font-mono font-bold uppercase rounded-lg border border-white/10 transition-all cursor-pointer"
+                        >
+                          APPLY
+                        </button>
+                      </form>
+                    )}
+                    {promoError && (
+                      <span className="text-[10px] font-mono text-red-400 mt-1 block">
+                        {promoError}
+                      </span>
+                    )}
+                    {promoSuccess && (
+                      <span className="text-[10px] font-mono text-[#5E0ED7] mt-1 block">
+                        {promoSuccess}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="pt-3 border-t border-white/10 flex justify-between items-baseline">
+                    <div>
+                      <span className="text-xs font-mono font-black text-white uppercase block">
+                        {t.checkout.finalPrice}
+                      </span>
+                      <span className="text-[10px] text-[#777777] font-mono uppercase">
+                        ALL TAXES & TRANSFERS INCLUDED
+                      </span>
+                    </div>
+                    <span className="text-3xl sm:text-4xl font-black text-white font-mono tracking-tight">
+                      {formatPrice(discountInfo.finalPrice, countryConfig)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Offer notice badge if active */}
+                {offerIsActive && (
+                  <div className="p-3.5 rounded-xl bg-[#5E0ED7]/15 border border-[#5E0ED7]/40 text-left space-y-1">
+                    <span className="text-[10px] font-mono font-black text-[#5E0ED7] uppercase flex items-center gap-1.5">
+                      <Clock className="w-3 h-3 animate-pulse" />
+                      {t.offer.activePrivilege}
+                    </span>
+                    <p className="text-[11px] text-[#DDDDDD] font-medium leading-snug">
+                      {t.offer.appliedNotice}
+                    </p>
+                  </div>
+                )}
+
+                {/* Proceed Button */}
+                <button
+                  id="checkout-proceed-btn"
+                  onClick={handleProceedPayment}
+                  disabled={isProcessing}
+                  className="w-full py-4 sm:py-5 rounded-full bg-[#5E0ED7] hover:bg-[#4e09b5] disabled:bg-[#333333] text-white text-xs sm:text-sm font-black tracking-[0.25em] uppercase border border-[#5E0ED7] shadow-[0_10px_35px_rgba(94,14,215,0.5)] flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 active:scale-[0.98]"
+                >
+                  {isProcessing ? (
+                    <span className="flex items-center gap-2">
+                      <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <span>{t.checkout.processing}</span>
+                    </span>
+                  ) : (
+                    <>
+                      <span>{t.checkout.proceedPayment}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+
+                <div className="text-center">
+                  <span className="text-[10px] font-mono text-[#666666] uppercase tracking-wider block">
+                    {t.checkout.gatewayNotice}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <Footer />
+    </div>
+  );
+};

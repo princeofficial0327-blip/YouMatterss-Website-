@@ -43,9 +43,12 @@ export const Contact: React.FC<ContactProps> = ({ prefilledService }) => {
     'Performance Marketing (Meta / Google Ads)',
     'Creative Content & Reels',
     'Digital Growth & Funnels',
-    'Starter Package (₹10,000/mo)',
-    'Growth Package (₹20,000/mo)',
-    'Scale Package (₹35,000/mo)',
+    'WELCOME PLAN (₹39,999)',
+    'SAGA PLAN (₹49,999)',
+    'PRO PLAN (₹59,999)',
+    'BASIC WEBSITE (₹30,000)',
+    'BUSINESS WEBSITE (₹45,000)',
+    'E-COMMERCE WEBSITE (₹60,000)',
     'Custom Venture / Multi-Service',
   ];
 

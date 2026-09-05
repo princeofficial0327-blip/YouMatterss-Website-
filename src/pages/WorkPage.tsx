@@ -7,6 +7,7 @@ import { Footer } from '../components/Footer';
 import { TiltCard } from '../components/3d/TiltCard';
 import { HeavyButton } from '../components/3d/MagneticButton';
 import { usePageTransition } from '../components/PageTransitionOverlay';
+import { useLanguage } from '../context/LanguageContext';
 import { ProjectItem } from '../types';
 
 interface WorkPageProps {
@@ -105,6 +106,7 @@ const categories = ['ALL', 'BRANDING', 'WEBSITES', 'SOCIAL', 'CAMPAIGNS'];
 export const WorkPage: React.FC<WorkPageProps> = ({ onOpenMenu }) => {
   const { projectId } = useParams();
   const { navigateWithTransition } = usePageTransition();
+  const { t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState('ALL');
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(() => {
     if (projectId) {
@@ -112,6 +114,14 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onOpenMenu }) => {
     }
     return null;
   });
+
+  const categories = [
+    { key: 'ALL', label: t.work.filterAll },
+    { key: 'BRANDING', label: t.work.filterBranding },
+    { key: 'WEBSITES', label: t.work.filterWebsites },
+    { key: 'SOCIAL', label: t.work.filterSocial },
+    { key: 'CAMPAIGNS', label: t.work.filterCampaigns },
+  ];
 
   const filteredProjects = projectsData.filter((project) => {
     if (activeCategory === 'ALL') return true;
@@ -142,31 +152,31 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onOpenMenu }) => {
           <div className="flex items-center gap-3 mb-6">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
             <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-              04 / WORK
+              {t.work.badge}
             </span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase text-white mb-6 font-['Inter',sans-serif]">
-            BUILT TO BE SEEN.
+            {t.work.heroTitle}
           </h1>
 
           <p className="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[#B8B8B8] max-w-4xl leading-relaxed uppercase">
-            A CURATED ARCHIVE OF MONUMENTAL BRANDS, DIGITAL PLATFORMS & PERFORMANCE ENGINES.
+            {t.work.heroSubtitle}
           </p>
 
           {/* Category Filter Pills */}
           <div className="flex flex-wrap gap-2.5 pt-10">
             {categories.map((cat) => (
               <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
+                key={cat.key}
+                onClick={() => setActiveCategory(cat.key)}
                 className={`px-6 py-2.5 text-xs font-black tracking-[0.25em] uppercase transition-all duration-200 cursor-pointer border ${
-                  activeCategory === cat
+                  activeCategory === cat.key
                     ? 'bg-[#5E0ED7] text-white border-[#5E0ED7] shadow-[0_4px_20px_rgba(94,14,215,0.4)]'
                     : 'bg-[#050505] text-[#B8B8B8] border-neutral-900 hover:border-neutral-700 hover:text-white'
                 }`}
               >
-                {cat}
+                {cat.label}
               </button>
             ))}
           </div>
@@ -278,14 +288,14 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onOpenMenu }) => {
                 <button
                   onClick={handleCloseProject}
                   className="self-end w-9 h-9 rounded-full bg-[#080808] hover:bg-[#5E0ED7] text-white flex items-center justify-center transition-all cursor-pointer border border-neutral-800"
-                  aria-label="Close project modal"
+                  aria-label={t.work.closeCaseStudy}
                 >
                   <X className="w-4 h-4" />
                 </button>
 
                 <div>
                   <span className="text-xs font-mono font-black tracking-widest px-3 py-1 bg-black text-[#5E0ED7] border border-neutral-800 uppercase">
-                    CASE ARCHIVE / {activeProject.category}
+                    {t.work.badge} / {activeProject.category}
                   </span>
                   <h2 className="text-3xl sm:text-5xl font-black tracking-tight uppercase text-white mt-3">
                     {activeProject.title}
@@ -299,7 +309,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onOpenMenu }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="p-6 bg-[#080808] border border-neutral-900">
                     <span className="text-xs font-mono font-black text-[#5E0ED7] uppercase">
-                      THE STRATEGIC CHALLENGE
+                      {t.work.challengeLabel}
                     </span>
                     <p className="text-xs sm:text-sm text-[#B8B8B8] mt-2.5 leading-relaxed font-bold uppercase tracking-wide">
                       {activeProject.challenge}
@@ -307,7 +317,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onOpenMenu }) => {
                   </div>
                   <div className="p-6 bg-[#080808] border border-neutral-900">
                     <span className="text-xs font-mono font-black text-[#5E0ED7] uppercase">
-                      OUR EXECUTED SOLUTION
+                      {t.work.solutionLabel}
                     </span>
                     <p className="text-xs sm:text-sm text-[#B8B8B8] mt-2.5 leading-relaxed font-bold uppercase tracking-wide">
                       {activeProject.solution}
@@ -318,7 +328,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onOpenMenu }) => {
                 {/* System Specifications */}
                 <div>
                   <h4 className="text-xs font-mono font-black tracking-widest text-[#777777] uppercase mb-3">
-                    DEPLOYED STACK & ARCHITECTURE
+                    {t.work.deliverablesLabel}
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {activeProject.tags.map((tag, idx) => (
@@ -345,7 +355,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onOpenMenu }) => {
                     }}
                     className="w-full sm:w-auto px-6 py-3 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.2em] uppercase border border-[#5E0ED7]"
                   >
-                    <span>COMMISSION SIMILAR WORK</span>
+                    <span>{t.work.ctaButton}</span>
                     <ArrowUpRight className="w-4 h-4 ml-1" />
                   </HeavyButton>
                 </div>

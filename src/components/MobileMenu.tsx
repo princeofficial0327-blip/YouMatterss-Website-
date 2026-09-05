@@ -1,121 +1,270 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowUpRight } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { useMenu } from '../context/MenuContext';
+import { useLanguage } from '../context/LanguageContext';
 import { usePageTransition } from './PageTransitionOverlay';
-import { navLinks } from './Navbar';
+import { LanguageSelector } from './LanguageSelector';
+import { CountryCurrencySelector } from './CountryCurrencySelector';
 
 interface MobileMenuProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
-export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
+export interface MenuItemConfig {
+  label: string;
+  number: string;
+  path: string;
+  subtitle?: string;
+  isCta?: boolean;
+}
+
+export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen: propIsOpen, onClose: propOnClose }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isMenuOpen: contextIsOpen, closeMenu } = useMenu();
   const { navigateWithTransition } = usePageTransition();
+  const { t } = useLanguage();
 
-  // Prevent background scrolling when menu is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
+  const isVisible = Boolean(propIsOpen ?? contextIsOpen);
 
-  const handleLinkClick = (path: string, number: string, label: string) => {
-    onClose();
-    setTimeout(() => {
-      navigateWithTransition(path, number, label);
-    }, 180);
+  const handleClose = () => {
+    if (propOnClose) propOnClose();
+    closeMenu();
   };
 
-  return (
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isVisible) {
+        handleClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isVisible]);
+
+  useEffect(() => {
+    if (isVisible) {
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = originalOverflow;
+      };
+    }
+  }, [isVisible]);
+
+  const handleItemClick = (path: string, number: string, label: string) => {
+    handleClose();
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    if (navigateWithTransition) {
+      navigateWithTransition(path, number, label.replace(' ↗', ''));
+    } else {
+      navigate(path);
+    }
+  };
+
+  const handleLogoClick = () => {
+    handleClose();
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    if (navigateWithTransition) {
+      navigateWithTransition('/', '00', 'HOME');
+    } else {
+      navigate('/');
+    }
+  };
+
+  const dynamicMenuItems: MenuItemConfig[] = [
+    { label: t.nav.story, number: '', path: '/story', subtitle: 'Why YOUMATTERS exists & our core philosophy' },
+    { label: t.nav.expertise, number: '', path: '/expertise', subtitle: 'Branding, Web Dev, Performance & Growth' },
+    { label: t.nav.studios, number: '', path: '/studios', subtitle: 'Brand Studio, Digital Studio & Growth Studio' },
+    { label: t.nav.work, number: '', path: '/work', subtitle: 'Built to be seen. Curated portfolio cases' },
+    { label: t.nav.feedback, number: '', path: '/feedback', subtitle: 'Client stories, reviews & business impact' },
+    { label: t.nav.pricing, number: '', path: '/pricing', subtitle: 'Digital growth & website development packages' },
+    { label: t.nav.about, number: '', path: '/about', subtitle: 'Our ethos, no compromise standards & founder' },
+    { label: t.nav.contact, number: '', path: '/contact', subtitle: 'Commission new work & partner with us' },
+  ];
+
+  if (typeof document === 'undefined') return null;
+
+  const content = (
     <AnimatePresence>
-      {isOpen && (
+      {isVisible && (
         <motion.div
-          id="mobile-menu-overlay"
-          initial={{ opacity: 0, y: '-100%' }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: '-100%' }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-50 bg-[#000000] text-white flex flex-col justify-between p-6 sm:p-10 md:p-12 overflow-y-auto"
+          id="full-screen-navigation-menu"
+          key="full-screen-menu-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed inset-0 z-[999999] bg-[#020202]/96 backdrop-blur-3xl text-white flex flex-col justify-between overflow-hidden selection:bg-[#5E0ED7] selection:text-white"
+          style={{ width: '100vw', height: '100vh', margin: 0, padding: 0 }}
         >
-          {/* Subtle Blue/Purple Ambient Light */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(94,14,215,0.18)_0%,rgba(37,99,235,0.05)_50%,transparent_75%)] pointer-events-none" />
+          {/* Ambient Glow Lights */}
+          <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#5E0ED7]/15 rounded-full blur-[140px] pointer-events-none" />
+          <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-[#2563EB]/10 rounded-full blur-[140px] pointer-events-none" />
 
-          {/* Top Bar: Brand + Close Button */}
-          <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-5">
-            <span className="text-base sm:text-lg font-black tracking-[0.25em] uppercase font-['Inter',sans-serif] text-white">
-              YOUMATTERS
-            </span>
-
+          {/* Sticky Header */}
+          <header className="relative z-20 w-full px-5 sm:px-8 md:px-12 py-4 sm:py-5 border-b border-white/10 bg-[#050505]/80 backdrop-blur-md flex items-center justify-between shrink-0">
             <button
-              id="close-mobile-menu-btn"
-              onClick={onClose}
-              aria-label="Close menu"
-              className="w-10 h-10 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-md flex items-center justify-center text-white hover:bg-[#5E0ED7] hover:border-[#5E0ED7] transition-all cursor-pointer"
+              id="menu-brand-btn"
+              onClick={handleLogoClick}
+              className="flex items-center gap-2.5 group cursor-pointer text-left focus:outline-none"
+              aria-label="YOUMATTERS Home"
             >
-              <X className="w-5 h-5" />
+              <span className="text-lg sm:text-xl font-black tracking-[0.25em] uppercase text-white font-['Inter',sans-serif] group-hover:text-[#5E0ED7] transition-colors">
+                YOUMATTERS
+              </span>
             </button>
-          </div>
 
-          {/* Navigation Links with Staggered Heavy Animations */}
-          <nav className="relative z-10 my-auto py-8 flex flex-col space-y-3 sm:space-y-4">
-            {navLinks.map((link, idx) => {
-              const isActive = location.pathname === link.path;
-              return (
-                <motion.button
-                  key={link.path}
-                  id={`mobile-nav-${link.path.replace('/', '') || 'home'}`}
-                  onClick={() => handleLinkClick(link.path, link.number, link.label)}
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.04 * idx, duration: 0.35, ease: 'easeOut' }}
-                  className="flex items-baseline justify-between text-left group cursor-pointer py-2.5 px-4 rounded-[20px] hover:bg-white/[0.035] transition-all border-b border-white/5"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono font-black text-[#5E0ED7]">
-                      {link.number}
-                    </span>
-                    <span
-                      className={`text-2xl sm:text-4xl md:text-5xl font-black tracking-tight uppercase transition-colors ${
-                        isActive ? 'text-[#5E0ED7]' : 'text-white group-hover:text-[#5E0ED7]'
+            <div className="flex items-center gap-3 sm:gap-4">
+              <span className="hidden md:inline-block text-[11px] font-mono font-bold tracking-widest text-[#777777] uppercase">
+                {t.nav.escToClose}
+              </span>
+
+              <button
+                id="close-navigation-menu-btn"
+                onClick={handleClose}
+                aria-label="Close navigation menu"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/15 bg-white/[0.06] hover:bg-[#5E0ED7] hover:border-[#5E0ED7] text-white flex items-center justify-center transition-all duration-200 cursor-pointer shadow-lg active:scale-95 group focus:outline-none"
+              >
+                <X className="w-5 h-5 group-hover:rotate-90 transition-transform duration-200" />
+              </button>
+            </div>
+          </header>
+
+          {/* Scrollable Navigation Body */}
+          <main className="relative z-10 flex-1 w-full overflow-y-auto overflow-x-hidden px-4 sm:px-8 md:px-12 py-6 sm:py-8 overscroll-contain">
+            <div className="max-w-4xl mx-auto w-full flex flex-col space-y-3 sm:space-y-4">
+              
+              {/* Multilingual & Currency Access Box inside Menu (Crucial for Mobile/Tablet) */}
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                <div className="flex items-center gap-2 text-xs font-mono text-[#888888] uppercase tracking-wider">
+                  <span className="w-2 h-2 rounded-full bg-[#5E0ED7]" />
+                  <span>{t.nav.preferences}</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <LanguageSelector compact />
+                  <CountryCurrencySelector compact />
+                </div>
+              </div>
+
+              {/* Direct Access Section Header */}
+              <div className="flex items-center justify-between pb-2 border-b border-white/5 pt-2">
+                <span className="text-[10px] sm:text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
+                  {t.common.directAccess}
+                </span>
+                <span className="text-[10px] sm:text-xs font-mono font-bold tracking-widest text-[#777777] uppercase">
+                  {t.nav.destinations}
+                </span>
+              </div>
+
+              {/* Nav Items List */}
+              {dynamicMenuItems.map((item, idx) => {
+                const isActive = location.pathname === item.path && !item.isCta;
+
+                if (item.isCta) {
+                  return (
+                    <motion.button
+                      key={item.label}
+                      id="menu-item-work-with-us"
+                      onClick={() => handleItemClick(item.path, item.number, item.label)}
+                      initial={{ opacity: 0, y: 15 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.02 * idx, duration: 0.25 }}
+                      className="w-full text-left p-4 sm:p-5 rounded-[22px] sm:rounded-[26px] bg-[#5E0ED7] hover:bg-[#4e09b5] text-white border border-[#5E0ED7] shadow-[0_8px_30px_rgba(94,14,215,0.4)] flex items-center justify-between cursor-pointer transition-all duration-200 active:scale-[0.99] group mt-3 sm:mt-4"
+                    >
+                      <div className="flex items-center gap-3 sm:gap-5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
+                        <div>
+                          <h3 className="text-lg sm:text-2xl font-black tracking-tight uppercase text-white font-['Inter',sans-serif]">
+                            {item.label}
+                          </h3>
+                          <p className="text-[11px] sm:text-xs text-white/80 font-bold uppercase tracking-wider hidden sm:block mt-0.5">
+                            {item.subtitle}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/20 border border-white/20 flex items-center justify-center text-white group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">
+                        <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                      </div>
+                    </motion.button>
+                  );
+                }
+
+                return (
+                  <motion.button
+                    key={item.label}
+                    id={`menu-item-${item.number}`}
+                    onClick={() => handleItemClick(item.path, item.number, item.label)}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.02 * idx, duration: 0.25 }}
+                    className={`w-full text-left p-3.5 sm:p-4 md:p-5 rounded-[20px] sm:rounded-[24px] border transition-all duration-200 flex items-center justify-between cursor-pointer group shadow-sm active:scale-[0.99] ${
+                      isActive
+                        ? 'bg-[#5E0ED7]/25 border-[#5E0ED7] shadow-[0_4px_25px_rgba(94,14,215,0.3)]'
+                        : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 hover:border-[#5E0ED7]/60'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 sm:gap-5">
+                      {item.number ? (
+                        <span
+                          className={`text-xs sm:text-sm font-mono font-black tracking-widest shrink-0 transition-colors ${
+                            isActive ? 'text-white' : 'text-[#5E0ED7]'
+                          }`}
+                        >
+                          {item.number}
+                        </span>
+                      ) : null}
+
+                      <div>
+                        <h3
+                          className={`text-base sm:text-xl md:text-2xl font-black tracking-tight uppercase transition-colors font-['Inter',sans-serif] ${
+                            isActive
+                              ? 'text-white'
+                              : 'text-white group-hover:text-[#5E0ED7]'
+                          }`}
+                        >
+                          {item.label}
+                        </h3>
+                        {item.subtitle && (
+                          <p className="text-[10px] sm:text-xs text-[#777777] group-hover:text-[#B8B8B8] font-bold uppercase tracking-wider hidden sm:block mt-0.5">
+                            {item.subtitle}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center transition-all shrink-0 ${
+                        isActive
+                          ? 'bg-[#5E0ED7] border-[#5E0ED7] text-white'
+                          : 'bg-white/[0.04] border-white/10 text-[#777777] group-hover:text-white group-hover:bg-[#5E0ED7] group-hover:border-[#5E0ED7]'
                       }`}
                     >
-                      {link.label}
-                    </span>
-                  </div>
-                  <ArrowUpRight
-                    className={`w-5 h-5 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1 ${
-                      isActive ? 'text-[#5E0ED7]' : 'text-neutral-500 group-hover:text-[#5E0ED7]'
-                    }`}
-                  />
-                </motion.button>
-              );
-            })}
-          </nav>
-
-          {/* Bottom Bar: Work With Us CTA + Company Philosophy */}
-          <div className="relative z-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <button
-              id="mobile-work-with-us-btn"
-              onClick={() => handleLinkClick('/contact', '07', 'CONTACT')}
-              className="inline-flex items-center gap-2 text-base sm:text-lg font-black tracking-widest uppercase text-[#5E0ED7] hover:text-white transition-colors cursor-pointer group"
-            >
-              <span>WORK WITH US</span>
-              <ArrowUpRight className="w-5 h-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-            </button>
-
-            <div className="text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#B8B8B8]">
-              CREATIVE. DIGITAL. PERFORMANCE.
+                      <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    </div>
+                  </motion.button>
+                );
+              })}
             </div>
-          </div>
+          </main>
+
+          {/* Bottom Luxury Footer Bar */}
+          <footer className="relative z-20 w-full px-5 sm:px-8 md:px-12 py-3.5 sm:py-4 border-t border-white/10 bg-[#050505]/90 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] sm:text-xs font-mono text-[#777777] uppercase tracking-wider shrink-0">
+            <div className="flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
+              <span>YOUMATTERS // WHERE LUXURY MEETS PERFORMANCE</span>
+            </div>
+            <span className="text-white/60">{t.common.confidential}</span>
+          </footer>
         </motion.div>
       )}
     </AnimatePresence>
   );
+
+  return createPortal(content, document.body);
 };

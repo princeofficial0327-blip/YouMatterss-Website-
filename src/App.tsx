@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { PageTransitionProvider } from './components/PageTransitionOverlay';
+import { MenuProvider, useMenu } from './context/MenuContext';
+import { LanguageProvider } from './context/LanguageContext';
+import { CurrencyProvider } from './context/CurrencyContext';
 import { InitialLoader } from './components/InitialLoader';
 import { MobileMenu } from './components/MobileMenu';
 import { HomePage } from './pages/HomePage';
@@ -13,9 +16,11 @@ import { JournalPage } from './pages/JournalPage';
 import { FeedbackPage } from './pages/FeedbackPage';
 import { PricingPage } from './pages/PricingPage';
 import { ContactPage } from './pages/ContactPage';
+import { CheckoutPage } from './pages/CheckoutPage';
 
 function AppRoutes() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { closeMenu } = useMenu();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -30,11 +35,12 @@ function AppRoutes() {
     }
   }, [navigate]);
 
-  // Scroll to top on route change
+  // Scroll to top on route change and close menu
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+    closeMenu();
+  }, [location.pathname, closeMenu]);
 
   return (
     <>
@@ -90,6 +96,10 @@ function AppRoutes() {
           path="/contact"
           element={<ContactPage onOpenMenu={() => setMobileMenuOpen(true)} />}
         />
+        <Route
+          path="/checkout"
+          element={<CheckoutPage onOpenMenu={() => setMobileMenuOpen(true)} />}
+        />
         {/* Fallback to Home */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -105,10 +115,16 @@ export default function App() {
       {/* Initial Page Loading Animation: YOUMATTERS + WHERE LUXURY MEETS PERFORMANCE */}
       {!hasLoaded && <InitialLoader onComplete={() => setHasLoaded(true)} />}
 
-      {/* Critical 3D Page Transition System Provider */}
-      <PageTransitionProvider>
-        <AppRoutes />
-      </PageTransitionProvider>
+      <LanguageProvider>
+        <CurrencyProvider>
+          <MenuProvider>
+            {/* Critical 3D Page Transition System Provider */}
+            <PageTransitionProvider>
+              <AppRoutes />
+            </PageTransitionProvider>
+          </MenuProvider>
+        </CurrencyProvider>
+      </LanguageProvider>
     </BrowserRouter>
   );
 }
