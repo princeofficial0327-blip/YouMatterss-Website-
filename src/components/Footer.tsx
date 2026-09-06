@@ -1,13 +1,30 @@
-import React from 'react';
-import { ArrowUp, Instagram, Facebook, Linkedin } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowUp, Instagram, Facebook, Linkedin, Settings2 } from 'lucide-react';
 import { usePageTransition } from './PageTransitionOverlay';
 import { useLanguage } from '../context/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
-import { CountryCurrencySelector } from './CountryCurrencySelector';
+import { SocialConfigModal } from './SocialConfigModal';
+import { getSocialConfig, SOCIAL_UPDATE_EVENT, SocialLinksConfig } from '../config/socials';
 
 export const Footer: React.FC = () => {
   const { navigateWithTransition } = usePageTransition();
   const { t } = useLanguage();
+  const [socials, setSocials] = useState<SocialLinksConfig>(() => getSocialConfig());
+  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
+
+  useEffect(() => {
+    const handleSocialUpdate = () => {
+      setSocials(getSocialConfig());
+    };
+
+    window.addEventListener(SOCIAL_UPDATE_EVENT, handleSocialUpdate);
+    window.addEventListener('storage', handleSocialUpdate);
+
+    return () => {
+      window.removeEventListener(SOCIAL_UPDATE_EVENT, handleSocialUpdate);
+      window.removeEventListener('storage', handleSocialUpdate);
+    };
+  }, []);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -21,7 +38,6 @@ export const Footer: React.FC = () => {
   const dynamicFooterLinks = [
     { label: t.nav.story, number: '01', path: '/story' },
     { label: t.nav.expertise, number: '02', path: '/expertise' },
-    { label: t.nav.studios, number: '03', path: '/studios' },
     { label: t.nav.work, number: '04', path: '/work' },
     { label: t.nav.feedback, number: '05', path: '/feedback' },
     { label: t.nav.pricing, number: '06', path: '/pricing' },
@@ -49,7 +65,6 @@ export const Footer: React.FC = () => {
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
               <LanguageSelector compact />
-              <CountryCurrencySelector compact />
             </div>
 
             <button
@@ -81,13 +96,14 @@ export const Footer: React.FC = () => {
             ))}
           </nav>
 
-          {/* Social Icons */}
-          <div className="flex items-center gap-6">
+          {/* Social Icons & Dynamic Outbound Channels */}
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <a
-              href="https://instagram.com"
+              href={socials.instagram.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Instagram"
+              aria-label={socials.instagram.ariaLabel || 'Instagram'}
+              title={`${socials.instagram.name}: ${socials.instagram.handle}`}
               className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
             >
               <div className="w-8 h-8 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7]/20">
@@ -96,10 +112,11 @@ export const Footer: React.FC = () => {
               <span className="hidden sm:inline">INSTAGRAM</span>
             </a>
             <a
-              href="https://facebook.com"
+              href={socials.facebook.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Facebook"
+              aria-label={socials.facebook.ariaLabel || 'Facebook'}
+              title={`${socials.facebook.name}: ${socials.facebook.handle}`}
               className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
             >
               <div className="w-8 h-8 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7]/20">
@@ -108,10 +125,11 @@ export const Footer: React.FC = () => {
               <span className="hidden sm:inline">FACEBOOK</span>
             </a>
             <a
-              href="https://linkedin.com"
+              href={socials.linkedin.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="LinkedIn"
+              aria-label={socials.linkedin.ariaLabel || 'LinkedIn'}
+              title={`${socials.linkedin.name}: ${socials.linkedin.handle}`}
               className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
             >
               <div className="w-8 h-8 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7]/20">
@@ -119,6 +137,17 @@ export const Footer: React.FC = () => {
               </div>
               <span className="hidden sm:inline">LINKEDIN</span>
             </a>
+
+            {/* Centralized Social Links Settings Editor Trigger */}
+            <button
+              id="footer-edit-socials-btn"
+              onClick={() => setIsConfigModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#080808] border border-neutral-800 hover:border-[#5E0ED7] hover:bg-[#5E0ED7]/15 text-[#888888] hover:text-white text-[10px] font-mono font-bold tracking-widest uppercase transition-all cursor-pointer"
+              title="Configure Social Media Links & Handles"
+            >
+              <Settings2 className="w-3 h-3 text-[#5E0ED7]" />
+              <span>EDIT SOCIAL LINKS</span>
+            </button>
           </div>
         </div>
 
@@ -128,6 +157,12 @@ export const Footer: React.FC = () => {
           <p className="text-[#B8B8B8]">WHERE LUXURY MEETS PERFORMANCE</p>
         </div>
       </div>
+
+      {/* Centralized Social Media Configuration Editor Modal */}
+      <SocialConfigModal
+        isOpen={isConfigModalOpen}
+        onClose={() => setIsConfigModalOpen(false)}
+      />
     </footer>
   );
 };

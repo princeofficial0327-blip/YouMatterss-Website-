@@ -11,7 +11,9 @@ import {
   Check, 
   X,
   Clock,
-  Sparkles
+  Sparkles,
+  Sliders,
+  Film
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
@@ -20,6 +22,8 @@ import { HeavyButton } from '../components/3d/MagneticButton';
 import { usePageTransition } from '../components/PageTransitionOverlay';
 import { useLanguage } from '../context/LanguageContext';
 import { ServiceItem } from '../types';
+import { ServiceVideoModal } from '../components/ServiceVideoModal';
+import { ServiceVideoManagerModal } from '../components/ServiceVideoManagerModal';
 
 interface ExpertisePageProps {
   onOpenMenu: () => void;
@@ -29,6 +33,8 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
   const { navigateWithTransition } = usePageTransition();
   const { t } = useLanguage();
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
+  const [isManagerOpen, setIsManagerOpen] = useState(false);
+  const [managerInitialServiceId, setManagerInitialServiceId] = useState<string>('branding');
 
   const servicesData: ServiceItem[] = [
     {
@@ -154,11 +160,27 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
         <div className="absolute top-10 right-1/4 w-[600px] h-[600px] bg-[#2563EB]/[0.05] rounded-full blur-[140px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto relative z-10">
-          <div className="flex items-center gap-3 mb-6">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
-            <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-              {t.expertise.badge}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div className="flex items-center gap-3">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
+              <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
+                {t.expertise.badge}
+              </span>
+            </div>
+
+            {/* Centralized Video Management System Trigger */}
+            <button
+              type="button"
+              onClick={() => {
+                setManagerInitialServiceId('branding');
+                setIsManagerOpen(true);
+              }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7]/20 border border-white/15 hover:border-[#5E0ED7] text-neutral-300 hover:text-white text-[11px] font-mono font-bold tracking-wider uppercase transition-all cursor-pointer"
+              title="Open Centralized Video Management System"
+            >
+              <Film className="w-3.5 h-3.5 text-[#5E0ED7]" />
+              <span>MANAGE SERVICE VIDEOS</span>
+            </button>
           </div>
 
           <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase text-white mb-6 font-['Inter',sans-serif]">
@@ -259,84 +281,23 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
         </div>
       </section>
 
-      {/* DEDICATED SERVICE DETAIL MODAL (PITCH BLACK LUXURY) */}
-      <AnimatePresence>
-        {selectedService && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10 bg-black/85 backdrop-blur-md">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-[#050505] border border-neutral-800 w-full max-w-3xl max-h-[90vh] overflow-y-auto p-8 sm:p-12 shadow-[0_20px_60px_rgba(0,0,0,0.95)] relative text-white"
-            >
-              {/* Close Button */}
-              <button
-                onClick={() => setSelectedService(null)}
-                className="absolute top-6 right-6 w-9 h-9 rounded-full border border-neutral-800 bg-[#080808] flex items-center justify-center text-white hover:bg-[#5E0ED7] hover:border-[#5E0ED7] transition-all cursor-pointer"
-                aria-label={t.expertise.closeDetails}
-              >
-                <X className="w-4 h-4" />
-              </button>
+      {/* PREMIUM SERVICE VIDEO EXPLANATION MODAL */}
+      <ServiceVideoModal
+        service={selectedService}
+        isOpen={!!selectedService}
+        onClose={() => setSelectedService(null)}
+        onOpenManager={(serviceId) => {
+          setManagerInitialServiceId(serviceId);
+          setIsManagerOpen(true);
+        }}
+      />
 
-              {/* Service Meta */}
-              <div className="flex items-center gap-3 mb-4">
-                <span className="text-xs font-mono font-black text-[#5E0ED7]">
-                  {selectedService.number}
-                </span>
-                <span className="text-xs font-black tracking-widest uppercase text-[#777777]">
-                  {t.expertise.deliverablesLabel}
-                </span>
-              </div>
-
-              <h2 className="text-3xl sm:text-5xl font-black tracking-tight uppercase text-white mb-4">
-                {selectedService.title}
-              </h2>
-              <p className="text-sm sm:text-base text-[#B8B8B8] leading-relaxed mb-8 font-bold uppercase tracking-wide">
-                {selectedService.description}
-              </p>
-
-              {/* Deliverables List */}
-              <div className="space-y-4 mb-8">
-                <h4 className="text-xs font-mono font-black tracking-widest text-[#5E0ED7] uppercase">
-                  {t.expertise.deliverablesLabel}
-                </h4>
-                <div className="space-y-2.5">
-                  {selectedService.deliverables.map((item, idx) => (
-                    <div key={idx} className="flex items-start gap-3 p-3.5 bg-[#080808] border border-neutral-900">
-                      <div className="w-5 h-5 rounded-full bg-[#5E0ED7]/20 flex items-center justify-center text-[#5E0ED7] mt-0.5 shrink-0">
-                        <Check className="w-3 h-3" />
-                      </div>
-                      <span className="text-xs sm:text-sm text-[#B8B8B8] font-bold uppercase tracking-wide">{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Timeline & Booking */}
-              <div className="pt-6 border-t border-neutral-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#777777] uppercase">
-                  <Clock className="w-4 h-4 text-[#5E0ED7]" />
-                  <span>{t.expertise.timelineLabel}: {selectedService.timeline}</span>
-                </div>
-
-                <div className="flex items-center gap-3 w-full sm:w-auto">
-                  <HeavyButton
-                    onClick={() => {
-                      setSelectedService(null);
-                      navigateWithTransition('/contact', '08', t.nav.contact);
-                    }}
-                    className="w-full sm:w-auto px-6 py-3 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.2em] uppercase border border-[#5E0ED7]"
-                  >
-                    <span>{t.expertise.workWithUs}</span>
-                    <ArrowUpRight className="w-4 h-4 ml-1" />
-                  </HeavyButton>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* CENTRALIZED SERVICE VIDEO MANAGEMENT MODAL */}
+      <ServiceVideoManagerModal
+        isOpen={isManagerOpen}
+        onClose={() => setIsManagerOpen(false)}
+        initialServiceId={managerInitialServiceId}
+      />
 
       {/* Global Footer */}
       <Footer />

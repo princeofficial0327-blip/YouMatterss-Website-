@@ -56,10 +56,10 @@ const services: ServiceItem[] = [
   {
     id: 'digital-growth',
     number: '06',
-    title: 'DIGITAL GROWTH',
-    description: 'Growth strategy, customer acquisition, digital positioning, conversion funnels, marketing systems, and ongoing optimization.',
+    title: 'AI INTEGRATION & AUTOMATION',
+    description: 'Custom AI workflows, lead routing, CRM integration, business automation, and intelligent brand operations.',
     iconName: 'Rocket',
-    tags: ['Acquisition Funnels', 'Marketing Systems', 'Retention', 'Scalability'],
+    tags: ['AI Workflows', 'Lead Routing', 'CRM Sync', 'Automations'],
   },
 ];
 

@@ -7,6 +7,7 @@ import { TiltCard } from '../components/3d/TiltCard';
 import { HeavyButton } from '../components/3d/MagneticButton';
 import { Feedback3DScene } from '../components/3d/Feedback3DScene';
 import { FeedbackForm } from '../components/FeedbackForm';
+import { VideoTestimonials } from '../components/VideoTestimonials';
 import { usePageTransition } from '../components/PageTransitionOverlay';
 import { useLanguage } from '../context/LanguageContext';
 import { TestimonialItem } from '../types';
@@ -219,6 +220,9 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
           </div>
         </div>
       </section>
+
+      {/* VIDEO TESTIMONIALS: REAL VOICES. REAL IMPACT. */}
+      <VideoTestimonials badge="CLIENT DISPATCHES // CINEMATIC PROOF" />
 
       {/* INTERACTIVE CUSTOMER FEEDBACK FORM SECTION */}
       <section className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 bg-[#030303]">

@@ -7,6 +7,7 @@ import { TiltCard } from '../components/3d/TiltCard';
 import { HeavyButton } from '../components/3d/MagneticButton';
 import { Founder } from '../components/Founder';
 import { Pricing } from '../components/Pricing';
+import { VideoTestimonials } from '../components/VideoTestimonials';
 import { OfferCountdown } from '../components/OfferCountdown';
 import { usePageTransition } from '../components/PageTransitionOverlay';
 import { useLanguage } from '../context/LanguageContext';
@@ -204,14 +205,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
             {/* Unobstructed zone for animated ring */}
             <div className="hidden lg:block lg:col-span-5 pointer-events-none min-h-[140px]" />
 
-            {/* Editorial statement block & Explore button */}
+            {/* Editorial statement block */}
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.42, duration: 0.6 }}
-              className="lg:col-span-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 p-5 sm:p-6 rounded-2xl bg-[#050505]/60 border border-white/10 backdrop-blur-xl shadow-[0_15px_35px_rgba(0,0,0,0.7)]"
+              className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-[#050505]/60 border border-white/10 backdrop-blur-xl shadow-[0_15px_35px_rgba(0,0,0,0.7)]"
             >
-              <div className="space-y-1.5 max-w-lg">
+              <div className="space-y-1.5">
                 <div className="flex items-center gap-2.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
                   <h2 className="text-xs sm:text-sm font-black tracking-[0.22em] uppercase text-white font-['Inter',sans-serif]">
@@ -222,17 +223,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
                   YOUMATTERS brings strategy, creativity, technology and performance together to turn ambitious ideas into brands people remember.
                 </p>
               </div>
-
-              {/* Working Arrow Button: EXPLORE YOUMATTERS ↗ */}
-              <button
-                onClick={() => navigateWithTransition('/story', '00', t.nav.story)}
-                className="group inline-flex items-center gap-3 px-5 py-3 rounded-full bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.22em] uppercase border border-[#5E0ED7] shadow-[0_8px_25px_rgba(94,14,215,0.4)] transition-all duration-300 shrink-0 self-start sm:self-center cursor-pointer"
-              >
-                <span>EXPLORE YOUMATTERS</span>
-                <span className="w-6 h-6 rounded-full bg-white/20 group-hover:bg-white/30 flex items-center justify-center transition-colors">
-                  <ArrowUpRight className="w-3.5 h-3.5 text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </span>
-              </button>
             </motion.div>
           </div>
         </div>
@@ -320,42 +310,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
       </div>
 
       {/* ========================================================================= */}
-      {/* 3. INTRODUCTION SECTION: THE YOUMATTERS DOCTRINE */}
-      {/* Clean, spacious and focused narrative (Distinction/Momentum removed per spec) */}
-      {/* ========================================================================= */}
-      <section className="w-full bg-[#000000] py-24 sm:py-32 px-5 sm:px-8 md:px-12 relative overflow-hidden border-b border-neutral-900">
-        {/* Subtle Blue ambient flare (0.04 opacity) */}
-        <div className="absolute top-1/2 left-0 w-[500px] h-[500px] bg-[#2563EB]/[0.04] rounded-full blur-[140px] pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            <div className="lg:col-span-5 space-y-4">
-              <div className="flex items-center gap-3">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
-                <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
-                  {t.home.philosophyBadge}
-                </span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase text-white leading-tight font-['Inter',sans-serif]">
-                {t.home.philosophyTitle}
-              </h2>
-            </div>
-
-            <div className="lg:col-span-7 space-y-6">
-              <p className="text-base sm:text-xl md:text-2xl font-bold uppercase tracking-wide text-white leading-relaxed font-['Inter',sans-serif]">
-                {t.home.philosophyDesc}
-              </p>
-              <div className="h-[2px] w-24 bg-[#5E0ED7]" />
-              <p className="text-xs sm:text-sm text-[#888888] font-mono font-bold tracking-widest uppercase leading-relaxed">
-                FEARLESS VISION DELIVERED WITH UNRIVALLED ENGINEERING FIDELITY ACROSS GLOBAL FLAGSHIP BRANDS.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* 4. REMAINING CONTENT: EXPERTISE CAPABILITIES (BRAND, DIGITAL & GROWTH) */}
+      {/* 3. EXPERTISE CAPABILITIES (BRAND, DIGITAL & GROWTH) */}
       {/* ========================================================================= */}
       <section className="w-full bg-[#030303] py-24 sm:py-32 px-5 sm:px-8 md:px-12 relative overflow-hidden border-b border-neutral-900">
         <div className="max-w-7xl mx-auto relative z-10">
@@ -487,42 +442,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
       <Founder />
 
       {/* ========================================================================= */}
+      {/* 5.5 VIDEO TESTIMONIALS: REAL VOICES. REAL IMPACT. */}
+      {/* ========================================================================= */}
+      <VideoTestimonials badge="CLIENT PROOF // VIDEO TESTIMONIALS" />
+
+      {/* ========================================================================= */}
       {/* 6. HURRY UP: REAL-TIME LIVE COUNTDOWN WITH TRUE GLASSMORPHISM */}
       {/* Real editable offer details, countdown, benefits & active claim redirection */}
       {/* ========================================================================= */}
       <OfferCountdown />
-
-      {/* ========================================================================= */}
-      {/* 7. FINAL LUXURY PARTNERSHIP CTA */}
-      {/* ========================================================================= */}
-      <section className="w-full bg-[#000000] py-24 sm:py-32 px-5 sm:px-8 md:px-12 relative overflow-hidden border-b border-neutral-900">
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="p-8 sm:p-14 md:p-20 rounded-[36px] sm:rounded-[44px] bg-gradient-to-br from-[#080808] via-[#050505] to-[#020202] border border-white/15 backdrop-blur-3xl shadow-[0_30px_100px_rgba(0,0,0,0.95)] flex flex-col lg:flex-row items-center justify-between gap-10 relative overflow-hidden">
-            {/* Ambient Purple radial */}
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#5E0ED7]/[0.15] rounded-full blur-[140px] pointer-events-none" />
-
-            <div className="space-y-4 max-w-2xl text-center lg:text-left">
-              <span className="text-xs font-mono font-black tracking-[0.3em] uppercase text-[#5E0ED7]">
-                {t.home.partnershipBadge}
-              </span>
-              <h2 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase text-white font-['Inter',sans-serif] leading-tight">
-                {t.home.partnershipTitle}
-              </h2>
-              <p className="text-xs sm:text-sm text-[#B8B8B8] font-bold tracking-wider uppercase leading-relaxed">
-                {t.home.partnershipDesc}
-              </p>
-            </div>
-
-            <HeavyButton
-              onClick={() => navigateWithTransition('/contact', '07', t.nav.contact)}
-              className="px-10 py-5 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs sm:text-sm font-black tracking-[0.25em] uppercase whitespace-nowrap rounded-full border border-[#5E0ED7] shadow-[0_12px_40px_rgba(94,14,215,0.5)] cursor-pointer"
-            >
-              <span>{t.home.initiatePartnership}</span>
-              <ArrowUpRight className="w-4 h-4 ml-2" />
-            </HeavyButton>
-          </div>
-        </div>
-      </section>
 
       {/* Global Footer */}
       <Footer />

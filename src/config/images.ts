@@ -74,6 +74,11 @@ export const IMAGES_CONFIG = {
     videoUrl: DEFAULT_MEDIA.heroVideo,
   },
 
+  serviceVideos: {
+    storageKey: 'youmatters_service_videos_config_v1',
+    updateEvent: 'youmatters-service-videos-update',
+  },
+
   projects: {
     'lumina-dynamics': {
       title: 'LUMINA DYNAMICS',

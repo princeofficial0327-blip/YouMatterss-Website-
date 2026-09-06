@@ -152,7 +152,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenMenu }) => {
       <Navbar onOpenMenu={onOpenMenu} />
 
       {/* ========================================================================= */}
-      {/* SECTION 1: HERO & THREE PRIMARY PLANS (WELCOME, SAGA, PRO PLAN) */}
+      {/* SECTION 1: HERO & THREE PRIMARY PLANS (WELCOME, SAGA, PRO MAX PLAN) */}
       {/* ========================================================================= */}
       <section className="w-full pt-16 sm:pt-24 pb-20 sm:pb-32 px-4 sm:px-8 md:px-12 relative overflow-hidden border-b border-white/10">
         {/* Environmental luxury lighting */}
@@ -289,7 +289,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenMenu }) => {
           </div>
 
           {/* ===================================================================== */}
-          {/* CATEGORY 01: DIGITAL GROWTH (WELCOME, SAGA, PRO PLAN) */}
+          {/* CATEGORY 01: DIGITAL GROWTH (WELCOME, SAGA, PRO MAX PLAN) */}
           {/* ===================================================================== */}
           {activeCategory !== 'websites' && (
             <div>
@@ -374,7 +374,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenMenu }) => {
                     <h3 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-white mb-2 font-['Inter',sans-serif]">
                       {tier.name}
                     </h3>
-                    <p className="text-xs font-bold text-[#5E0ED7] uppercase mb-4 tracking-wider leading-relaxed">
+                    <p className="text-xs font-semibold text-[#A879FF] mb-4 tracking-wide leading-relaxed">
                       {tier.positioning}
                     </p>
 
@@ -395,17 +395,34 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenMenu }) => {
                         {t.pricing.servicesIncluded} ({tier.services.length}):
                       </span>
 
-                      {tier.services.map((service, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-start gap-3 text-xs p-1.5 rounded-lg transition-colors hover:bg-white/[0.02]"
-                        >
-                          <Check className="w-4 h-4 shrink-0 mt-0.5 text-[#5E0ED7]" />
-                          <span className="text-[#B8B8B8] font-bold uppercase tracking-wide leading-snug">
-                            {service}
-                          </span>
-                        </div>
-                      ))}
+                      {tier.services.map((service, idx) => {
+                        const parts = service.split('→');
+                        const hasArrow = parts.length > 1;
+                        const serviceTitle = parts[0]?.trim();
+                        const serviceDesc = parts.slice(1).join('→').trim();
+
+                        return (
+                          <div
+                            key={idx}
+                            className="flex items-start gap-3 text-xs p-1.5 rounded-lg transition-colors hover:bg-white/[0.02]"
+                          >
+                            <Check className="w-4 h-4 shrink-0 mt-0.5 text-[#5E0ED7]" />
+                            <div className="leading-snug">
+                              {hasArrow ? (
+                                <>
+                                  <strong className="text-white font-bold tracking-wide">{serviceTitle}</strong>
+                                  <span className="text-[#5E0ED7] mx-1.5 font-bold">→</span>
+                                  <span className="text-[#B8B8B8] font-normal leading-relaxed">{serviceDesc}</span>
+                                </>
+                              ) : (
+                                <span className="text-[#B8B8B8] font-bold uppercase tracking-wide leading-snug">
+                                  {service}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 

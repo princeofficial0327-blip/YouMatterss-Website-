@@ -7,7 +7,6 @@ import { useMenu } from '../context/MenuContext';
 import { useLanguage } from '../context/LanguageContext';
 import { usePageTransition } from './PageTransitionOverlay';
 import { LanguageSelector } from './LanguageSelector';
-import { CountryCurrencySelector } from './CountryCurrencySelector';
 
 interface MobileMenuProps {
   isOpen?: boolean;
@@ -79,7 +78,6 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen: propIsOpen, onCl
   const dynamicMenuItems: MenuItemConfig[] = [
     { label: t.nav.story, number: '', path: '/story', subtitle: 'Why YOUMATTERS exists & our core philosophy' },
     { label: t.nav.expertise, number: '', path: '/expertise', subtitle: 'Branding, Web Dev, Performance & Growth' },
-    { label: t.nav.studios, number: '', path: '/studios', subtitle: 'Brand Studio, Digital Studio & Growth Studio' },
     { label: t.nav.work, number: '', path: '/work', subtitle: 'Built to be seen. Curated portfolio cases' },
     { label: t.nav.feedback, number: '', path: '/feedback', subtitle: 'Client stories, reviews & business impact' },
     { label: t.nav.pricing, number: '', path: '/pricing', subtitle: 'Digital growth & website development packages' },
@@ -139,7 +137,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen: propIsOpen, onCl
           <main className="relative z-10 flex-1 w-full overflow-y-auto overflow-x-hidden px-4 sm:px-8 md:px-12 py-6 sm:py-8 overscroll-contain">
             <div className="max-w-4xl mx-auto w-full flex flex-col space-y-3 sm:space-y-4">
               
-              {/* Multilingual & Currency Access Box inside Menu (Crucial for Mobile/Tablet) */}
+              {/* Multilingual Access Box inside Menu (Crucial for Mobile/Tablet) */}
               <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-3 shadow-sm">
                 <div className="flex items-center gap-2 text-xs font-mono text-[#888888] uppercase tracking-wider">
                   <span className="w-2 h-2 rounded-full bg-[#5E0ED7]" />
@@ -147,7 +145,6 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen: propIsOpen, onCl
                 </div>
                 <div className="flex items-center gap-2.5">
                   <LanguageSelector compact />
-                  <CountryCurrencySelector compact />
                 </div>
               </div>
 

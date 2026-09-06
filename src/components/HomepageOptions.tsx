@@ -26,13 +26,6 @@ export const HomepageOptions: React.FC<HomepageOptionsProps> = ({ navigateWithTr
       path: '/expertise',
     },
     {
-      number: '02',
-      title: t.nav?.studios || 'STUDIOS',
-      desc: 'Brand Studio, Digital Studio & Growth Studio.',
-      cta: `ENTER ${t.nav?.studios || 'STUDIOS'}`,
-      path: '/studios',
-    },
-    {
       number: '03',
       title: t.nav?.work || 'WORK',
       desc: 'Built to be seen. Curated portfolio cases.',

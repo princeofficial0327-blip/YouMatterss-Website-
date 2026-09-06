@@ -5,7 +5,6 @@ import { usePageTransition } from './PageTransitionOverlay';
 import { useMenu } from '../context/MenuContext';
 import { useLanguage } from '../context/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
-import { CountryCurrencySelector } from './CountryCurrencySelector';
 
 interface NavbarProps {
   onOpenMenu?: () => void;
@@ -20,13 +19,12 @@ export interface NavLinkItem {
 
 export const navLinks: NavLinkItem[] = [
   { label: 'STORY', number: '01', path: '/story' },
-  { label: '01 EXPERTISE', number: '02', path: '/expertise' },
-  { label: '02 STUDIOS', number: '03', path: '/studios' },
-  { label: '03 WORK', number: '04', path: '/work' },
-  { label: '04 FEEDBACK', number: '05', path: '/feedback' },
-  { label: '05 PRICING', number: '06', path: '/pricing' },
-  { label: '06 ABOUT', number: '07', path: '/about' },
-  { label: '07 CONTACT', number: '08', path: '/contact' },
+  { label: 'EXPERTISE', number: '02', path: '/expertise' },
+  { label: 'WORK', number: '04', path: '/work' },
+  { label: 'FEEDBACK', number: '05', path: '/feedback' },
+  { label: 'PRICING', number: '06', path: '/pricing' },
+  { label: 'ABOUT', number: '07', path: '/about' },
+  { label: 'CONTACT', number: '08', path: '/contact' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenMenu }) => {
@@ -45,7 +43,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMenu }) => {
   const dynamicNavLinks = [
     { label: t.nav.story, number: '00', path: '/story' },
     { label: t.nav.expertise, number: '01', path: '/expertise' },
-    { label: t.nav.studios, number: '02', path: '/studios' },
     { label: t.nav.work, number: '03', path: '/work' },
     { label: t.nav.feedback, number: '04', path: '/feedback' },
     { label: t.nav.pricing, number: '05', path: '/pricing' },
@@ -108,13 +105,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMenu }) => {
           })}
         </nav>
 
-        {/* Right: Language + Country/Currency + WORK WITH US CTA + Hamburger Button */}
+        {/* Right: Language + WORK WITH US CTA + Hamburger Button */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {/* Country / Currency Selector (Visible on tablet & desktop) */}
-          <div className="hidden md:block">
-            <CountryCurrencySelector compact />
-          </div>
-
           {/* Language Selector (Visible on small screens as compact, larger screens as normal) */}
           <div className="hidden sm:block">
             <LanguageSelector compact />

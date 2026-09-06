@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { CountryCurrencySelector } from '../components/CountryCurrencySelector';
 import { useLanguage } from '../context/LanguageContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { usePageTransition } from '../components/PageTransitionOverlay';
@@ -122,6 +123,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
       // already loaded default
     }
   }, [searchParams]);
+
+  // Adjust payment method automatically if country changes from India
+  useEffect(() => {
+    if (selectedCountry !== 'IN' && selectedMethod === 'upi') {
+      setSelectedMethod('cards');
+    }
+  }, [selectedCountry, selectedMethod]);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -643,13 +651,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
             {/* RIGHT COLUMN: Order Summary & Checkout Trigger (5 cols) */}
             <div className="lg:col-span-5 sticky top-28 space-y-6">
               <div className="p-7 sm:p-9 rounded-[32px] bg-[rgba(255,255,255,0.04)] border-2 border-[#5E0ED7]/50 backdrop-blur-2xl shadow-[0_25px_70px_rgba(0,0,0,0.85)] space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10 gap-2">
                   <span className="text-xs font-mono font-black tracking-widest text-[#5E0ED7] uppercase">
                     {t.checkout.orderSummary}
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-[#B8B8B8] px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10">
-                    {countryConfig.flag} {countryConfig.countryName}
-                  </span>
+                  <CountryCurrencySelector compact />
                 </div>
 
                 {/* Plan Details */}

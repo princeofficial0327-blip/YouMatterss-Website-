@@ -17,6 +17,87 @@ interface OfferCountdownProps {
   className?: string;
 }
 
+interface SmoothRollingDigitProps {
+  digit: string;
+  textColor?: string;
+  accentGlow?: boolean;
+}
+
+/**
+ * Luxury digital rolling digit transition:
+ * - Subtle vertical roll with soft gradient mask
+ * - Outgoing digit glides down and fades with a subtle optical motion blur
+ * - Incoming digit enters smoothly from top with luxury cubic-bezier deceleration
+ * - Fixed proportional width and height, completely preventing any layout shifting or jitter
+ */
+const SmoothRollingDigit: React.FC<SmoothRollingDigitProps> = ({
+  digit,
+  textColor = 'text-white',
+  accentGlow = false,
+}) => {
+  return (
+    <div
+      className="relative inline-flex items-center justify-center overflow-hidden h-[1.18em] w-[0.62em] sm:w-[0.64em] font-mono font-black select-none"
+      style={{
+        WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)',
+        maskImage: 'linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)',
+      }}
+    >
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={digit}
+          initial={{ y: '-72%', opacity: 0, filter: 'blur(1.5px)' }}
+          animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
+          exit={{ y: '72%', opacity: 0, filter: 'blur(1.5px)' }}
+          transition={{
+            duration: 0.38,
+            ease: [0.16, 1, 0.3, 1], // Luxury cubic-bezier deceleration curve
+          }}
+          className={`absolute inset-0 flex items-center justify-center leading-none ${textColor} ${
+            accentGlow ? 'drop-shadow-[0_0_10px_rgba(94,14,215,0.45)]' : ''
+          }`}
+          style={{ willChange: 'transform, opacity' }}
+        >
+          {digit}
+        </motion.span>
+      </AnimatePresence>
+    </div>
+  );
+};
+
+interface SmoothCountdownNumberProps {
+  value: number;
+  textColor?: string;
+  accentGlow?: boolean;
+}
+
+/**
+ * Pairs digits into a fixed-width container. Each digit transitions independently,
+ * ensuring that when tens don't change (e.g., 59 -> 58), the tens digit remains
+ * perfectly stationary, while both roll seamlessly on wraps (e.g., 00 -> 59, 10 -> 09).
+ */
+const SmoothCountdownNumber: React.FC<SmoothCountdownNumberProps> = ({
+  value,
+  textColor = 'text-white',
+  accentGlow = false,
+}) => {
+  const formatted = Math.max(0, value).toString().padStart(2, '0');
+  const digits = formatted.split('');
+
+  return (
+    <div className="flex items-center justify-center tracking-tight leading-none text-xl sm:text-3xl md:text-4xl tabular-nums select-none">
+      {digits.map((digit, index) => (
+        <SmoothRollingDigit
+          key={index}
+          digit={digit}
+          textColor={textColor}
+          accentGlow={accentGlow}
+        />
+      ))}
+    </div>
+  );
+};
+
 export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }) => {
   const { navigateWithTransition } = usePageTransition();
   const { t } = useLanguage();
@@ -129,7 +210,7 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
   const pad = (n: number) => n.toString().padStart(2, '0');
 
   return (
-    <section className={`w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 relative overflow-hidden bg-[#000000] border-t border-b border-neutral-900 ${className}`}>
+    <section className={`w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 relative overflow-hidden bg-[#000000] ${className}`}>
       {/* Subtle purple ambient lighting & spatial flare */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[750px] h-[550px] bg-[#5E0ED7]/[0.07] rounded-full blur-[160px] pointer-events-none" />
       <div className="absolute top-0 right-1/4 w-[450px] h-[450px] bg-[#2563EB]/[0.03] rounded-full blur-[140px] pointer-events-none" />
@@ -272,9 +353,10 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
                   <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
                     {/* DAYS */}
                     <div className="flex flex-col items-center justify-center p-3 rounded-[20px] bg-white/[0.03] border border-white/10">
-                      <span className="text-xl sm:text-3xl md:text-4xl font-black font-mono tracking-tight text-white leading-none">
-                        {pad(timeLeft.days)}
-                      </span>
+                      <SmoothCountdownNumber
+                        value={timeLeft.days}
+                        textColor="text-white"
+                      />
                       <span className="text-[9px] font-mono font-black tracking-[0.15em] text-[#777777] uppercase mt-1.5">
                         {t.common.days}
                       </span>
@@ -282,9 +364,10 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
 
                     {/* HOURS */}
                     <div className="flex flex-col items-center justify-center p-3 rounded-[20px] bg-white/[0.03] border border-white/10">
-                      <span className="text-xl sm:text-3xl md:text-4xl font-black font-mono tracking-tight text-white leading-none">
-                        {pad(timeLeft.hours)}
-                      </span>
+                      <SmoothCountdownNumber
+                        value={timeLeft.hours}
+                        textColor="text-white"
+                      />
                       <span className="text-[9px] font-mono font-black tracking-[0.15em] text-[#777777] uppercase mt-1.5">
                         {t.common.hours}
                       </span>
@@ -292,9 +375,10 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
 
                     {/* MINUTES */}
                     <div className="flex flex-col items-center justify-center p-3 rounded-[20px] bg-white/[0.03] border border-white/10">
-                      <span className="text-xl sm:text-3xl md:text-4xl font-black font-mono tracking-tight text-white leading-none">
-                        {pad(timeLeft.minutes)}
-                      </span>
+                      <SmoothCountdownNumber
+                        value={timeLeft.minutes}
+                        textColor="text-white"
+                      />
                       <span className="text-[9px] font-mono font-black tracking-[0.15em] text-[#777777] uppercase mt-1.5">
                         {t.common.minutes}
                       </span>
@@ -302,9 +386,11 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
 
                     {/* SECONDS */}
                     <div className="flex flex-col items-center justify-center p-3 rounded-[20px] bg-white/[0.03] border border-white/10">
-                      <span className="text-xl sm:text-3xl md:text-4xl font-black font-mono tracking-tight text-[#5E0ED7] leading-none">
-                        {pad(timeLeft.seconds)}
-                      </span>
+                      <SmoothCountdownNumber
+                        value={timeLeft.seconds}
+                        textColor="text-[#5E0ED7]"
+                        accentGlow={true}
+                      />
                       <span className="text-[9px] font-mono font-black tracking-[0.15em] text-[#777777] uppercase mt-1.5">
                         {t.common.seconds}
                       </span>

@@ -3,7 +3,7 @@
 // Marketing Plans:
 // - WELCOME PLAN:     ₹39,999
 // - SAGA PLAN:        ₹49,999
-// - PRO PLAN:         ₹59,999
+// - PRO MAX PLAN:     ₹59,999
 // Website Plans:
 // - BASIC WEBSITE:    ₹30,000
 // - BUSINESS WEBSITE: ₹45,000

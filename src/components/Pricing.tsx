@@ -52,12 +52,12 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
     {
       id: 'pro-max',
       number: '03',
-      name: 'PRO PLAN',
+      name: 'PRO MAX PLAN',
       badge: t.pricing.flagshipBadge,
       price: planPrices.proMax.formatted,
       description: t.pricing.proMaxSubtitle,
       features: t.pricing.proMaxServices,
-      cta: 'SELECT PRO PLAN ↗',
+      cta: 'SELECT PRO MAX PLAN ↗',
       popular: false,
       flagship: true,
     },
@@ -232,7 +232,7 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
                 <h3 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-white mb-2 font-['Inter',sans-serif]">
                   {plan.name}
                 </h3>
-                <p className="text-xs font-bold text-[#5E0ED7] uppercase mb-6 tracking-wide leading-relaxed">
+                <p className="text-xs font-semibold text-[#A879FF] mb-6 tracking-wide leading-relaxed">
                   {plan.description}
                 </p>
 
@@ -249,14 +249,31 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
                   <span className="text-[10px] font-mono font-black tracking-widest text-[#777777] uppercase block">
                     SERVICES INCLUDED ({plan.features.length}):
                   </span>
-                  {plan.features.map((feature, fIdx) => (
-                    <div key={fIdx} className="flex items-start gap-3 text-xs">
-                      <Check className="w-4 h-4 text-[#5E0ED7] shrink-0 mt-0.5" />
-                      <span className="text-[#B8B8B8] font-bold uppercase tracking-wide leading-snug">
-                        {feature}
-                      </span>
-                    </div>
-                  ))}
+                  {plan.features.map((feature, fIdx) => {
+                    const parts = feature.split('→');
+                    const hasArrow = parts.length > 1;
+                    const featureTitle = parts[0]?.trim();
+                    const featureDesc = parts.slice(1).join('→').trim();
+
+                    return (
+                      <div key={fIdx} className="flex items-start gap-3 text-xs">
+                        <Check className="w-4 h-4 text-[#5E0ED7] shrink-0 mt-0.5" />
+                        <div className="leading-snug">
+                          {hasArrow ? (
+                            <>
+                              <strong className="text-white font-bold tracking-wide">{featureTitle}</strong>
+                              <span className="text-[#5E0ED7] mx-1.5 font-bold">→</span>
+                              <span className="text-[#B8B8B8] font-normal leading-relaxed">{featureDesc}</span>
+                            </>
+                          ) : (
+                            <span className="text-[#B8B8B8] font-bold uppercase tracking-wide leading-snug">
+                              {feature}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
