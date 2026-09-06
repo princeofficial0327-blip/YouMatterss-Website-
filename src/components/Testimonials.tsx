@@ -72,15 +72,15 @@ export const Testimonials: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 mb-3">
               <span className="w-2 h-2 rounded-full bg-[#5E0ED7]" />
-              <span className="text-xs font-semibold tracking-widest uppercase text-neutral-500">
+              <span className="text-xs font-mono font-bold tracking-[0.14em] uppercase text-neutral-500">
                 REPUTATION & PARTNERSHIPS
               </span>
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-6xl font-semibold tracking-tight uppercase text-black">
+            <h2 className="text-3xl sm:text-4xl md:text-6xl font-black tracking-tight uppercase text-black">
               PEOPLE WHO MATTER
             </h2>
           </div>
-          <p className="max-w-md text-xs sm:text-sm font-semibold tracking-wider uppercase text-neutral-600 leading-relaxed">
+          <p className="max-w-md text-xs sm:text-sm font-bold tracking-[0.1em] uppercase text-neutral-700 leading-relaxed">
             PERSPECTIVES FROM FOUNDERS AND PRODUCT TEAMS WHO TRUSTED US WITH THEIR BRANDS.
           </p>
         </div>
@@ -99,7 +99,7 @@ export const Testimonials: React.FC = () => {
                 transition={{ duration: 0.4 }}
                 className="space-y-8"
               >
-                <blockquote className="text-lg sm:text-2xl md:text-3xl font-semibold uppercase tracking-tight text-black leading-snug">
+                <blockquote className="text-lg sm:text-2xl md:text-3xl font-black uppercase tracking-tight text-black leading-snug">
                   “{current.quote}”
                 </blockquote>
 
@@ -113,25 +113,25 @@ export const Testimonials: React.FC = () => {
                       lightTheme={true}
                     />
                     <div>
-                      <div className="text-sm font-semibold tracking-widest uppercase text-black">
+                      <div className="text-sm font-bold tracking-[0.12em] uppercase text-black">
                         — {current.attribution}
                       </div>
                       {/* Privacy-Protected Masked Email Address */}
                       {current.maskedEmail && (
-                        <div className="flex items-center gap-1.5 text-[11px] font-mono font-medium tracking-wider text-[#5E0ED7]">
+                        <div className="flex items-center gap-1.5 text-xs font-mono font-semibold tracking-wider text-[#5E0ED7]">
                           <span>{current.maskedEmail}</span>
-                          <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-[#5E0ED7]/10 text-[#5E0ED7] border border-[#5E0ED7]/20">
+                          <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-[#5E0ED7]/10 text-[#5E0ED7] border border-[#5E0ED7]/20 font-mono font-bold">
                             PROTECTED
                           </span>
                         </div>
                       )}
-                      <div className="text-[11px] font-semibold tracking-widest uppercase text-neutral-500 mt-0.5">
+                      <div className="text-xs font-semibold tracking-[0.1em] uppercase text-neutral-500 mt-0.5">
                         {current.role}
                       </div>
                     </div>
                   </div>
 
-                  <div className="text-[10px] font-mono tracking-widest uppercase text-neutral-400">
+                  <div className="text-xs font-mono font-bold tracking-widest uppercase text-neutral-400">
                     [CLIENT RECORD 0{currentIndex + 1} / 0{items.length}]
                   </div>
                 </div>

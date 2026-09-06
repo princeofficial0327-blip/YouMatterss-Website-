@@ -28,36 +28,36 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
     {
       id: 'welcome',
       number: '01',
-      name: 'WELCOME PLAN',
+      name: t.pricing.welcomeName,
       badge: t.pricing.entryBadge,
       price: planPrices.welcome.formatted,
       description: t.pricing.welcomeSubtitle,
       features: t.pricing.welcomeServices,
-      cta: 'SELECT WELCOME PLAN ↗',
+      cta: `${t.pricing.selectWelcome} ↗`,
       popular: false,
       flagship: false,
     },
     {
       id: 'saga',
       number: '02',
-      name: 'SAGA PLAN',
+      name: t.pricing.sagaName,
       badge: t.pricing.popularBadge,
       price: planPrices.saga.formatted,
       description: t.pricing.sagaSubtitle,
       features: t.pricing.sagaServices,
-      cta: 'CHOOSE SAGA PLAN ↗',
+      cta: `${t.pricing.chooseSaga} ↗`,
       popular: true,
       flagship: false,
     },
     {
       id: 'pro-max',
       number: '03',
-      name: 'PRO MAX PLAN',
+      name: t.pricing.proMaxName,
       badge: t.pricing.flagshipBadge,
       price: planPrices.proMax.formatted,
       description: t.pricing.proMaxSubtitle,
       features: t.pricing.proMaxServices,
-      cta: 'SELECT PRO MAX PLAN ↗',
+      cta: `${t.pricing.commissionProMax} ↗`,
       popular: false,
       flagship: true,
     },
@@ -67,10 +67,10 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
     {
       id: 'basic-website',
       number: '01',
-      name: 'BASIC WEBSITE',
+      name: t.pricing.basicWebName,
       badge: t.pricing.entryBadge,
       price: planPrices.basicWeb.formatted,
-      description: 'Single-page luxury landing architecture engineered for maximum conversion speed.',
+      description: t.pricing.basicWebSubtitle,
       features: [
         'Single-page luxury landing architecture',
         'Mobile, tablet and desktop responsive',
@@ -79,17 +79,17 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
         'Fast CDN cloud hosting configuration',
         'Essential on-page meta tags & SEO',
       ],
-      cta: 'SELECT BASIC WEBSITE ↗',
+      cta: `${t.pricing.commissionBasic} ↗`,
       popular: false,
       flagship: false,
     },
     {
       id: 'business-website',
       number: '02',
-      name: 'BUSINESS WEBSITE',
+      name: t.pricing.businessWebName,
       badge: t.pricing.popularBadge,
       price: planPrices.businessWeb.formatted,
-      description: '4-6 page bespoke brand infrastructure engineered for established presence.',
+      description: t.pricing.businessWebSubtitle,
       features: [
         '4-6 bespoke designed corporate pages',
         'True glassmorphism & 3D tilt interactions',
@@ -98,17 +98,17 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
         'Domain setup + SSL certification',
         'CMS readiness for effortless updates',
       ],
-      cta: 'SELECT BUSINESS WEBSITE ↗',
+      cta: `${t.pricing.buildBusiness} ↗`,
       popular: true,
       flagship: false,
     },
     {
       id: 'ecommerce-website',
       number: '03',
-      name: 'E-COMMERCE WEBSITE',
+      name: t.pricing.ecommerceWebName,
       badge: t.pricing.flagshipBadge,
       price: planPrices.ecommerceWeb.formatted,
-      description: 'Full-scale luxury digital flagship store with seamless international checkout.',
+      description: t.pricing.ecommerceWebSubtitle,
       features: [
         'Full catalog management & payment gateway',
         'Cart, checkout, and inventory synchronization',
@@ -117,7 +117,7 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
         'Automated customer email dispatches',
         'Security hardening & SSL infrastructure',
       ],
-      cta: 'SELECT E-COMMERCE WEBSITE ↗',
+      cta: `${t.pricing.launchCommerce} ↗`,
       popular: false,
       flagship: true,
     },
@@ -135,14 +135,14 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
           <div className="space-y-4 max-w-2xl">
             <div className="flex items-center gap-3">
               <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
-              <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
+              <span className="text-xs font-mono font-bold tracking-[0.16em] text-[#5E0ED7] uppercase">
                 {t.pricing.badge}
               </span>
             </div>
             <h2 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase text-white leading-tight font-['Inter',sans-serif]">
               {t.pricing.title}
             </h2>
-            <p className="text-xs sm:text-sm font-bold text-[#B8B8B8] uppercase tracking-wider">
+            <p className="text-xs sm:text-sm font-bold text-[#A0A0A0] uppercase tracking-[0.1em]">
               {t.pricing.countryNotice} {countryConfig.countryName} ({countryConfig.currency} {countryConfig.symbol})
             </p>
           </div>
@@ -154,7 +154,7 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
                 type="button"
                 id="toggle-marketing-plans"
                 onClick={() => setActiveCategory('marketing')}
-                className={`px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-black uppercase tracking-wider transition-all cursor-pointer ${
+                className={`px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-[0.12em] transition-all cursor-pointer ${
                   activeCategory === 'marketing'
                     ? 'bg-[#5E0ED7] text-white shadow-[0_0_20px_rgba(94,14,215,0.4)]'
                     : 'text-[#B8B8B8] hover:text-white'
@@ -166,7 +166,7 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
                 type="button"
                 id="toggle-website-plans"
                 onClick={() => setActiveCategory('websites')}
-                className={`px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-black uppercase tracking-wider transition-all cursor-pointer ${
+                className={`px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-[0.12em] transition-all cursor-pointer ${
                   activeCategory === 'websites'
                     ? 'bg-[#5E0ED7] text-white shadow-[0_0_20px_rgba(94,14,215,0.4)]'
                     : 'text-[#B8B8B8] hover:text-white'
@@ -178,7 +178,7 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
 
             <button
               onClick={() => navigateWithTransition('/pricing', '06', 'PRICING')}
-              className="px-6 py-3 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7] text-white text-xs font-black tracking-[0.2em] uppercase border border-white/10 cursor-pointer transition-colors whitespace-nowrap"
+              className="px-6 py-3 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7] text-white text-xs font-bold tracking-[0.12em] uppercase border border-white/10 cursor-pointer transition-colors whitespace-nowrap"
             >
               <span>VIEW FULL SPECS</span>
               <ArrowUpRight className="w-3.5 h-3.5 ml-1.5 inline-block text-[#5E0ED7]" />
@@ -221,10 +221,10 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
 
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
-                  <span className="text-xs font-mono font-black text-[#5E0ED7] tracking-widest">
+                  <span className="text-xs font-mono font-bold text-[#5E0ED7] tracking-[0.14em]">
                     PACKAGE #{plan.number}
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-[#B8B8B8] uppercase tracking-wider px-3 py-1 bg-white/[0.04] rounded-full border border-white/10">
+                  <span className="text-xs font-mono font-bold text-[#CCCCCC] uppercase tracking-[0.12em] px-3 py-1 bg-white/[0.05] rounded-full border border-white/10">
                     {plan.badge}
                   </span>
                 </div>
@@ -232,7 +232,7 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
                 <h3 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-white mb-2 font-['Inter',sans-serif]">
                   {plan.name}
                 </h3>
-                <p className="text-xs font-semibold text-[#A879FF] mb-6 tracking-wide leading-relaxed">
+                <p className="text-sm font-semibold text-[#B993FF] mb-6 tracking-normal leading-[1.6]">
                   {plan.description}
                 </p>
 
@@ -240,13 +240,13 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
                   <span className="text-4xl sm:text-5xl font-black tracking-tight text-white font-['Inter',sans-serif]">
                     {plan.price}
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-[#777777] uppercase tracking-widest mt-1">
+                  <span className="text-xs font-mono font-bold text-[#888888] uppercase tracking-[0.12em] mt-1.5">
                     PRICE CONFIGURED FOR {countryConfig.countryName.toUpperCase()}
                   </span>
                 </div>
 
-                <div className="space-y-3 mb-10">
-                  <span className="text-[10px] font-mono font-black tracking-widest text-[#777777] uppercase block">
+                <div className="space-y-3.5 mb-10">
+                  <span className="text-xs font-mono font-bold tracking-[0.14em] text-[#888888] uppercase block">
                     SERVICES INCLUDED ({plan.features.length}):
                   </span>
                   {plan.features.map((feature, fIdx) => {
@@ -256,17 +256,17 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
                     const featureDesc = parts.slice(1).join('→').trim();
 
                     return (
-                      <div key={fIdx} className="flex items-start gap-3 text-xs">
+                      <div key={fIdx} className="flex items-start gap-3 text-sm">
                         <Check className="w-4 h-4 text-[#5E0ED7] shrink-0 mt-0.5" />
-                        <div className="leading-snug">
+                        <div className="leading-[1.6]">
                           {hasArrow ? (
                             <>
-                              <strong className="text-white font-bold tracking-wide">{featureTitle}</strong>
+                              <strong className="text-white font-bold tracking-normal">{featureTitle}</strong>
                               <span className="text-[#5E0ED7] mx-1.5 font-bold">→</span>
-                              <span className="text-[#B8B8B8] font-normal leading-relaxed">{featureDesc}</span>
+                              <span className="text-[#D0D0D0] font-medium leading-[1.6]">{featureDesc}</span>
                             </>
                           ) : (
-                            <span className="text-[#B8B8B8] font-bold uppercase tracking-wide leading-snug">
+                            <span className="text-[#D0D0D0] font-semibold tracking-normal leading-[1.6]">
                               {feature}
                             </span>
                           )}
@@ -281,7 +281,7 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan }) => {
                 <button
                   id={`btn-select-plan-${plan.id}`}
                   onClick={() => handlePlanClick(plan.id, plan.name, plan.price)}
-                  className={`w-full py-4 text-xs font-black tracking-[0.2em] uppercase flex items-center justify-center gap-2 transition-all rounded-full border cursor-pointer active:scale-95 ${
+                  className={`w-full py-4 text-xs sm:text-[13px] font-bold tracking-[0.14em] uppercase flex items-center justify-center gap-2 transition-all rounded-full border cursor-pointer active:scale-95 ${
                     plan.flagship
                       ? 'bg-[#5E0ED7] hover:bg-[#4e09b5] text-white border-[#5E0ED7] shadow-[0_8px_25px_rgba(94,14,215,0.4)]'
                       : plan.popular

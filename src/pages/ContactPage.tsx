@@ -49,7 +49,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="flex items-center gap-3 mb-6">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
-            <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
+            <span className="text-xs font-mono font-bold tracking-[0.2em] text-[#5E0ED7] uppercase">
               {t.contact.badge}
             </span>
           </div>
@@ -58,7 +58,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
             {t.contact.heroTitle}
           </h1>
 
-          <p className="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[#B8B8B8] max-w-4xl leading-relaxed uppercase">
+          <p className="text-lg sm:text-2xl md:text-3xl font-bold tracking-tight text-neutral-300 max-w-4xl leading-relaxed uppercase">
             {t.contact.heroSubtitle}
           </p>
         </div>
@@ -70,18 +70,18 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
           {/* Left Column: Direct Ingestion Info & Commitments */}
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-3">
-              <span className="text-xs font-mono font-black tracking-widest text-[#5E0ED7] uppercase">
+              <span className="text-xs font-mono font-bold tracking-[0.14em] text-[#5E0ED7] uppercase">
                 {t.contact.directIntake}
               </span>
               <h2 className="text-3xl sm:text-5xl font-black tracking-tight uppercase text-white">
                 {t.contact.workWithUs}
               </h2>
-              <p className="text-xs font-black tracking-widest uppercase text-[#777777]">
+              <p className="text-xs font-bold tracking-[0.14em] uppercase text-neutral-400">
                 {t.contact.initiateConversation}
               </p>
             </div>
 
-            <p className="text-xs sm:text-sm text-[#B8B8B8] leading-relaxed font-bold uppercase tracking-wide">
+            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-semibold uppercase tracking-wide">
               Whether you are an established brand preparing for aggressive market scaling or an ambitious venture building from the ground up, senior partners evaluate all incoming briefs.
             </p>
 
@@ -92,15 +92,32 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-mono font-black tracking-widest text-[#777777] uppercase block">
+                  <span className="text-xs font-mono font-bold tracking-[0.12em] text-[#888888] uppercase block">
                     {t.contact.directInquiries}
                   </span>
-                  <p className="text-sm font-black uppercase text-white tracking-wider">
-                    hello@youmatters.in
-                  </p>
-                  <p className="text-xs font-mono text-[#777777] uppercase mt-0.5">
-                    hello@youmatters.com
-                  </p>
+                  <a
+                    href="mailto:hello@youmatterss.com"
+                    className="text-sm sm:text-base font-bold uppercase text-white hover:text-[#5E0ED7] tracking-wider transition-colors block"
+                  >
+                    hello@youmatterss.com
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4 p-5 bg-[#050505] border border-neutral-900">
+                <div className="w-10 h-10 rounded-full bg-[#5E0ED7]/15 border border-[#5E0ED7]/30 flex items-center justify-center text-[#5E0ED7] shrink-0">
+                  <PhoneCall className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-xs font-mono font-bold tracking-[0.12em] text-[#888888] uppercase block">
+                    CONTACT NUMBER
+                  </span>
+                  <a
+                    href="tel:7042027183"
+                    className="text-sm sm:text-base font-bold uppercase text-white hover:text-[#5E0ED7] tracking-wider transition-colors block"
+                  >
+                    7042027183
+                  </a>
                 </div>
               </div>
 
@@ -109,13 +126,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-mono font-black tracking-widest text-[#777777] uppercase block">
+                  <span className="text-xs font-mono font-bold tracking-[0.12em] text-[#888888] uppercase block">
                     RESPONSE COMMITMENT
                   </span>
-                  <p className="text-sm font-black uppercase text-white tracking-wider">
+                  <p className="text-sm font-bold uppercase text-white tracking-wider">
                     WITHIN 24 BUSINESS HOURS
                   </p>
-                  <p className="text-xs font-mono text-[#777777] uppercase mt-0.5">
+                  <p className="text-xs font-mono font-medium text-neutral-400 uppercase mt-0.5 tracking-wide">
                     DIRECT ACCESS TO STRATEGY PARTNERS
                   </p>
                 </div>
@@ -184,10 +201,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="flex items-center justify-between pb-4 border-b border-neutral-900">
-                      <span className="text-xs font-mono font-black tracking-widest text-[#5E0ED7] uppercase">
+                      <span className="text-xs font-mono font-bold tracking-[0.14em] text-[#5E0ED7] uppercase">
                         PROPOSAL INTAKE SPECIFICATION
                       </span>
-                      <span className="text-[10px] font-mono font-bold text-[#777777] uppercase">
+                      <span className="text-xs font-mono font-semibold text-[#888888] uppercase tracking-wider">
                         * CONFIDENTIAL & DIRECT
                       </span>
                     </div>
@@ -197,7 +214,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                       <div className="relative">
                         <label
                           htmlFor="contact-name"
-                          className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
+                          className="block text-xs font-mono font-bold uppercase text-neutral-400 tracking-[0.12em] mb-1.5"
                         >
                           {t.contact.nameLabel} *
                         </label>
@@ -208,14 +225,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                           placeholder="ALEXANDER VANCE"
-                          className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-sm font-bold uppercase text-white outline-none focus:border-[#5E0ED7] focus:ring-1 focus:ring-[#5E0ED7] transition-all"
+                          className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-sm font-semibold uppercase text-white outline-none focus:border-[#5E0ED7] focus:ring-1 focus:ring-[#5E0ED7] transition-all"
                         />
                       </div>
 
                       <div className="relative">
                         <label
                           htmlFor="contact-email"
-                          className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
+                          className="block text-xs font-mono font-bold uppercase text-neutral-400 tracking-[0.12em] mb-1.5"
                         >
                           {t.contact.emailLabel} *
                         </label>
@@ -226,7 +243,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                           placeholder="ALEX@COMPANY.COM"
-                          className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-sm font-bold uppercase text-white outline-none focus:border-[#5E0ED7] focus:ring-1 focus:ring-[#5E0ED7] transition-all"
+                          className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-sm font-semibold uppercase text-white outline-none focus:border-[#5E0ED7] focus:ring-1 focus:ring-[#5E0ED7] transition-all"
                         />
                       </div>
                     </div>
@@ -236,7 +253,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                       <div className="relative">
                         <label
                           htmlFor="contact-phone"
-                          className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
+                          className="block text-xs font-mono font-bold uppercase text-neutral-400 tracking-[0.12em] mb-1.5"
                         >
                           {t.contact.phoneLabel} *
                         </label>
@@ -247,14 +264,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                           placeholder="+91 98765 43210"
-                          className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-sm font-bold uppercase text-white outline-none focus:border-[#5E0ED7] focus:ring-1 focus:ring-[#5E0ED7] transition-all"
+                          className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-sm font-semibold uppercase text-white outline-none focus:border-[#5E0ED7] focus:ring-1 focus:ring-[#5E0ED7] transition-all"
                         />
                       </div>
 
                       <div className="relative">
                         <label
                           htmlFor="contact-company"
-                          className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
+                          className="block text-xs font-mono font-bold uppercase text-neutral-400 tracking-[0.12em] mb-1.5"
                         >
                           {t.contact.companyLabel} *
                         </label>
@@ -265,7 +282,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                           value={formData.company}
                           onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                           placeholder="ENTERPRISE LABS"
-                          className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-sm font-bold uppercase text-white outline-none focus:border-[#5E0ED7] focus:ring-1 focus:ring-[#5E0ED7] transition-all"
+                          className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-sm font-semibold uppercase text-white outline-none focus:border-[#5E0ED7] focus:ring-1 focus:ring-[#5E0ED7] transition-all"
                         />
                       </div>
                     </div>
@@ -274,7 +291,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                     <div>
                       <label
                         htmlFor="contact-service"
-                        className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
+                        className="block text-xs font-mono font-bold uppercase text-neutral-400 tracking-[0.12em] mb-1.5"
                       >
                         {t.contact.serviceLabel} *
                       </label>
@@ -282,7 +299,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                         id="contact-service"
                         value={formData.service}
                         onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                        className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-xs font-black uppercase tracking-wider text-white outline-none focus:border-[#5E0ED7]"
+                        className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-xs sm:text-sm font-bold uppercase tracking-wider text-white outline-none focus:border-[#5E0ED7]"
                       >
                         <option value="01 BRANDING">01 BRANDING (STRATEGY, LOGO & IDENTITY SYSTEMS)</option>
                         <option value="02 WEBSITES">02 WEBSITE DEVELOPMENT (REACT & 3D EXPERIENCES)</option>
@@ -296,7 +313,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
 
                     {/* Budget Selection */}
                     <div>
-                      <label className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-2">
+                      <label className="block text-xs font-mono font-bold uppercase text-neutral-400 tracking-[0.12em] mb-2">
                         {t.contact.budgetLabel}
                       </label>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -305,7 +322,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                             type="button"
                             key={tier}
                             onClick={() => setFormData({ ...formData, budget: tier })}
-                            className={`p-2.5 text-[10px] font-mono font-black uppercase tracking-wider border text-center transition-all cursor-pointer ${
+                            className={`p-2.5 text-xs font-mono font-bold uppercase tracking-wider border text-center transition-all cursor-pointer ${
                               formData.budget === tier
                                 ? 'bg-[#5E0ED7] text-white border-[#5E0ED7]'
                                 : 'bg-[#080808] text-[#B8B8B8] border-neutral-900 hover:border-neutral-700'
@@ -321,7 +338,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                     <div>
                       <label
                         htmlFor="contact-message"
-                        className="block text-[10px] font-mono font-black uppercase text-[#777777] tracking-widest mb-1.5"
+                        className="block text-xs font-mono font-bold uppercase text-neutral-400 tracking-[0.12em] mb-1.5"
                       >
                         {t.contact.messageLabel} *
                       </label>
@@ -332,7 +349,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                         value={formData.message}
                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                         placeholder="OUTLINE YOUR TIMELINE, CORE AUDIENCE, AND PRIMARY BUSINESS OBJECTIVE..."
-                        className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-sm font-bold uppercase text-white outline-none focus:border-[#5E0ED7] focus:ring-1 focus:ring-[#5E0ED7] transition-all"
+                        className="w-full py-3.5 px-4 bg-[#080808] border border-neutral-900 text-sm font-semibold uppercase text-white outline-none focus:border-[#5E0ED7] focus:ring-1 focus:ring-[#5E0ED7] transition-all"
                       />
                     </div>
 
@@ -340,7 +357,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                     <div className="pt-2">
                       <HeavyButton
                         type="submit"
-                        className="w-full py-4 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.25em] uppercase shadow-xl border border-[#5E0ED7]"
+                        className="w-full py-4 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs sm:text-[13px] font-bold tracking-[0.2em] uppercase shadow-xl border border-[#5E0ED7]"
                       >
                         <span>{t.contact.submit}</span>
                         <ArrowUpRight className="w-4 h-4 ml-1" />

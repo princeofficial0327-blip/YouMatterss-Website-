@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --accent-color: #5E0ED7;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html {
@@ -10,10 +13,30 @@ html {
 }
 
 body {
-  font-family: 'Inter', sans-serif;
-  background-color: #FBFBFC;
-  color: #000000;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #000000;
+  color: #FFFFFF;
   overflow-x: hidden;
+  letter-spacing: -0.01em;
+}
+
+/* Bold, professional Arabic typography for Kuwaiti and Gulf locales */
+html[dir="rtl"],
+html[dir="rtl"] body,
+html[lang="ar"],
+html[lang="ar-KW"],
+[dir="rtl"] {
+  font-family: 'IBM Plex Sans Arabic', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: 0;
+}
+
+/* Ensure smooth text alignment and direction */
+[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+[dir="rtl"] .text-right {
+  text-align: left;
 }
 
 /* Custom scrollbar */

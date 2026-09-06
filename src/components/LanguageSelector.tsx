@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Globe, ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, Check } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface LanguageSelectorProps {
@@ -29,7 +29,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ compact = fa
   }, [isOpen]);
 
   return (
-    <div ref={dropdownRef} className={`relative inline-block text-left ${className}`}>
+    <div ref={dropdownRef} className={`relative inline-block text-start ${className}`}>
       <button
         id="language-selector-btn"
         type="button"
@@ -41,12 +41,14 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ compact = fa
             : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10 hover:border-white/25'
         } ${compact ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2 text-xs font-bold'}`}
       >
-        <Globe className="w-3.5 h-3.5 text-[#5E0ED7]" />
-        <span className="font-mono tracking-wider uppercase font-bold">
-          {compact ? languageConfig.code.toUpperCase() : languageConfig.nativeName}
+        <span className="text-sm leading-none shrink-0" role="img" aria-label={languageConfig.name}>
+          {languageConfig.flag}
+        </span>
+        <span className="font-semibold tracking-wide text-xs">
+          {compact ? languageConfig.name : `${languageConfig.name} — ${languageConfig.nativeName}`}
         </span>
         <ChevronDown
-          className={`w-3 h-3 text-[#777777] transition-transform duration-200 ${
+          className={`w-3 h-3 text-[#777777] transition-transform duration-200 shrink-0 ${
             isOpen ? 'rotate-180 text-white' : ''
           }`}
         />
@@ -59,7 +61,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ compact = fa
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="absolute right-0 mt-2 w-52 rounded-2xl bg-[#080808]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.8)] py-2 z-[9999] overflow-hidden"
+            className="absolute end-0 mt-2 w-64 sm:w-72 rounded-2xl bg-[#080808]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.8)] py-2 z-[9999] overflow-hidden"
           >
             <div className="px-3.5 py-1.5 border-b border-white/10 mb-1 flex items-center justify-between">
               <span className="text-[10px] font-mono font-black tracking-widest text-[#777777] uppercase">
@@ -70,7 +72,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ compact = fa
               </span>
             </div>
 
-            <div className="max-h-64 overflow-y-auto overscroll-contain py-1">
+            <div className="max-h-72 overflow-y-auto overscroll-contain py-1">
               {supportedLanguages.map((lang) => {
                 const isActive = lang.code === currentLanguage;
                 return (
@@ -82,27 +84,29 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ compact = fa
                       setLanguage(lang.code);
                       setIsOpen(false);
                     }}
-                    className={`w-full px-3.5 py-2 text-left flex items-center justify-between text-xs transition-colors cursor-pointer group ${
+                    className={`w-full px-3.5 py-2.5 text-start flex items-center justify-between text-xs transition-colors cursor-pointer group ${
                       isActive
                         ? 'bg-[#5E0ED7]/25 text-white font-bold'
                         : 'text-white/80 hover:bg-white/[0.06] hover:text-white'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${
-                          isActive
-                            ? 'bg-[#5E0ED7] border-[#5E0ED7] text-white'
-                            : 'bg-white/5 border-white/10 text-[#777777] group-hover:text-white'
-                        }`}
-                      >
-                        {lang.code.toUpperCase()}
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-base leading-none shrink-0" role="img" aria-label={lang.name}>
+                        {lang.flag}
                       </span>
-                      <span className="tracking-wide">{lang.nativeName}</span>
-                      <span className="text-[10px] text-[#666666] font-normal">({lang.name})</span>
+                      <div className="flex flex-col text-start truncate">
+                        <span className="tracking-wide font-medium text-white truncate">
+                          {lang.name}
+                        </span>
+                        {lang.nativeName !== lang.name && (
+                          <span className="text-[10px] text-[#888888] font-normal truncate">
+                            {lang.nativeName}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    {isActive && <Check className="w-3.5 h-3.5 text-[#5E0ED7]" />}
+                    {isActive && <Check className="w-3.5 h-3.5 text-[#5E0ED7] shrink-0 ms-2" />}
                   </button>
                 );
               })}

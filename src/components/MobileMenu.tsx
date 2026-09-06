@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ArrowUpRight } from 'lucide-react';
+import { X, ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { useMenu } from '../context/MenuContext';
 import { useLanguage } from '../context/LanguageContext';
 import { usePageTransition } from './PageTransitionOverlay';
@@ -237,7 +237,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen: propIsOpen, onCl
                           {item.label}
                         </h3>
                         {item.subtitle && (
-                          <p className="text-[10px] sm:text-xs text-[#777777] group-hover:text-[#B8B8B8] font-bold uppercase tracking-wider hidden sm:block mt-0.5">
+                          <p className="text-xs text-[#A0A0A0] group-hover:text-[#E0E0E0] font-medium tracking-normal hidden sm:block mt-0.5">
                             {item.subtitle}
                           </p>
                         )}
@@ -256,6 +256,43 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen: propIsOpen, onCl
                   </motion.button>
                 );
               })}
+
+              {/* Direct Inquiries & Contact Number Card inside Menu */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs font-mono mt-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-[#5E0ED7]/15 border border-[#5E0ED7]/30 flex items-center justify-center text-[#5E0ED7] shrink-0">
+                    <Mail className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-[#A0A0A0] uppercase tracking-[0.14em] block font-bold">
+                      DIRECT INQUIRIES
+                    </span>
+                    <a
+                      href="mailto:hello@youmatterss.com"
+                      className="text-white hover:text-[#5E0ED7] transition-colors font-extrabold uppercase tracking-wide text-xs sm:text-sm"
+                    >
+                      hello@youmatterss.com
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-[#5E0ED7]/15 border border-[#5E0ED7]/30 flex items-center justify-center text-[#5E0ED7] shrink-0">
+                    <Phone className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-[#A0A0A0] uppercase tracking-[0.14em] block font-bold">
+                      CONTACT NUMBER
+                    </span>
+                    <a
+                      href="tel:7042027183"
+                      className="text-white hover:text-[#5E0ED7] transition-colors font-extrabold uppercase tracking-wide text-xs sm:text-sm"
+                    >
+                      7042027183
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
           </main>
 

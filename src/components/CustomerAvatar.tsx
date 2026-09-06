@@ -9,7 +9,7 @@ interface CustomerAvatarProps {
   lightTheme?: boolean;
 }
 
-export const CustomerAvatar: React.FC<CustomerAvatarProps> = ({
+export const CustomerAvatar: React.FC<CustomerAvatarProps> = React.memo(({
   name,
   avatarUrl,
   size = 'md',
@@ -66,4 +66,4 @@ export const CustomerAvatar: React.FC<CustomerAvatarProps> = ({
       )}
     </div>
   );
-};
+});

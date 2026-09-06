@@ -175,26 +175,43 @@ export function calculateDynamicDiscount(
 }
 
 /**
- * Retrieves current discount configuration from localStorage with defaults.
+ * In-memory cache for discount settings to avoid expensive localStorage JSON parsing on every render/tick.
+ */
+let cachedDiscountSettings: DiscountSettings | null = null;
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === DISCOUNT_STORAGE_KEYS.SETTINGS) {
+      cachedDiscountSettings = null;
+    }
+  });
+}
+
+/**
+ * Retrieves current discount configuration from localStorage with in-memory caching and defaults.
  */
 export function getDiscountSettings(): DiscountSettings {
+  if (cachedDiscountSettings) return cachedDiscountSettings;
   if (typeof window === 'undefined') return DEFAULT_DISCOUNT_SETTINGS;
   try {
     const saved = localStorage.getItem(DISCOUNT_STORAGE_KEYS.SETTINGS);
     if (saved) {
       const parsed = JSON.parse(saved);
-      return { ...DEFAULT_DISCOUNT_SETTINGS, ...parsed };
+      cachedDiscountSettings = { ...DEFAULT_DISCOUNT_SETTINGS, ...parsed };
+      return cachedDiscountSettings;
     }
   } catch {
     // fallback to defaults
   }
-  return DEFAULT_DISCOUNT_SETTINGS;
+  cachedDiscountSettings = DEFAULT_DISCOUNT_SETTINGS;
+  return cachedDiscountSettings;
 }
 
 /**
  * Persists discount configuration locally and notifies listeners.
  */
 export function saveDiscountSettings(settings: DiscountSettings): DiscountSettings {
+  cachedDiscountSettings = settings;
   if (typeof window !== 'undefined') {
     try {
       localStorage.setItem(DISCOUNT_STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
@@ -207,6 +224,7 @@ export function saveDiscountSettings(settings: DiscountSettings): DiscountSettin
 }
 
 export function resetDiscountSettings(): DiscountSettings {
+  cachedDiscountSettings = null;
   return saveDiscountSettings(DEFAULT_DISCOUNT_SETTINGS);
 }
 

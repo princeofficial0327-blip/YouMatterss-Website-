@@ -53,15 +53,42 @@ export const Footer: React.FC = () => {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[1px] bg-gradient-to-r from-transparent via-[#5E0ED7]/40 to-transparent pointer-events-none" />
 
       <div className="max-w-7xl mx-auto">
-        {/* Top Row: Brand Statement + Back to Top */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-14 border-b border-neutral-900">
+        {/* Top Row: Brand Statement + Direct Inquiries & Contact + Back to Top */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-14 border-b border-neutral-900">
           <div className="space-y-3">
             <span className="text-2xl sm:text-4xl font-black tracking-[0.25em] uppercase text-white font-['Inter',sans-serif] block">
               YOUMATTERS
             </span>
-            <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] uppercase text-[#5E0ED7]">
+            <p className="text-xs sm:text-sm font-bold tracking-[0.16em] uppercase text-[#5E0ED7]">
               CREATIVE. DIGITAL. PERFORMANCE.
             </p>
+          </div>
+
+          {/* Direct Inquiries & Contact Number */}
+          <div className="flex flex-wrap items-center gap-6 sm:gap-10 text-xs font-mono">
+            <div className="space-y-1">
+              <span className="text-xs text-[#888888] uppercase tracking-[0.12em] block font-bold">
+                DIRECT INQUIRIES
+              </span>
+              <a
+                href="mailto:hello@youmatterss.com"
+                className="text-white hover:text-[#5E0ED7] transition-colors font-bold uppercase tracking-wide text-sm sm:text-[15px] block"
+              >
+                hello@youmatterss.com
+              </a>
+            </div>
+
+            <div className="space-y-1">
+              <span className="text-xs text-[#888888] uppercase tracking-[0.12em] block font-bold">
+                CONTACT NUMBER
+              </span>
+              <a
+                href="tel:7042027183"
+                className="text-white hover:text-[#5E0ED7] transition-colors font-bold uppercase tracking-wide text-sm sm:text-[15px] block"
+              >
+                7042027183
+              </a>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
@@ -72,7 +99,7 @@ export const Footer: React.FC = () => {
             <button
               id="footer-back-to-top-btn"
               onClick={scrollToTop}
-              className="flex items-center gap-3 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors cursor-pointer group"
+              className="flex items-center gap-3 text-xs font-bold tracking-[0.12em] uppercase text-[#B8B8B8] hover:text-white transition-colors cursor-pointer group"
             >
               <span>{t.common.backToTop}</span>
               <div className="w-9 h-9 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7] group-hover:text-white transition-all">
@@ -91,7 +118,7 @@ export const Footer: React.FC = () => {
                 key={link.path}
                 href={link.path}
                 onClick={(e) => handleNavClick(e, link.path, link.number, link.label)}
-                className="text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-[#5E0ED7] transition-colors"
+                className="text-xs sm:text-[13px] font-bold tracking-[0.12em] uppercase text-[#CCCCCC] hover:text-[#5E0ED7] transition-colors"
               >
                 {link.label}
               </a>
@@ -106,7 +133,7 @@ export const Footer: React.FC = () => {
               rel="noopener noreferrer"
               aria-label={socials.instagram.ariaLabel || 'Instagram'}
               title={`${socials.instagram.name}: ${socials.instagram.handle}`}
-              className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
+              className="flex items-center gap-2 text-xs font-bold tracking-[0.12em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
             >
               <div className="w-8 h-8 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7]/20">
                 <Instagram className="w-3.5 h-3.5" />
@@ -119,7 +146,7 @@ export const Footer: React.FC = () => {
               rel="noopener noreferrer"
               aria-label={socials.facebook.ariaLabel || 'Facebook'}
               title={`${socials.facebook.name}: ${socials.facebook.handle}`}
-              className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
+              className="flex items-center gap-2 text-xs font-bold tracking-[0.12em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
             >
               <div className="w-8 h-8 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7]/20">
                 <Facebook className="w-3.5 h-3.5" />
@@ -132,7 +159,7 @@ export const Footer: React.FC = () => {
               rel="noopener noreferrer"
               aria-label={socials.linkedin.ariaLabel || 'LinkedIn'}
               title={`${socials.linkedin.name}: ${socials.linkedin.handle}`}
-              className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
+              className="flex items-center gap-2 text-xs font-bold tracking-[0.12em] uppercase text-[#B8B8B8] hover:text-white transition-colors group"
             >
               <div className="w-8 h-8 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center group-hover:border-[#5E0ED7] group-hover:bg-[#5E0ED7]/20">
                 <Linkedin className="w-3.5 h-3.5" />
@@ -144,7 +171,7 @@ export const Footer: React.FC = () => {
             <button
               id="footer-edit-socials-btn"
               onClick={() => setIsConfigModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#080808] border border-neutral-800 hover:border-[#5E0ED7] hover:bg-[#5E0ED7]/15 text-[#888888] hover:text-white text-[10px] font-mono font-bold tracking-widest uppercase transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#080808] border border-neutral-800 hover:border-[#5E0ED7] hover:bg-[#5E0ED7]/15 text-[#888888] hover:text-white text-xs font-mono font-bold tracking-[0.1em] uppercase transition-all cursor-pointer"
               title="Configure Social Media Links & Handles"
             >
               <Settings2 className="w-3 h-3 text-[#5E0ED7]" />
@@ -155,7 +182,7 @@ export const Footer: React.FC = () => {
             <button
               id="footer-edit-discount-btn"
               onClick={() => setIsDiscountModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#080808] border border-neutral-800 hover:border-[#5E0ED7] hover:bg-[#5E0ED7]/15 text-[#888888] hover:text-white text-[10px] font-mono font-bold tracking-widest uppercase transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#080808] border border-neutral-800 hover:border-[#5E0ED7] hover:bg-[#5E0ED7]/15 text-[#888888] hover:text-white text-xs font-mono font-bold tracking-[0.1em] uppercase transition-all cursor-pointer"
               title="Configure Dynamic Discount Engine"
             >
               <Tag className="w-3 h-3 text-[#5E0ED7]" />
@@ -165,9 +192,9 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Row: Legal & Brand Punchline */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold tracking-[0.25em] text-[#777777] uppercase">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold tracking-[0.14em] text-[#888888] uppercase">
           <p>© 2026 YOUMATTERS. ALL RIGHTS RESERVED.</p>
-          <p className="text-[#B8B8B8]">WHERE LUXURY MEETS PERFORMANCE</p>
+          <p className="text-[#CCCCCC]">WHERE LUXURY MEETS PERFORMANCE</p>
         </div>
       </div>
 

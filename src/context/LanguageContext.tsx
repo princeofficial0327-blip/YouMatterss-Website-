@@ -17,7 +17,14 @@ function detectVisitorLanguage(): string {
     if (saved && translations[saved]) {
       return saved;
     }
-    const navLang = (navigator.language || '').toLowerCase().split('-')[0];
+    const full = (navigator.language || '').toLowerCase();
+    if ((full === 'ar-kw' || full.startsWith('ar-kw')) && translations['ar-KW']) {
+      return 'ar-KW';
+    }
+    if (translations[full]) {
+      return full;
+    }
+    const navLang = full.split('-')[0];
     if (translations[navLang]) {
       return navLang;
     }
@@ -33,6 +40,11 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     const detected = detectVisitorLanguage();
     setCurrentLanguageState(detected);
+    const conf = SUPPORTED_LANGUAGES.find((l) => l.code === detected);
+    if (conf) {
+      document.documentElement.dir = conf.direction || 'ltr';
+      document.documentElement.lang = conf.code;
+    }
   }, []);
 
   const setLanguage = useCallback((code: string) => {

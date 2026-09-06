@@ -91,15 +91,15 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
           <div>
             <div className="flex items-center gap-2 mb-3">
               <span className="w-2 h-2 rounded-full bg-[#5E0ED7]" />
-              <span className="text-xs font-semibold tracking-widest uppercase text-neutral-500">
+              <span className="text-xs font-mono font-bold tracking-[0.14em] uppercase text-neutral-500">
                 CAPABILITIES & EXPERTISE
               </span>
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-6xl font-semibold tracking-tight uppercase text-black">
+            <h2 className="text-3xl sm:text-4xl md:text-6xl font-black tracking-tight uppercase text-black">
               WHAT WE DO
             </h2>
           </div>
-          <p className="max-w-md text-xs sm:text-sm font-semibold tracking-wider uppercase text-neutral-700 leading-relaxed">
+          <p className="max-w-md text-xs sm:text-sm font-bold tracking-[0.1em] uppercase text-neutral-800 leading-relaxed">
             WE TURN IDEAS INTO BRANDS, BRANDS INTO EXPERIENCES, AND EXPERIENCES INTO BUSINESS GROWTH.
           </p>
         </div>
@@ -120,7 +120,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
               {/* Top Row: Number & Icon */}
               <div>
                 <div className="flex items-center justify-between mb-8">
-                  <span className="text-xs font-semibold tracking-widest text-neutral-400 group-hover:text-[#5E0ED7] transition-colors">
+                  <span className="text-xs font-mono font-bold tracking-widest text-neutral-400 group-hover:text-[#5E0ED7] transition-colors">
                     {service.number}
                   </span>
                   <div className="p-2.5 rounded-full bg-neutral-100 group-hover:bg-purple-50 transition-colors">
@@ -128,11 +128,11 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                   </div>
                 </div>
 
-                <h3 className="text-xl sm:text-2xl font-semibold tracking-wider uppercase text-black mb-4 group-hover:text-[#5E0ED7] transition-colors">
+                <h3 className="text-xl sm:text-2xl font-black tracking-tight uppercase text-black mb-4 group-hover:text-[#5E0ED7] transition-colors">
                   {service.title}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-neutral-600 font-normal normal-case leading-relaxed mb-8">
+                <p className="text-sm sm:text-[15px] text-neutral-700 font-medium leading-[1.6] mb-8">
                   {service.description}
                 </p>
               </div>
@@ -143,7 +143,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                   {service.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 bg-neutral-100 text-neutral-700 rounded-sm border border-neutral-200"
+                      className="text-xs uppercase tracking-wider font-semibold px-2.5 py-1 bg-neutral-100 text-neutral-800 rounded-sm border border-neutral-200"
                     >
                       {tag}
                     </span>
@@ -159,7 +159,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                     }
                     transitionTo('#contact', service.title);
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold tracking-widest uppercase text-black group-hover:text-[#5E0ED7] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.12em] uppercase text-black group-hover:text-[#5E0ED7] transition-colors"
                 >
                   <span>Inquire Service</span>
                   <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Check, Globe, X, Search } from 'lucide-react';
@@ -99,13 +99,18 @@ export const CountryCurrencySelector: React.FC<CountryCurrencySelectorProps> = (
     };
   }, [handleOpen]);
 
-  // Reposition on scroll / resize while open
+  // Reposition on scroll / resize while open with requestAnimationFrame throttle
   useEffect(() => {
     if (!isOpen) return;
     updatePosition();
 
+    let rafId: number | null = null;
     const handleScrollOrResize = () => {
-      updatePosition();
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        updatePosition();
+        rafId = null;
+      });
     };
 
     window.addEventListener('resize', handleScrollOrResize, { passive: true });
@@ -119,6 +124,7 @@ export const CountryCurrencySelector: React.FC<CountryCurrencySelectorProps> = (
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleScrollOrResize);
       window.removeEventListener('scroll', handleScrollOrResize);
       window.removeEventListener('keydown', handleKeyDown);
@@ -126,24 +132,28 @@ export const CountryCurrencySelector: React.FC<CountryCurrencySelectorProps> = (
   }, [isOpen, updatePosition, handleClose]);
 
   // Order countries: Top 5 priority (IN, US, GB, AE, EU) followed by the rest
-  const priorityOrder = ['IN', 'US', 'GB', 'AE', 'EU'];
-  const sortedCountries = [...availableCountries].sort((a, b) => {
-    const indexA = priorityOrder.indexOf(a.countryCode);
-    const indexB = priorityOrder.indexOf(b.countryCode);
-    if (indexA !== -1 && indexB !== -1) return indexA - indexB;
-    if (indexA !== -1) return -1;
-    if (indexB !== -1) return 1;
-    return a.countryName.localeCompare(b.countryName);
-  });
+  const priorityOrder = useMemo(() => ['IN', 'US', 'GB', 'AE', 'EU'], []);
+  const sortedCountries = useMemo(() => {
+    return [...availableCountries].sort((a, b) => {
+      const indexA = priorityOrder.indexOf(a.countryCode);
+      const indexB = priorityOrder.indexOf(b.countryCode);
+      if (indexA !== -1 && indexB !== -1) return indexA - indexB;
+      if (indexA !== -1) return -1;
+      if (indexB !== -1) return 1;
+      return a.countryName.localeCompare(b.countryName);
+    });
+  }, [availableCountries, priorityOrder]);
 
-  const filteredCountries = searchQuery.trim()
-    ? sortedCountries.filter(
-        (c) =>
-          c.countryName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          c.currency.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          c.countryCode.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    : sortedCountries;
+  const filteredCountries = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return sortedCountries;
+    return sortedCountries.filter(
+      (c) =>
+        c.countryName.toLowerCase().includes(query) ||
+        c.currency.toLowerCase().includes(query) ||
+        c.countryCode.toLowerCase().includes(query)
+    );
+  }, [sortedCountries, searchQuery]);
 
   return (
     <>

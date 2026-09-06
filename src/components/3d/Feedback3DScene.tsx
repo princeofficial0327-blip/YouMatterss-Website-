@@ -164,11 +164,14 @@ export const Feedback3DScene: React.FC<Feedback3DSceneProps> = ({ className = ''
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
 
-    // Animation Loop
+    // Animation Loop with Visibility & Intersection Optimization
     let animationFrameId: number;
     let clock = new THREE.Clock();
+    let isVisible = true;
+    let isRunning = false;
 
     const animate = () => {
+      if (!isRunning) return;
       animationFrameId = requestAnimationFrame(animate);
       const elapsedTime = clock.getElapsedTime();
 
@@ -196,11 +199,49 @@ export const Feedback3DScene: React.FC<Feedback3DSceneProps> = ({ className = ''
       renderer.render(scene, camera);
     };
 
-    animate();
+    const startLoop = () => {
+      if (!isRunning && isVisible && typeof document !== 'undefined' && !document.hidden) {
+        isRunning = true;
+        clock.start();
+        animate();
+      }
+    };
+
+    const stopLoop = () => {
+      if (isRunning) {
+        isRunning = false;
+        cancelAnimationFrame(animationFrameId);
+        clock.stop();
+      }
+    };
+
+    const intersectionObserver = new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      isVisible = entry ? entry.isIntersecting : true;
+      if (isVisible) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    }, { threshold: 0 });
+    intersectionObserver.observe(container);
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else if (isVisible) {
+        startLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    startLoop();
 
     // Cleanup
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      stopLoop();
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('scroll', handleScroll);
       resizeObserver.disconnect();
       if (container.contains(renderer.domElement)) {

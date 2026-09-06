@@ -37,7 +37,7 @@ interface VideoTestimonialManagerModalProps {
   onClose: () => void;
 }
 
-export const VideoTestimonialManagerModal: React.FC<VideoTestimonialManagerModalProps> = ({
+export const VideoTestimonialManagerModal: React.FC<VideoTestimonialManagerModalProps> = React.memo(({
   isOpen,
   onClose,
 }) => {
@@ -852,4 +852,4 @@ export const VideoTestimonialManagerModal: React.FC<VideoTestimonialManagerModal
       </motion.div>
     </div>
   );
-};
+});

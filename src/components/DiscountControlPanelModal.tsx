@@ -43,7 +43,7 @@ interface DiscountControlPanelModalProps {
   onClose: () => void;
 }
 
-export const DiscountControlPanelModal: React.FC<DiscountControlPanelModalProps> = ({
+export const DiscountControlPanelModal: React.FC<DiscountControlPanelModalProps> = React.memo(({
   isOpen,
   onClose,
 }) => {
@@ -1222,4 +1222,4 @@ export const DiscountControlPanelModal: React.FC<DiscountControlPanelModalProps>
     </AnimatePresence>,
     document.body
   );
-};
+});

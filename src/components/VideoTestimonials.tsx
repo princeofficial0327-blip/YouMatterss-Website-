@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Play, 
@@ -37,14 +37,52 @@ interface VideoTrainCardProps {
  * Individual Card moving in the continuous right-to-left marquee train.
  * Designed to not pause on hover, but immediately trigger selection & pause on click/tap.
  */
-const VideoTrainCard: React.FC<VideoTrainCardProps> = ({ item, index, onSelect }) => {
+const VideoTrainCard: React.FC<VideoTrainCardProps> = React.memo(({ item, index, onSelect }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const displayName = item.customerName || 'VERIFIED CLIENT';
   const displayCompany = item.companyName || 'COMMERCIAL PARTNER';
   const displayRole = item.role || 'EXECUTIVE';
 
+  useEffect(() => {
+    const card = cardRef.current;
+    const video = videoRef.current;
+    if (!card || !video) return;
+
+    let isIntersecting = false;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        isIntersecting = entry ? entry.isIntersecting : false;
+        if (isIntersecting && typeof document !== 'undefined' && !document.hidden) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(card);
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        video.pause();
+      } else if (isIntersecting) {
+        video.play().catch(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
   return (
     <div
+      ref={cardRef}
       id={`marquee-video-card-${item.id}-${index}`}
       onClick={() => onSelect(item)}
       className="group w-[320px] sm:w-[380px] md:w-[420px] shrink-0 rounded-[28px] sm:rounded-[32px] bg-[#050505]/95 border border-white/10 hover:border-[#5E0ED7] backdrop-blur-2xl p-5 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.9)] flex flex-col justify-between cursor-pointer select-none transition-all duration-300 hover:shadow-[0_25px_60px_rgba(94,14,215,0.25)] active:scale-[0.99]"
@@ -125,7 +163,7 @@ const VideoTrainCard: React.FC<VideoTrainCardProps> = ({ item, index, onSelect }
       </div>
     </div>
   );
-};
+});
 
 interface TheaterPlayerModalProps {
   item: VideoTestimonialItem | null;
@@ -137,7 +175,7 @@ interface TheaterPlayerModalProps {
  * Plays the full testimonial with full audio and custom playback controls,
  * with clear and obvious ways to close and resume the continuous carousel.
  */
-const TheaterPlayerModal: React.FC<TheaterPlayerModalProps> = ({ item, onClose }) => {
+const TheaterPlayerModal: React.FC<TheaterPlayerModalProps> = React.memo(({ item, onClose }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -414,7 +452,7 @@ const TheaterPlayerModal: React.FC<TheaterPlayerModalProps> = ({ item, onClose }
       </motion.div>
     </AnimatePresence>
   );
-};
+});
 
 export const VideoTestimonials: React.FC<VideoTestimonialsProps> = ({
   className = '',
@@ -470,15 +508,15 @@ export const VideoTestimonials: React.FC<VideoTestimonialsProps> = ({
     };
   }, [activeItems]);
 
-  const handleSelectVideo = (item: VideoTestimonialItem) => {
+  const handleSelectVideo = useCallback((item: VideoTestimonialItem) => {
     // Immediately pause movement and display the selected testimonial
     setSelectedVideo(item);
-  };
+  }, []);
 
-  const handleCloseVideo = () => {
+  const handleCloseVideo = useCallback(() => {
     // Smoothly resume movement
     setSelectedVideo(null);
-  };
+  }, []);
 
   return (
     <section 

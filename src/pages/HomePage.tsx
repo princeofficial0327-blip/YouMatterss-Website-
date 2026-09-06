@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
@@ -19,10 +19,48 @@ interface HomePageProps {
 
 export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const heroSectionRef = useRef<HTMLElement>(null);
   const { navigateWithTransition } = usePageTransition();
   const { t } = useLanguage();
 
-  const expertiseHighlights = [
+  // Pause Hero background video when scrolled out of view or tab hidden to preserve GPU/battery
+  useEffect(() => {
+    const video = videoRef.current;
+    const hero = heroSectionRef.current;
+    if (!video || !hero) return;
+
+    let isIntersecting = true;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        isIntersecting = entry ? entry.isIntersecting : true;
+        if (isIntersecting && typeof document !== 'undefined' && !document.hidden) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0 }
+    );
+    observer.observe(hero);
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        video.pause();
+      } else if (isIntersecting) {
+        video.play().catch(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
+  const expertiseHighlights = useMemo(() => [
     {
       category: t.home.brandingCategory,
       title: t.home.brandingTitle,
@@ -41,7 +79,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
       desc: t.home.perfDesc,
       tags: ['Conversion Rate Optimization', 'Paid Acquisition', 'Funnel Analytics', 'Retention'],
     },
-  ];
+  ], [t]);
 
   // Cinematic opening sequence
   const [openingPhase, setOpeningPhase] = useState<'punchline' | 'reveal' | 'ready'>('punchline');
@@ -127,7 +165,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
       {/* Clean, cinematic, and focused purely on: */}
       {/* YOUMATTERS / WHERE LUXURY MEETS PERFORMANCE / FEARLESS VISION DELIVERED */}
       {/* ========================================================================= */}
-      <section className="relative w-full min-h-screen flex flex-col justify-between overflow-hidden bg-[#000000]">
+      <section ref={heroSectionRef} className="relative w-full min-h-screen flex flex-col justify-between overflow-hidden bg-[#000000]">
         {/* Fullscreen Video Background */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <video
@@ -163,7 +201,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
               {/* Punchline badge */}
               <div className="flex items-center gap-3">
                 <span className="w-2 h-2 rounded-full bg-[#5E0ED7]" />
-                <span className="text-[10px] sm:text-xs font-mono font-bold tracking-[0.3em] uppercase text-[#B8B8B8]">
+                <span className="text-xs font-mono font-bold tracking-[0.16em] uppercase text-[#CCCCCC]">
                   CREATIVE • DIGITAL • PERFORMANCE
                 </span>
               </div>
@@ -210,16 +248,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.42, duration: 0.6 }}
-              className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-[#050505]/60 border border-white/10 backdrop-blur-xl shadow-[0_15px_35px_rgba(0,0,0,0.7)]"
+              className="lg:col-span-7 p-6 sm:p-7 rounded-2xl bg-[#050505]/70 border border-white/10 backdrop-blur-xl shadow-[0_15px_35px_rgba(0,0,0,0.7)]"
             >
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <div className="flex items-center gap-2.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
-                  <h2 className="text-xs sm:text-sm font-black tracking-[0.22em] uppercase text-white font-['Inter',sans-serif]">
+                  <h2 className="text-xs sm:text-sm font-extrabold tracking-[0.12em] uppercase text-white font-['Inter',sans-serif]">
                     BUILT FOR AMBITION. DESIGNED FOR IMPACT.
                   </h2>
                 </div>
-                <p className="text-xs sm:text-sm text-[#A0A0A0] font-normal leading-relaxed">
+                <p className="text-sm sm:text-[15px] md:text-base text-[#D0D0D0] font-medium leading-[1.65]">
                   YOUMATTERS brings strategy, creativity, technology and performance together to turn ambitious ideas into brands people remember.
                 </p>
               </div>
@@ -253,11 +291,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
-                  <h3 className="text-xs sm:text-sm font-black tracking-[0.25em] uppercase text-white font-['Inter',sans-serif]">
+                  <h3 className="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-white font-['Inter',sans-serif]">
                     CRAFTED BRANDS
                   </h3>
                 </div>
-                <p className="text-xs sm:text-sm text-[#A0A0A0] font-normal leading-relaxed max-w-md">
+                <p className="text-sm sm:text-[15px] text-[#C4C4C4] font-medium leading-[1.6] max-w-md">
                   Brands built with purpose, distinction and a clear vision for growth.
                 </p>
               </div>
@@ -274,11 +312,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
-                  <h3 className="text-xs sm:text-sm font-black tracking-[0.25em] uppercase text-white font-['Inter',sans-serif]">
+                  <h3 className="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-white font-['Inter',sans-serif]">
                     DIGITAL PRODUCTS
                   </h3>
                 </div>
-                <p className="text-xs sm:text-sm text-[#A0A0A0] font-normal leading-relaxed max-w-md">
+                <p className="text-sm sm:text-[15px] text-[#C4C4C4] font-medium leading-[1.6] max-w-md">
                   Digital experiences designed to perform, engage and move businesses forward.
                 </p>
               </div>
@@ -294,7 +332,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
         <motion.div
           animate={{ x: [0, -1120] }}
           transition={{ duration: 26, repeat: Infinity, ease: 'linear' }}
-          className="flex whitespace-nowrap items-center gap-10 text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#B8B8B8] uppercase"
+          className="flex whitespace-nowrap items-center gap-10 text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#B8B8B8] uppercase transform-gpu"
+          style={{ willChange: 'transform' }}
         >
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="flex items-center gap-10">
@@ -318,7 +357,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
             <div className="space-y-4 max-w-2xl">
               <div className="flex items-center gap-3">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
-                <span className="text-xs font-mono font-black tracking-[0.3em] text-[#5E0ED7] uppercase">
+                <span className="text-xs font-mono font-bold tracking-[0.16em] text-[#5E0ED7] uppercase">
                   {t.home.expertiseBadge}
                 </span>
               </div>
@@ -329,7 +368,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
 
             <HeavyButton
               onClick={() => navigateWithTransition('/expertise', '01', t.nav.expertise)}
-              className="px-6 py-3 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7] text-white text-xs font-black tracking-[0.2em] uppercase border border-white/10"
+              className="px-6 py-3 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7] text-white text-xs font-bold tracking-[0.12em] uppercase border border-white/10"
             >
               <span>{t.home.viewFullCapabilities}</span>
               <ArrowUpRight className="w-3.5 h-3.5 ml-1 text-[#5E0ED7]" />
@@ -343,13 +382,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
                 className="p-8 sm:p-10 rounded-[32px] bg-[#050505]/90 border border-white/10 hover:border-[#5E0ED7]/50 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.9)] flex flex-col justify-between min-h-[360px] group transition-all"
               >
                 <div className="space-y-4">
-                  <span className="text-xs font-mono font-black text-[#5E0ED7] tracking-widest block">
+                  <span className="text-xs font-mono font-bold text-[#5E0ED7] tracking-[0.14em] block">
                     {item.category}
                   </span>
                   <h3 className="text-2xl font-black uppercase tracking-tight text-white group-hover:text-[#5E0ED7] transition-colors font-['Inter',sans-serif]">
                     {item.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#B8B8B8] font-medium uppercase leading-relaxed">
+                  <p className="text-sm text-[#D0D0D0] font-medium leading-[1.6]">
                     {item.desc}
                   </p>
                 </div>
@@ -358,7 +397,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
                   {item.tags.map((tag, tIdx) => (
                     <span
                       key={tIdx}
-                      className="px-3 py-1 rounded-full bg-white/[0.03] border border-white/10 text-[10px] font-mono font-bold text-neutral-400 uppercase"
+                      className="px-3 py-1 rounded-full bg-white/[0.03] border border-white/10 text-xs font-mono font-bold text-neutral-300 uppercase tracking-wide"
                     >
                       {tag}
                     </span>
@@ -375,7 +414,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
             <motion.div
               animate={{ x: ['-100%', '200%'] }}
               transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute top-0 left-0 w-1/3 h-full bg-gradient-to-r from-transparent via-[#5E0ED7] to-transparent pointer-events-none"
+              className="absolute top-0 left-0 w-1/3 h-full bg-gradient-to-r from-transparent via-[#5E0ED7] to-transparent pointer-events-none transform-gpu"
+              style={{ willChange: 'transform' }}
             />
           </div>
 
@@ -399,13 +439,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
               </div>
 
               {/* Supporting Copy */}
-              <p className="text-sm sm:text-base text-[#B8B8B8] font-medium leading-relaxed max-w-2xl font-['Inter',sans-serif]">
+              <p className="text-base sm:text-lg text-[#D0D0D0] font-medium leading-[1.65] max-w-2xl font-['Inter',sans-serif]">
                 YOUMATTERS combines strategic thinking, fearless creativity and precise digital execution to transform ambitious businesses into brands that lead, compete and grow.
               </p>
 
               {/* Small Premium Indicator: STRATEGY → CREATIVE → TECHNOLOGY → PERFORMANCE */}
               <div className="pt-1">
-                <div className="inline-flex flex-wrap items-center gap-2 sm:gap-3 py-2 px-4 rounded-full bg-white/[0.03] border border-white/10 text-[11px] sm:text-xs font-mono font-bold tracking-[0.18em] text-[#A0A0A0] uppercase backdrop-blur-md">
+                <div className="inline-flex flex-wrap items-center gap-2 sm:gap-3 py-2.5 px-4.5 rounded-full bg-white/[0.03] border border-white/10 text-xs font-mono font-bold tracking-[0.14em] text-[#CCCCCC] uppercase backdrop-blur-md">
                   <span className="text-white">STRATEGY</span>
                   <span className="text-[#5E0ED7]">→</span>
                   <span className="text-white">CREATIVE</span>
@@ -420,7 +460,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
               <div className="pt-2">
                 <button
                   onClick={() => navigateWithTransition('/story', '00', t.nav.story)}
-                  className="group inline-flex items-center gap-3 px-6 py-3.5 rounded-full bg-[#050505] hover:bg-[#5E0ED7] border border-white/15 hover:border-[#5E0ED7] text-white text-xs font-black tracking-[0.22em] uppercase backdrop-blur-xl transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.6)] cursor-pointer"
+                  className="group inline-flex items-center gap-3 px-6 py-3.5 rounded-full bg-[#050505] hover:bg-[#5E0ED7] border border-white/15 hover:border-[#5E0ED7] text-white text-xs font-bold tracking-[0.14em] uppercase backdrop-blur-xl transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.6)] cursor-pointer"
                 >
                   <span>DISCOVER OUR APPROACH</span>
                   <span className="w-6 h-6 rounded-full bg-white/10 group-hover:bg-white/20 flex items-center justify-center transition-colors">

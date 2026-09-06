@@ -33,7 +33,7 @@ interface SmoothRollingDigitProps {
  * - Incoming digit enters smoothly from top with luxury cubic-bezier deceleration
  * - Fixed proportional width and height, completely preventing any layout shifting or jitter
  */
-const SmoothRollingDigit: React.FC<SmoothRollingDigitProps> = ({
+const SmoothRollingDigit: React.FC<SmoothRollingDigitProps> = React.memo(({
   digit,
   textColor = 'text-white',
   accentGlow = false,
@@ -66,7 +66,7 @@ const SmoothRollingDigit: React.FC<SmoothRollingDigitProps> = ({
       </AnimatePresence>
     </div>
   );
-};
+});
 
 interface SmoothCountdownNumberProps {
   value: number;
@@ -79,7 +79,7 @@ interface SmoothCountdownNumberProps {
  * ensuring that when tens don't change (e.g., 59 -> 58), the tens digit remains
  * perfectly stationary, while both roll seamlessly on wraps (e.g., 00 -> 59, 10 -> 09).
  */
-const SmoothCountdownNumber: React.FC<SmoothCountdownNumberProps> = ({
+const SmoothCountdownNumber: React.FC<SmoothCountdownNumberProps> = React.memo(({
   value,
   textColor = 'text-white',
   accentGlow = false,
@@ -99,7 +99,7 @@ const SmoothCountdownNumber: React.FC<SmoothCountdownNumberProps> = ({
       ))}
     </div>
   );
-};
+});
 
 export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }) => {
   const { navigateWithTransition } = usePageTransition();

@@ -14,7 +14,7 @@ interface SocialConfigModalProps {
   onClose: () => void;
 }
 
-export const SocialConfigModal: React.FC<SocialConfigModalProps> = ({ isOpen, onClose }) => {
+export const SocialConfigModal: React.FC<SocialConfigModalProps> = React.memo(({ isOpen, onClose }) => {
   const [config, setConfig] = useState<SocialLinksConfig>(() => getSocialConfig());
   const [savedToast, setSavedToast] = useState(false);
 
@@ -323,4 +323,4 @@ export const SocialConfigModal: React.FC<SocialConfigModalProps> = ({ isOpen, on
       )}
     </AnimatePresence>
   );
-};
+});
