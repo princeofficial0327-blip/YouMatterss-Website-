@@ -17,12 +17,18 @@ import { FeedbackPage } from './pages/FeedbackPage';
 import { PricingPage } from './pages/PricingPage';
 import { ContactPage } from './pages/ContactPage';
 import { CheckoutPage } from './pages/CheckoutPage';
+import { fetchDiscountSettings } from './config/discountConfig';
 
 function AppRoutes() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { closeMenu } = useMenu();
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Initialize and synchronize discount configuration from server database on mount
+  useEffect(() => {
+    fetchDiscountSettings();
+  }, []);
 
   // Handle hash redirection if user navigated via legacy hash anchor
   useEffect(() => {

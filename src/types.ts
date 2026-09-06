@@ -67,6 +67,11 @@ export interface TestimonialItem {
   attribution: string;
   role: string;
   metric?: string;
+  email?: string;
+  maskedEmail?: string;
+  avatarUrl?: string;
+  rating?: number;
+  date?: string;
 }
 
 export interface ValueItem {
@@ -99,3 +104,71 @@ export interface ContactFormData {
   budget: string;
   message: string;
 }
+
+export type DiscountType = 'percentage' | 'fixed';
+
+export interface DiscountSettings {
+  id?: string;
+  enabled: boolean;
+  code: string;
+  discountType: DiscountType;
+  discountValue: number;
+  minOrderValue: number;
+  maxDiscount: number; // For percentage discounts (0 = uncapped)
+  validFrom: string; // YYYY-MM-DD
+  validUntil: string; // YYYY-MM-DD
+  maxUses: number; // 0 = unlimited
+  oneUsePerCustomer: boolean;
+  eligiblePlans: string[]; // e.g. ['welcome', 'saga', 'pro-max', 'basic-website', 'business-website', 'ecommerce-website', 'all']
+  feedbackRequired: boolean;
+  usageCount?: number;
+  totalUsesCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+
+  // Aliases for database compatibility
+  type?: DiscountType;
+  value?: number;
+  minimum_order?: number;
+  maximum_discount?: number;
+  valid_from?: string;
+  valid_until?: string;
+  max_uses?: number;
+  usage_count?: number;
+  one_use_per_customer?: boolean;
+  feedback_required?: boolean;
+  eligible_plans?: string[];
+  created_at?: string;
+  updated_at?: string;
+
+  offerTitle?: string;
+  offerSubtitle?: string;
+  offerDescription?: string;
+  offerBenefits?: string[];
+}
+
+export interface DiscountValidationResult {
+  valid: boolean;
+  error?: string;
+  code?: string;
+  discountType?: DiscountType;
+  discountValue?: number;
+  discountAmount?: number;
+  finalPrice?: number;
+  originalPrice?: number;
+  formattedOriginal?: string;
+  formattedDiscount?: string;
+  formattedFinal?: string;
+  appliedLabel?: string;
+}
+
+export interface FeedbackRewardClaim {
+  id: string;
+  email: string;
+  name: string;
+  discountCode: string;
+  claimedAt: string;
+  rating: number;
+  hasConsentedToPublic: boolean;
+}
+

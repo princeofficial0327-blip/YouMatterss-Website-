@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Quote, ChevronLeft, ChevronRight, ArrowUpRight, Star } from 'lucide-react';
+import { Quote, ChevronLeft, ChevronRight, ArrowUpRight, Star, ShieldCheck, Lock } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { TiltCard } from '../components/3d/TiltCard';
@@ -11,6 +11,8 @@ import { VideoTestimonials } from '../components/VideoTestimonials';
 import { usePageTransition } from '../components/PageTransitionOverlay';
 import { useLanguage } from '../context/LanguageContext';
 import { TestimonialItem } from '../types';
+import { CustomerAvatar } from '../components/CustomerAvatar';
+import { maskEmail } from '../utils/feedbackHelper';
 
 interface FeedbackPageProps {
   onOpenMenu: () => void;
@@ -20,30 +22,42 @@ const initialTestimonials: TestimonialItem[] = [
   {
     id: '1',
     quote: 'YOUMATTERS TRANSFORMED OUR POSITIONING ENTIRELY. WE STOPPED COMPETING ON PRICE AND COMMENCED CLOSING ENTERPRISE CONTRACTS AT 3X OUR PREVIOUS VALUATION.',
-    attribution: 'FOUNDER & CEO',
-    role: 'AUTONOMOUS LOGISTICS PLATFORM',
+    attribution: 'ALEXANDER VANCE',
+    role: 'FOUNDER & CEO // AUTONOMOUS LOGISTICS PLATFORM',
     metric: '3.4X PIPELINE EXPANSION',
+    email: 'alexander.vance@autologistics.io',
+    maskedEmail: 'alexander.vance****@autologistics.io',
+    rating: 5,
   },
   {
     id: '2',
     quote: 'THEIR CREATIVE RIGOR IS UNMATCHED. THE REBRAND AND WEB ARCHITECTURE DELIVERED A VISUAL AUTHORITY THAT IMMEDIATELY RESONATED WITH TIER-1 INSTITUTIONAL INVESTORS.',
-    attribution: 'MANAGING PARTNER',
-    role: 'GLOBAL EARLY-STAGE FUND',
+    attribution: 'ELENA ROSTOVA',
+    role: 'MANAGING PARTNER // GLOBAL EARLY-STAGE FUND',
     metric: 'SEED ROUND OVERSUBSCRIBED',
+    email: 'elena.rostova@globalfund.vc',
+    maskedEmail: 'elena.rostova****@globalfund.vc',
+    rating: 5,
   },
   {
     id: '3',
     quote: 'WE HAD BURNED BUDGET WITH THREE CONVENTIONAL AGENCIES WHO DELIVERED COOKIE-CUTTER ADS. YOUMATTERS BUILT A HIGH-PERFORMANCE ENGINE THAT DROPPED OUR CAC BY 42%.',
-    attribution: 'CHIEF COMMERCIAL OFFICER',
-    role: 'DIRECT CONSUMER COMMERCE',
+    attribution: 'MARCUS STERLING',
+    role: 'CHIEF COMMERCIAL OFFICER // DIRECT CONSUMER COMMERCE',
     metric: '42% REDUCTION IN CAC',
+    email: 'marcus.sterling@consumerbrand.co',
+    maskedEmail: 'marcus.sterling****@consumerbrand.co',
+    rating: 5,
   },
   {
     id: '4',
     quote: 'THE LEVEL OF CARE, SPEED, AND INTELLECTUAL HONESTY YOUMATTERS BRINGS TO EVERY STRATEGY SESSION IS UNPRECEDENTED IN THE INDUSTRY.',
-    attribution: 'CO-FOUNDER',
-    role: 'DEVELOPER INFRASTRUCTURE SUITE',
+    attribution: 'SARAH CHEN',
+    role: 'CO-FOUNDER // DEVELOPER INFRASTRUCTURE SUITE',
     metric: 'CATEGORY LEADERSHIP',
+    email: 'sarah.chen@devinfra.tech',
+    maskedEmail: 'sarah.chen****@devinfra.tech',
+    rating: 5,
   },
 ];
 
@@ -52,14 +66,18 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
   const { t } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Load custom reviews submitted by clients from localStorage
+  // Load custom reviews submitted by clients from localStorage with automatic privacy masking
   const [allTestimonials, setAllTestimonials] = useState<TestimonialItem[]>(() => {
     try {
       const stored = localStorage.getItem('youmatters_user_reviews');
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return [...parsed, ...initialTestimonials];
+          const sanitized: TestimonialItem[] = parsed.map((item) => ({
+            ...item,
+            maskedEmail: item.maskedEmail || (item.email ? maskEmail(item.email) : ''),
+          }));
+          return [...sanitized, ...initialTestimonials];
         }
       }
     } catch {
@@ -77,7 +95,11 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
   };
 
   const handleReviewSubmitted = (newReview: TestimonialItem) => {
-    setAllTestimonials((prev) => [newReview, ...prev]);
+    const sanitized: TestimonialItem = {
+      ...newReview,
+      maskedEmail: newReview.maskedEmail || (newReview.email ? maskEmail(newReview.email) : ''),
+    };
+    setAllTestimonials((prev) => [sanitized, ...prev]);
     setActiveIndex(0);
   };
 
@@ -152,27 +174,51 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
 
           {/* Featured Card */}
           <TiltCard className="bg-[#050505]/90 border border-white/10 p-8 sm:p-14 shadow-[0_24px_80px_rgba(0,0,0,0.95)] backdrop-blur-2xl relative rounded-[32px] sm:rounded-[40px]">
-            <div className="w-12 h-12 rounded-full bg-[#5E0ED7]/15 border border-[#5E0ED7]/30 flex items-center justify-center text-[#5E0ED7] mb-8">
-              <Quote className="w-6 h-6" />
+            <div className="flex items-center justify-between mb-8">
+              <div className="w-12 h-12 rounded-full bg-[#5E0ED7]/15 border border-[#5E0ED7]/30 flex items-center justify-center text-[#5E0ED7]">
+                <Quote className="w-6 h-6" />
+              </div>
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5E0ED7]/10 border border-[#5E0ED7]/20 text-[10px] font-mono font-bold text-[#5E0ED7] uppercase">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>PRIVACY ENFORCED</span>
+              </div>
             </div>
 
             <h2 className="text-xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-white leading-snug mb-10 font-['Inter',sans-serif]">
               “{current.quote}”
             </h2>
 
-            <div className="pt-6 border-t border-neutral-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <h4 className="text-sm sm:text-base font-black tracking-widest uppercase text-white">
-                  — {current.attribution}
-                </h4>
-                <p className="text-xs font-mono font-bold text-[#777777] uppercase mt-0.5">
-                  {current.role}
-                </p>
+            <div className="pt-6 border-t border-neutral-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+              {/* Profile Photo + Customer Attribution Details */}
+              <div className="flex items-center gap-4">
+                <CustomerAvatar
+                  name={current.attribution}
+                  avatarUrl={current.avatarUrl}
+                  size="lg"
+                />
+                <div>
+                  <h4 className="text-sm sm:text-base font-black tracking-widest uppercase text-white">
+                    — {current.attribution}
+                  </h4>
+                  {/* Automatically Masked Email Address */}
+                  {current.maskedEmail && (
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span className="text-xs font-mono font-bold text-[#5E0ED7] tracking-wider">
+                        {current.maskedEmail}
+                      </span>
+                    </div>
+                  )}
+                  <p className="text-xs font-mono font-bold text-[#777777] uppercase mt-0.5">
+                    {current.role}
+                  </p>
+                </div>
               </div>
 
-              <div className="px-4 py-1.5 rounded-full bg-[#080808] border border-neutral-800 text-xs font-mono font-bold text-[#5E0ED7] uppercase">
-                {current.metric}
-              </div>
+              {current.metric && (
+                <div className="px-4 py-1.5 rounded-full bg-[#080808] border border-neutral-800 text-xs font-mono font-bold text-[#5E0ED7] uppercase shrink-0">
+                  {current.metric}
+                </div>
+              )}
             </div>
           </TiltCard>
         </div>
@@ -194,25 +240,41 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
             {allTestimonials.map((item, i) => (
               <TiltCard
                 key={item.id}
-                className="bg-[#050505]/90 border border-white/10 hover:border-[#5E0ED7]/50 p-8 sm:p-10 flex flex-col justify-between min-h-[280px] shadow-[0_8px_30px_rgba(0,0,0,0.8)] backdrop-blur-xl rounded-[28px] sm:rounded-[32px]"
+                className="bg-[#050505]/90 border border-white/10 hover:border-[#5E0ED7]/50 p-8 sm:p-10 flex flex-col justify-between min-h-[300px] shadow-[0_8px_30px_rgba(0,0,0,0.8)] backdrop-blur-xl rounded-[28px] sm:rounded-[32px] transition-all"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono text-[#5E0ED7] font-black">#0{i + 1}</span>
                     <span className="text-[10px] font-mono font-bold text-[#B8B8B8] uppercase px-3 py-1 rounded-full bg-[#080808] border border-neutral-800">
-                      {item.metric}
+                      {item.metric || 'VERIFIED FEEDBACK'}
                     </span>
                   </div>
+                  {/* Feedback / Review Text */}
                   <p className="text-xs sm:text-sm font-bold uppercase text-[#B8B8B8] leading-relaxed">
                     “{item.quote}”
                   </p>
                 </div>
-                <div className="pt-6 border-t border-neutral-900">
-                  <div className="text-xs font-black text-white uppercase tracking-wider">
-                    — {item.attribution}
-                  </div>
-                  <div className="text-[10px] font-mono font-bold text-[#777777] uppercase">
-                    {item.role}
+
+                {/* Customer Identity: Profile Picture + Name + Masked Email Address */}
+                <div className="pt-6 border-t border-neutral-900 flex items-center gap-4 mt-6">
+                  <CustomerAvatar
+                    name={item.attribution}
+                    avatarUrl={item.avatarUrl}
+                    size="md"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-black text-white uppercase tracking-wider truncate">
+                      — {item.attribution}
+                    </div>
+                    {/* Publicly Masked Email */}
+                    {item.maskedEmail && (
+                      <div className="text-[11px] font-mono font-bold text-[#5E0ED7] tracking-wider truncate">
+                        {item.maskedEmail}
+                      </div>
+                    )}
+                    <div className="text-[10px] font-mono font-bold text-[#777777] uppercase truncate">
+                      {item.role}
+                    </div>
                   </div>
                 </div>
               </TiltCard>

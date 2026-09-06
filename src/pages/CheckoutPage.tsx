@@ -18,6 +18,7 @@ import {
   Clock,
   Printer,
   ChevronRight,
+  Tag,
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
@@ -26,7 +27,16 @@ import { useLanguage } from '../context/LanguageContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { usePageTransition } from '../components/PageTransitionOverlay';
 import { getPlanDetailsById, formatPrice } from '../config/pricing';
-import { isOfferActive, isOfferClaimed, calculateDiscount, getOfferConfig } from '../config/offer';
+import {
+  validateDiscountCode,
+  recordDiscountUsage,
+  formatIndianCurrency,
+  DiscountValidationResult,
+  getDiscountSettings,
+  fetchDiscountSettings,
+  calculateLocalDiscount,
+} from '../config/discountConfig';
+import { DiscountControlPanelModal } from '../components/DiscountControlPanelModal';
 
 interface CheckoutPageProps {
   onOpenMenu: () => void;
@@ -45,51 +55,6 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
   const planQuery = searchParams.get('plan') || 'saga';
   const planDetails = getPlanDetailsById(planQuery, selectedCountry);
 
-  // Promo code & Offer calculation
-  const [promoInput, setPromoInput] = useState('');
-  const [promoError, setPromoError] = useState('');
-  const [promoSuccess, setPromoSuccess] = useState('');
-  const [appliedPromo, setAppliedPromo] = useState<string | null>(() => {
-    if (searchParams.get('promo')?.toUpperCase() === 'YOUMATTERS10') {
-      return 'YOUMATTERS10';
-    }
-    return null;
-  });
-
-  const offerConfig = getOfferConfig();
-  const offerIsActive = Boolean(appliedPromo) && isOfferActive();
-  const discountInfo = offerIsActive
-    ? calculateDiscount(planDetails.id, planDetails.rawPrice, countryConfig.symbol, countryConfig.currency)
-    : {
-        hasDiscount: false,
-        discountType: 'percentage' as const,
-        discountValue: 0,
-        discountAmount: 0,
-        finalPrice: planDetails.rawPrice,
-      };
-
-  const handleApplyPromo = (e: React.FormEvent) => {
-    e.preventDefault();
-    setPromoError('');
-    setPromoSuccess('');
-    const code = promoInput.trim().toUpperCase();
-    if (!code) return;
-
-    if (code === (offerConfig.OFFER_CODE || 'YOUMATTERS10').toUpperCase() && isOfferActive()) {
-      setAppliedPromo(code);
-      setPromoSuccess(`Promo ${code} applied successfully (10% discount)`);
-    } else {
-      setPromoError('Invalid or expired promotional code');
-    }
-  };
-
-  const handleRemovePromo = () => {
-    setAppliedPromo(null);
-    setPromoInput('');
-    setPromoSuccess('');
-    setPromoError('');
-  };
-
   // Form State
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -100,6 +65,138 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
   const [stateRegion, setStateRegion] = useState('');
   const [postalCode, setPostalCode] = useState('');
   const [projectDetails, setProjectDetails] = useState('');
+
+  // Promo code & Server-Authoritative Discount System
+  const [promoInput, setPromoInput] = useState(() => searchParams.get('promo') || '');
+  const [promoError, setPromoError] = useState('');
+  const [promoSuccess, setPromoSuccess] = useState('');
+  const [isValidatingPromo, setIsValidatingPromo] = useState(false);
+  const [manualPromoCode, setManualPromoCode] = useState<string | null>(null);
+  const [userRemovedDiscount, setUserRemovedDiscount] = useState(false);
+  const [appliedDiscount, setAppliedDiscount] = useState<DiscountValidationResult | null>(() => {
+    const settings = getDiscountSettings();
+    if (settings.enabled) {
+      const calc = calculateLocalDiscount('', planDetails.id, planDetails.rawPrice, '', countryConfig.symbol, settings, true);
+      if (calc.valid) return calc;
+    }
+    return null;
+  });
+  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
+
+  // Synchronize discount with real-time discount settings updates from Owner Panel
+  useEffect(() => {
+    const evaluateCurrentDiscount = async () => {
+      if (userRemovedDiscount) return;
+      const settings = await fetchDiscountSettings();
+
+      if (manualPromoCode) {
+        const res = await validateDiscountCode({
+          code: manualPromoCode,
+          planId: planDetails.id,
+          rawPrice: planDetails.rawPrice,
+          email,
+          currencySymbol: countryConfig.symbol,
+          currencyCode: countryConfig.currency,
+        });
+        if (res.valid) {
+          setAppliedDiscount(res);
+        } else {
+          setAppliedDiscount(null);
+          setPromoError(res.error || 'DISCOUNT CODE EXPIRED');
+        }
+      } else if (settings.enabled) {
+        const res = await validateDiscountCode({
+          code: settings.code,
+          planId: planDetails.id,
+          rawPrice: planDetails.rawPrice,
+          email,
+          currencySymbol: countryConfig.symbol,
+          currencyCode: countryConfig.currency,
+          isDirectOffer: true,
+        });
+        if (res.valid) {
+          setAppliedDiscount(res);
+        } else {
+          setAppliedDiscount(null);
+        }
+      } else {
+        setAppliedDiscount(null);
+      }
+    };
+
+    evaluateCurrentDiscount();
+
+    window.addEventListener('youmatters-discount-config-updated', evaluateCurrentDiscount);
+    window.addEventListener('youmatters-offer-update', evaluateCurrentDiscount);
+
+    return () => {
+      window.removeEventListener('youmatters-discount-config-updated', evaluateCurrentDiscount);
+      window.removeEventListener('youmatters-offer-update', evaluateCurrentDiscount);
+    };
+  }, [planDetails.id, planDetails.rawPrice, countryConfig.symbol, countryConfig.currency, manualPromoCode, userRemovedDiscount, email]);
+
+  // Auto-validate promo code from query parameters on load if provided
+  useEffect(() => {
+    const promoParam = searchParams.get('promo');
+    const emailParam = searchParams.get('email');
+    if (emailParam && !email) {
+      setEmail(emailParam);
+    }
+    if (promoParam) {
+      handleValidateAndApplyCode(promoParam, emailParam || email);
+    }
+  }, [searchParams]);
+
+  const handleValidateAndApplyCode = async (codeToTest: string, customerEmail?: string) => {
+    const code = codeToTest.trim().toUpperCase();
+    if (!code) return;
+    setIsValidatingPromo(true);
+    setPromoError('');
+    setPromoSuccess('');
+
+    try {
+      const res = await validateDiscountCode({
+        code,
+        planId: planDetails.id,
+        rawPrice: planDetails.rawPrice,
+        email: customerEmail || email,
+        currencySymbol: countryConfig.symbol,
+        currencyCode: countryConfig.currency,
+      });
+
+      if (!res.valid) {
+        setAppliedDiscount(null);
+        setManualPromoCode(null);
+        setPromoError(res.error || 'INVALID CODE');
+        setPromoSuccess('');
+      } else {
+        setAppliedDiscount(res);
+        setManualPromoCode(res.code);
+        setUserRemovedDiscount(false);
+        setPromoSuccess(`Discount code ${res.code} activated successfully!`);
+        setPromoError('');
+      }
+    } catch {
+      setPromoError('VALIDATION SERVICE ERROR');
+    } finally {
+      setIsValidatingPromo(false);
+    }
+  };
+
+  const handleApplyPromo = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!promoInput.trim()) return;
+    handleValidateAndApplyCode(promoInput, email);
+  };
+
+  const handleRemovePromo = () => {
+    setAppliedDiscount(null);
+    setManualPromoCode(null);
+    setUserRemovedDiscount(true);
+    setPromoInput('');
+    setPromoSuccess('');
+    setPromoError('');
+  };
 
   // Payment Options
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType>(
@@ -153,7 +250,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleProceedPayment = () => {
+  const handleProceedPayment = async () => {
     if (!validateForm()) {
       // scroll to first error
       window.scrollTo({ top: 300, behavior: 'smooth' });
@@ -162,8 +259,38 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
 
     setIsProcessing(true);
 
+    // SECURITY: Validate discount code against authoritative backend before processing
+    if (appliedDiscount && appliedDiscount.code) {
+      const recheck = await validateDiscountCode({
+        code: appliedDiscount.code,
+        planId: planDetails.id,
+        rawPrice: planDetails.rawPrice,
+        email,
+        currencySymbol: countryConfig.symbol,
+        currencyCode: countryConfig.currency,
+      });
+
+      if (!recheck.valid) {
+        setIsProcessing(false);
+        setAppliedDiscount(null);
+        setPromoError(recheck.error || 'DISCOUNT VALIDATION FAILED');
+        window.scrollTo({ top: 400, behavior: 'smooth' });
+        return;
+      }
+    }
+
     // Simulate bank-grade transaction authorization
-    setTimeout(() => {
+    setTimeout(async () => {
+      // Authoritative backend record of usage
+      if (appliedDiscount && appliedDiscount.code) {
+        await recordDiscountUsage({
+          code: appliedDiscount.code,
+          email,
+          planId: planDetails.id,
+          finalPrice: appliedDiscount.finalPrice || planDetails.rawPrice,
+        });
+      }
+
       setIsProcessing(false);
       const randomRef = 'YM-TXN-' + Math.floor(100000 + Math.random() * 900000);
       setTransactionId(randomRef);
@@ -245,9 +372,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
               <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm">
                 <span className="text-[#888888] font-mono uppercase">{t.checkout.amountPaid}</span>
                 <span className="font-black text-xl text-white font-mono">
-                  {formatPrice(discountInfo.finalPrice, countryConfig)}
+                  {appliedDiscount?.formattedFinal || formatIndianCurrency(planDetails.rawPrice, countryConfig.symbol)}
                 </span>
               </div>
+              {appliedDiscount && (
+                <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm text-[#5E0ED7]">
+                  <span className="font-mono uppercase font-bold">{appliedDiscount.appliedLabel}</span>
+                  <span className="font-mono font-bold">−{appliedDiscount.formattedDiscount}</span>
+                </div>
+              )}
             </div>
 
             {/* Next Steps Briefing */}
@@ -672,22 +805,24 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
                 </div>
 
                 {/* Financial Breakdown */}
-                <div className="space-y-3 pb-6 border-b border-white/10 text-xs sm:text-sm">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[#888888] font-mono uppercase">{t.checkout.planPrice}</span>
-                    <span className="font-mono font-bold text-white">
-                      {formatPrice(planDetails.rawPrice, countryConfig)}
+                <div className="space-y-3.5 pb-6 border-b border-white/10 text-xs sm:text-sm">
+                  {/* ORIGINAL PRICE */}
+                  <div className="flex justify-between items-center text-[#888888]">
+                    <span className="font-mono uppercase tracking-wider font-bold">ORIGINAL PRICE</span>
+                    <span className="font-mono font-bold text-white text-sm sm:text-base">
+                      {appliedDiscount?.formattedOriginal || formatIndianCurrency(planDetails.rawPrice, countryConfig.symbol)}
                     </span>
                   </div>
 
-                  {discountInfo.hasDiscount && (
+                  {/* DISCOUNT OR PERCENTAGE DISCOUNT */}
+                  {appliedDiscount && (
                     <div className="flex justify-between items-center text-[#5E0ED7]">
-                      <span className="font-mono font-black uppercase flex items-center gap-1.5">
+                      <span className="font-mono font-black uppercase tracking-wider flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5" />
-                        {t.checkout.discountApplied} ({appliedPromo})
+                        {appliedDiscount.appliedLabel}
                       </span>
-                      <span className="font-mono font-black">
-                        -{formatPrice(discountInfo.discountAmount, countryConfig)}
+                      <span className="font-mono font-black text-sm sm:text-base">
+                        −{appliedDiscount.formattedDiscount}
                       </span>
                     </div>
                   )}
@@ -697,76 +832,119 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
                     <span className="font-mono font-bold text-white">{countryConfig.currency}</span>
                   </div>
 
-                  {/* Promo Code Input */}
+                  {/* Promo Code Input & Management */}
                   <div className="pt-2">
-                    {appliedPromo ? (
-                      <div className="p-2.5 rounded-xl bg-[#5E0ED7]/10 border border-[#5E0ED7]/30 flex items-center justify-between text-xs font-mono">
+                    {appliedDiscount ? (
+                      <div className="p-3 rounded-xl bg-[#5E0ED7]/15 border border-[#5E0ED7]/40 flex items-center justify-between text-xs font-mono">
                         <div className="flex items-center gap-2 text-white">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#5E0ED7]" />
-                          <span className="font-bold">{appliedPromo}</span>
-                          <span className="text-[10px] text-[#5E0ED7] font-black uppercase">ACTIVE (10% OFF)</span>
+                          <CheckCircle2 className="w-4 h-4 text-[#5E0ED7]" />
+                          <div>
+                            <div className="font-black text-white">{appliedDiscount.code}</div>
+                            <div className="text-[10px] text-[#5E0ED7] font-bold uppercase">
+                              {appliedDiscount.appliedLabel} ACTIVE
+                            </div>
+                          </div>
                         </div>
                         <button
                           type="button"
                           onClick={handleRemovePromo}
-                          className="text-[10px] text-[#AAAAAA] hover:text-white uppercase font-bold underline cursor-pointer"
+                          className="text-[10px] text-neutral-400 hover:text-white uppercase font-bold underline cursor-pointer"
                         >
                           Remove
                         </button>
                       </div>
                     ) : (
-                      <form onSubmit={handleApplyPromo} className="flex gap-2">
-                        <input
-                          type="text"
-                          value={promoInput}
-                          onChange={(e) => setPromoInput(e.target.value)}
-                          placeholder="PROMO CODE (e.g. YOUMATTERS10)"
-                          className="flex-1 px-3 py-2 text-xs bg-white/[0.04] border border-white/10 rounded-lg text-white uppercase placeholder:text-neutral-500 font-mono outline-none focus:border-[#5E0ED7]"
-                        />
-                        <button
-                          type="submit"
-                          className="px-3 py-2 bg-white/[0.08] hover:bg-[#5E0ED7] text-white text-xs font-mono font-bold uppercase rounded-lg border border-white/10 transition-all cursor-pointer"
-                        >
-                          APPLY
-                        </button>
+                      <form onSubmit={handleApplyPromo} className="space-y-1.5">
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={promoInput}
+                            onChange={(e) => setPromoInput(e.target.value)}
+                            placeholder="ENTER PROMO CODE"
+                            className="flex-1 px-3.5 py-2.5 text-xs bg-white/[0.04] border border-white/15 focus:border-[#5E0ED7] rounded-xl text-white uppercase placeholder:text-neutral-500 font-mono outline-none tracking-wider font-bold transition-colors"
+                          />
+                          <button
+                            type="submit"
+                            disabled={isValidatingPromo}
+                            className="px-4 py-2.5 bg-[#5E0ED7] hover:bg-[#4d0bb5] disabled:bg-neutral-800 text-white text-xs font-mono font-black uppercase rounded-xl transition-all cursor-pointer shadow-[0_0_15px_rgba(94,14,215,0.3)]"
+                          >
+                            {isValidatingPromo ? 'CHECKING...' : 'APPLY'}
+                          </button>
+                        </div>
                       </form>
                     )}
+
+                    {/* Error Feedback Messages */}
                     {promoError && (
-                      <span className="text-[10px] font-mono text-red-400 mt-1 block">
-                        {promoError}
-                      </span>
+                      <div className="mt-2 p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-mono space-y-1">
+                        <div className="flex items-center gap-1.5 font-bold uppercase">
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>{promoError}</span>
+                        </div>
+                        {promoError === 'FEEDBACK REQUIRED TO CLAIM THIS OFFER' && (
+                          <div className="pt-1">
+                            <button
+                              type="button"
+                              onClick={() => navigate('/feedback#submit-review')}
+                              className="text-[11px] text-white hover:text-[#5E0ED7] underline font-sans font-bold flex items-center gap-1 cursor-pointer"
+                            >
+                              <span>Submit your review to unlock this discount code</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     )}
+
+                    {/* Success Feedback */}
                     {promoSuccess && (
-                      <span className="text-[10px] font-mono text-[#5E0ED7] mt-1 block">
-                        {promoSuccess}
-                      </span>
+                      <div className="mt-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono flex items-center gap-1.5 font-bold uppercase">
+                        <Check className="w-3.5 h-3.5 shrink-0" />
+                        <span>{promoSuccess}</span>
+                      </div>
                     )}
                   </div>
 
+                  {/* FINAL PRICE */}
                   <div className="pt-3 border-t border-white/10 flex justify-between items-baseline">
                     <div>
                       <span className="text-xs font-mono font-black text-white uppercase block">
-                        {t.checkout.finalPrice}
+                        FINAL PRICE
                       </span>
                       <span className="text-[10px] text-[#777777] font-mono uppercase">
-                        ALL TAXES & TRANSFERS INCLUDED
+                        {appliedDiscount ? `CODE ${appliedDiscount.code} APPLIED` : 'STANDARD TIER RATE'}
                       </span>
                     </div>
                     <span className="text-3xl sm:text-4xl font-black text-white font-mono tracking-tight">
-                      {formatPrice(discountInfo.finalPrice, countryConfig)}
+                      {appliedDiscount?.formattedFinal || formatIndianCurrency(planDetails.rawPrice, countryConfig.symbol)}
                     </span>
                   </div>
                 </div>
 
+                {/* Admin Quick Settings Link */}
+                <div className="flex justify-between items-center pt-1">
+                  <span className="text-[10px] font-mono text-neutral-500 uppercase">
+                    Admin / Owner Controls:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsConfigModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7]/20 border border-white/10 hover:border-[#5E0ED7] text-[10px] font-mono font-bold text-neutral-300 hover:text-white uppercase tracking-wider transition-all cursor-pointer"
+                  >
+                    <Tag className="w-3 h-3 text-[#5E0ED7]" />
+                    <span>EDIT DISCOUNT</span>
+                  </button>
+                </div>
+
                 {/* Offer notice badge if active */}
-                {offerIsActive && (
+                {appliedDiscount && (
                   <div className="p-3.5 rounded-xl bg-[#5E0ED7]/15 border border-[#5E0ED7]/40 text-left space-y-1">
                     <span className="text-[10px] font-mono font-black text-[#5E0ED7] uppercase flex items-center gap-1.5">
-                      <Clock className="w-3 h-3 animate-pulse" />
-                      {t.offer.activePrivilege}
+                      <Sparkles className="w-3 h-3" />
+                      DISCOUNT PRIVILEGE ACTIVATED
                     </span>
                     <p className="text-[11px] text-[#DDDDDD] font-medium leading-snug">
-                      {t.offer.appliedNotice}
+                      Promotional code {appliedDiscount.code} is applied. You are saving {appliedDiscount.formattedDiscount} on this order.
                     </p>
                   </div>
                 )}
@@ -803,6 +981,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
       </main>
 
       <Footer />
+
+      {/* Discount Control Panel Modal */}
+      <DiscountControlPanelModal
+        isOpen={isConfigModalOpen}
+        onClose={() => setIsConfigModalOpen(false)}
+      />
     </div>
   );
 };

@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowUp, Instagram, Facebook, Linkedin, Settings2 } from 'lucide-react';
+import { ArrowUp, Instagram, Facebook, Linkedin, Settings2, Tag } from 'lucide-react';
 import { usePageTransition } from './PageTransitionOverlay';
 import { useLanguage } from '../context/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
 import { SocialConfigModal } from './SocialConfigModal';
 import { getSocialConfig, SOCIAL_UPDATE_EVENT, SocialLinksConfig } from '../config/socials';
+import { DiscountControlPanelModal } from './DiscountControlPanelModal';
 
 export const Footer: React.FC = () => {
   const { navigateWithTransition } = usePageTransition();
   const { t } = useLanguage();
   const [socials, setSocials] = useState<SocialLinksConfig>(() => getSocialConfig());
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
+  const [isDiscountModalOpen, setIsDiscountModalOpen] = useState(false);
 
   useEffect(() => {
     const handleSocialUpdate = () => {
@@ -148,6 +150,17 @@ export const Footer: React.FC = () => {
               <Settings2 className="w-3 h-3 text-[#5E0ED7]" />
               <span>EDIT SOCIAL LINKS</span>
             </button>
+
+            {/* Centralized Dynamic Discount Engine Editor Trigger */}
+            <button
+              id="footer-edit-discount-btn"
+              onClick={() => setIsDiscountModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#080808] border border-neutral-800 hover:border-[#5E0ED7] hover:bg-[#5E0ED7]/15 text-[#888888] hover:text-white text-[10px] font-mono font-bold tracking-widest uppercase transition-all cursor-pointer"
+              title="Configure Dynamic Discount Engine"
+            >
+              <Tag className="w-3 h-3 text-[#5E0ED7]" />
+              <span>EDIT DISCOUNT</span>
+            </button>
           </div>
         </div>
 
@@ -162,6 +175,12 @@ export const Footer: React.FC = () => {
       <SocialConfigModal
         isOpen={isConfigModalOpen}
         onClose={() => setIsConfigModalOpen(false)}
+      />
+
+      {/* Owner Discount Edit Panel Modal */}
+      <DiscountControlPanelModal
+        isOpen={isDiscountModalOpen}
+        onClose={() => setIsDiscountModalOpen(false)}
       />
     </footer>
   );

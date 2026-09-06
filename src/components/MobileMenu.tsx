@@ -7,6 +7,8 @@ import { useMenu } from '../context/MenuContext';
 import { useLanguage } from '../context/LanguageContext';
 import { usePageTransition } from './PageTransitionOverlay';
 import { LanguageSelector } from './LanguageSelector';
+import { CountryCurrencySelector } from './CountryCurrencySelector';
+import { LAYERS } from '../utils/layerManager';
 
 interface MobileMenuProps {
   isOpen?: boolean;
@@ -97,8 +99,14 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen: propIsOpen, onCl
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-[999999] bg-[#020202]/96 backdrop-blur-3xl text-white flex flex-col justify-between overflow-hidden selection:bg-[#5E0ED7] selection:text-white"
-          style={{ width: '100vw', height: '100vh', margin: 0, padding: 0 }}
+          style={{
+            zIndex: LAYERS.MODALS_PANELS,
+            width: '100vw',
+            height: '100vh',
+            margin: 0,
+            padding: 0,
+          }}
+          className="fixed inset-0 bg-[#020202]/96 backdrop-blur-3xl text-white flex flex-col justify-between overflow-hidden selection:bg-[#5E0ED7] selection:text-white"
         >
           {/* Ambient Glow Lights */}
           <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#5E0ED7]/15 rounded-full blur-[140px] pointer-events-none" />
@@ -143,7 +151,8 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen: propIsOpen, onCl
                   <span className="w-2 h-2 rounded-full bg-[#5E0ED7]" />
                   <span>{t.nav.preferences}</span>
                 </div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
+                  <CountryCurrencySelector compact id="mobile-menu-currency-selector-btn" />
                   <LanguageSelector compact />
                 </div>
               </div>

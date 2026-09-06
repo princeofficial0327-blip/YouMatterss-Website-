@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Clock, CheckCircle2, Sparkles, Edit3, X, Save, RotateCcw, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Clock, CheckCircle2, Sparkles, Edit3, X, Save, RotateCcw, ShieldCheck, Tag } from 'lucide-react';
 import { usePageTransition } from './PageTransitionOverlay';
 import { useLanguage } from '../context/LanguageContext';
 import { getOfferConfig, saveOfferConfig, isOfferActive, claimOffer, DEFAULT_OFFER_CONFIG, OfferConfig } from '../config/offer';
+import { DiscountControlPanelModal } from './DiscountControlPanelModal';
+import { LAYERS } from '../utils/layerManager';
 
 interface TimeLeft {
   days: number;
@@ -103,6 +106,7 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
   const { t } = useLanguage();
   const [offerConfig, setOfferConfig] = useState<OfferConfig>(() => getOfferConfig());
   const [isEditing, setIsEditing] = useState(false);
+  const [isDiscountModalOpen, setIsDiscountModalOpen] = useState(false);
 
   // Edit form state
   const [editTitle, setEditTitle] = useState(offerConfig.OFFER_TITLE);
@@ -137,6 +141,24 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
   );
 
   useEffect(() => {
+    fetch('/api/discounts/config')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.config) {
+          saveOfferConfig({
+            OFFER_TYPE: data.config.discountType,
+            OFFER_VALUE: data.config.discountValue,
+            OFFER_CODE: data.config.code,
+            OFFER_ENABLED: data.config.enabled,
+            OFFER_ELIGIBLE_PLANS: data.config.eligiblePlans,
+          });
+          const updated = getOfferConfig();
+          setOfferConfig(updated);
+          setTimeLeft(calculateTimeLeft(updated.OFFER_END_DATE, updated.OFFER_ENABLED));
+        }
+      })
+      .catch(() => {});
+
     const handleUpdate = () => {
       const updated = getOfferConfig();
       setOfferConfig(updated);
@@ -144,6 +166,7 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
     };
 
     window.addEventListener('youmatters-offer-update', handleUpdate);
+    window.addEventListener('youmatters-discount-config-updated', handleUpdate);
 
     const interval = setInterval(() => {
       const currentConf = getOfferConfig();
@@ -152,6 +175,7 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
 
     return () => {
       window.removeEventListener('youmatters-offer-update', handleUpdate);
+      window.removeEventListener('youmatters-discount-config-updated', handleUpdate);
       clearInterval(interval);
     };
   }, []);
@@ -261,16 +285,39 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
           {/* Top Bar inside the box: Sub-tags and Owner Edit Trigger */}
           <div className="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-white/10">
             <div className="flex items-center gap-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7] animate-ping" />
-              <span className="text-xs font-mono font-black tracking-[0.25em] text-[#5E0ED7] uppercase">
-                ACTIVE PRIVILEGE ALLOCATION
-              </span>
+              {offerConfig.OFFER_ENABLED ? (
+                <>
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+                  <span className="text-xs font-mono font-black tracking-[0.2em] text-emerald-400 uppercase">
+                    🟢 DISCOUNT ACTIVE
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
+                  <span className="text-xs font-mono font-bold tracking-[0.2em] text-red-400 uppercase">
+                    🔴 DISCOUNT DISABLED
+                  </span>
+                </>
+              )}
             </div>
 
             <div className="flex items-center gap-3">
               <div className="px-3 py-1 rounded-full bg-black/60 border border-white/10 text-[11px] font-mono font-bold tracking-wider text-white">
                 CODE: <span className="text-[#5E0ED7]">{offerConfig.OFFER_CODE}</span>
               </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsDiscountModalOpen(true);
+                }}
+                title="Directly edit discount amount, type and live checkout rules"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5E0ED7]/20 hover:bg-[#5E0ED7]/40 border border-[#5E0ED7]/40 text-[11px] font-mono font-bold tracking-wider text-white transition-all cursor-pointer shadow-sm"
+              >
+                <Tag className="w-3 h-3 text-[#5E0ED7]" />
+                <span>EDIT DISCOUNT</span>
+              </button>
               <button
                 type="button"
                 onClick={openEditor}
@@ -439,9 +486,14 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
       {/* OWNER EDIT MODAL: Allows editing offer title, subtitle, description, */}
       {/* benefits, and end date directly from the UI without code changes */}
       {/* ========================================================================= */}
-      <AnimatePresence>
-        {isEditing && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md">
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {isEditing && (
+              <div
+                style={{ zIndex: LAYERS.MODALS_PANELS }}
+                className="fixed inset-0 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
+              >
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -579,7 +631,14 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
             </motion.div>
           </div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body
+    )}
+      {/* Owner Discount Edit Panel Modal */}
+      <DiscountControlPanelModal
+        isOpen={isDiscountModalOpen}
+        onClose={() => setIsDiscountModalOpen(false)}
+      />
     </section>
   );
 };

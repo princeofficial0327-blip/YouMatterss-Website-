@@ -1,41 +1,68 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Quote } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Quote, ShieldCheck } from 'lucide-react';
 import { TestimonialItem } from '../types';
+import { CustomerAvatar } from './CustomerAvatar';
+import { maskEmail } from '../utils/feedbackHelper';
 
 const defaultTestimonials: TestimonialItem[] = [
   {
     id: 't-1',
     quote: 'YOUMATTERSS HELPED US TURN OUR IDEAS INTO A BRAND THAT FINALLY FELT LIKE US. THE WHOLE PROCESS WAS SIMPLE, CREATIVE AND PROFESSIONAL.',
-    attribution: 'CLIENT TESTIMONIAL',
+    attribution: 'ALEXANDER CHASE',
     role: 'FOUNDER & CEO // DIRECT CONSUMER BRAND',
+    email: 'alexander.chase@directbrand.co',
+    maskedEmail: 'alexander.chase****@directbrand.co',
   },
   {
     id: 't-2',
     quote: 'THE BIGGEST DIFFERENCE WAS THE STRATEGY. WE STOPPED POSTING JUST TO POST AND STARTED CREATING CONTENT WITH A PURPOSE.',
-    attribution: 'CLIENT TESTIMONIAL',
+    attribution: 'MARCUS VANCE',
     role: 'HEAD OF GROWTH // B2B TECH STARTUP',
+    email: 'marcus.vance@techgrowth.io',
+    maskedEmail: 'marcus.vance****@techgrowth.io',
   },
   {
     id: 't-3',
     quote: 'THEIR APPROACH IS CREATIVE WITHOUT LOSING SIGHT OF BUSINESS. THE WORK FEELS MODERN, BUT MORE IMPORTANTLY, IT FEELS EFFECTIVE.',
-    attribution: 'CLIENT TESTIMONIAL',
+    attribution: 'ELENA STERLING',
     role: 'CREATIVE DIRECTOR // LIFESTYLE VENTURES',
+    email: 'elena.sterling@lifestyleventures.com',
+    maskedEmail: 'elena.sterling****@lifestyleventures.com',
   },
 ];
 
 export const Testimonials: React.FC = () => {
+  const [items, setItems] = useState<TestimonialItem[]>(defaultTestimonials);
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('youmatters_user_reviews');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const sanitized = parsed.map((item) => ({
+            ...item,
+            maskedEmail: item.maskedEmail || (item.email ? maskEmail(item.email) : ''),
+          }));
+          setItems([...sanitized, ...defaultTestimonials]);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const prev = () => {
-    setCurrentIndex((c) => (c === 0 ? defaultTestimonials.length - 1 : c - 1));
+    setCurrentIndex((c) => (c === 0 ? items.length - 1 : c - 1));
   };
 
   const next = () => {
-    setCurrentIndex((c) => (c === defaultTestimonials.length - 1 ? 0 : c + 1));
+    setCurrentIndex((c) => (c === items.length - 1 ? 0 : c + 1));
   };
 
-  const current = defaultTestimonials[currentIndex];
+  const current = items[currentIndex] || items[0];
 
   return (
     <section id="feedback" className="w-full bg-white py-20 sm:py-28 md:py-36 px-5 sm:px-8 md:px-12 border-b border-neutral-200">
@@ -76,18 +103,36 @@ export const Testimonials: React.FC = () => {
                   “{current.quote}”
                 </blockquote>
 
-                <div className="pt-6 border-t border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <div className="text-sm font-semibold tracking-widest uppercase text-[#5E0ED7]">
-                      — {current.attribution}
-                    </div>
-                    <div className="text-[11px] font-semibold tracking-widest uppercase text-neutral-500 mt-0.5">
-                      {current.role}
+                <div className="pt-6 border-t border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  {/* Customer Identity: Profile Picture + Name + Masked Email */}
+                  <div className="flex items-center gap-4">
+                    <CustomerAvatar
+                      name={current.attribution}
+                      avatarUrl={current.avatarUrl}
+                      size="md"
+                      lightTheme={true}
+                    />
+                    <div>
+                      <div className="text-sm font-semibold tracking-widest uppercase text-black">
+                        — {current.attribution}
+                      </div>
+                      {/* Privacy-Protected Masked Email Address */}
+                      {current.maskedEmail && (
+                        <div className="flex items-center gap-1.5 text-[11px] font-mono font-medium tracking-wider text-[#5E0ED7]">
+                          <span>{current.maskedEmail}</span>
+                          <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-[#5E0ED7]/10 text-[#5E0ED7] border border-[#5E0ED7]/20">
+                            PROTECTED
+                          </span>
+                        </div>
+                      )}
+                      <div className="text-[11px] font-semibold tracking-widest uppercase text-neutral-500 mt-0.5">
+                        {current.role}
+                      </div>
                     </div>
                   </div>
 
                   <div className="text-[10px] font-mono tracking-widest uppercase text-neutral-400">
-                    [EDITABLE CLIENT RECORD 0{currentIndex + 1} / 0{defaultTestimonials.length}]
+                    [CLIENT RECORD 0{currentIndex + 1} / 0{items.length}]
                   </div>
                 </div>
               </motion.div>
@@ -98,7 +143,7 @@ export const Testimonials: React.FC = () => {
           <div className="mt-10 pt-6 border-t border-neutral-200 flex items-center justify-between">
             {/* Dots */}
             <div className="flex items-center gap-2">
-              {defaultTestimonials.map((_, idx) => (
+              {items.map((_, idx) => (
                 <button
                   key={idx}
                   onClick={() => setCurrentIndex(idx)}

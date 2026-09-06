@@ -1,83 +1,133 @@
 // Centralized Editable Offer & Discount Configuration for YOUMATTERS
-// This connects directly to the HURRY UP countdown and /pricing discount calculation
+// Synchronized directly with the Dynamic Discount Engine (src/config/discountConfig.ts)
+// Single source of truth: Owner/Admin configuration in discountConfig.ts
+
+import {
+  getDiscountSettings,
+  saveDiscountSettings,
+  updateDiscountSettingsOnServer,
+  calculateDynamicDiscount,
+  isOfferActive as isDiscountOfferActive,
+  formatIndianCurrency,
+} from './discountConfig';
+import { DiscountSettings } from '../types';
 
 export interface OfferConfig {
   OFFER_END_DATE: string; // ISO string e.g. '2026-09-30T23:59:59.000Z'
-  OFFER_TYPE: 'percentage' | 'fixed'; // 'percentage' (e.g. 10%) or 'fixed' (e.g. 5000)
-  OFFER_VALUE: number; // 10 for 10%, or 5000 for ₹5000
-  OFFER_CODE: string; // e.g. 'YOUMATTERS10'
+  OFFER_TYPE: 'percentage' | 'fixed';
+  OFFER_VALUE: number; // Configured dynamically by owner (e.g. 5, 15, 20, 25, 5000, 10000)
+  OFFER_CODE: string;
   OFFER_ENABLED: boolean;
-  OFFER_ELIGIBLE_PLANS: string[]; // List of plan IDs eligible for this offer
+  OFFER_ELIGIBLE_PLANS: string[];
   OFFER_TITLE: string;
   OFFER_SUBTITLE: string;
   OFFER_DESCRIPTION: string;
   OFFER_BENEFITS: string[];
 }
 
-export const STORAGE_KEYS = {
-  OFFER_CONFIG: 'youmatters_offer_config',
-  OFFER_CLAIMED: 'youmatters_offer_claimed',
-};
-
-// Default initial configuration — fully editable by website owner
 export const DEFAULT_OFFER_CONFIG: OfferConfig = {
-  // Configured well into the future relative to current time (2026-09-05)
-  OFFER_END_DATE: '2026-09-30T23:59:59.000Z',
+  OFFER_END_DATE: '2027-12-31T23:59:59.000Z',
   OFFER_TYPE: 'percentage',
-  OFFER_VALUE: 10, // 10% discount
-  OFFER_CODE: 'YOUMATTERS10',
+  OFFER_VALUE: 20,
+  OFFER_CODE: 'YOUMATTERS20',
   OFFER_ENABLED: true,
-  OFFER_ELIGIBLE_PLANS: ['welcome', 'saga', 'pro-max', 'pro', 'basic-website', 'business-website', 'ecommerce-website'],
+  OFFER_ELIGIBLE_PLANS: ['all', 'welcome', 'saga', 'pro-max', 'basic-website', 'business-website', 'ecommerce-website'],
   OFFER_TITLE: 'EXECUTIVE PARTNERSHIP ALLOCATION',
   OFFER_SUBTITLE: 'Automatic allocation discount deducted across all eligible digital flagship tiers.',
   OFFER_DESCRIPTION: 'Direct senior creative strategist & engineering partner allocation across all 6 plans: Marketing (WELCOME ₹39,999, SAGA ₹49,999, PRO ₹59,999) and Websites (BASIC ₹30,000, BUSINESS ₹45,000, E-COMMERCE ₹60,000).',
   OFFER_BENEFITS: [
     'Priority Sprint Queue & Guaranteed 48-Hour Onboarding Window',
     'Direct Creative Direction from Founder & Senior Strategists',
-    '10% Allocation Discount applicable across all 6 Marketing & Website tiers',
+    'Dynamic allocation discount applicable across all Marketing & Website tiers',
     'Complimentary Brand Architecture & Conversion Funnel Audit',
   ],
 };
 
+export const STORAGE_KEYS = {
+  OFFER_CONFIG: 'youmatters_offer_config',
+  OFFER_CLAIMED: 'youmatters_offer_claimed',
+};
+
 export function getOfferConfig(): OfferConfig {
-  if (typeof window === 'undefined') return DEFAULT_OFFER_CONFIG;
-  try {
-    const saved = localStorage.getItem(STORAGE_KEYS.OFFER_CONFIG);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      return { ...DEFAULT_OFFER_CONFIG, ...parsed };
-    }
-  } catch (e) {
-    // fallback
-  }
-  return DEFAULT_OFFER_CONFIG;
+  const settings = getDiscountSettings();
+
+  const discountText =
+    settings.discountType === 'percentage'
+      ? `${settings.discountValue}% Allocation Discount`
+      : `${formatIndianCurrency(settings.discountValue)} Allocation Discount`;
+
+  return {
+    OFFER_END_DATE: settings.validUntil
+      ? `${settings.validUntil}T23:59:59.000Z`
+      : '2027-12-31T23:59:59.000Z',
+    OFFER_TYPE: settings.discountType,
+    OFFER_VALUE: settings.discountValue,
+    OFFER_CODE: settings.code,
+    OFFER_ENABLED: settings.enabled,
+    OFFER_ELIGIBLE_PLANS: settings.eligiblePlans,
+    OFFER_TITLE: settings.offerTitle || 'EXECUTIVE PARTNERSHIP ALLOCATION',
+    OFFER_SUBTITLE:
+      settings.offerSubtitle ||
+      'Automatic allocation discount deducted across all eligible digital flagship tiers.',
+    OFFER_DESCRIPTION:
+      settings.offerDescription ||
+      'Direct senior creative strategist & engineering partner allocation across all 6 plans: Marketing (WELCOME ₹39,999, SAGA ₹49,999, PRO ₹59,999) and Websites (BASIC ₹30,000, BUSINESS ₹45,000, E-COMMERCE ₹60,000).',
+    OFFER_BENEFITS: settings.offerBenefits || [
+      'Priority Sprint Queue & Guaranteed 48-Hour Onboarding Window',
+      'Direct Creative Direction from Founder & Senior Strategists',
+      `${discountText} applicable across all 6 Marketing & Website tiers`,
+      'Complimentary Brand Architecture & Conversion Funnel Audit',
+    ],
+  };
 }
 
 export function saveOfferConfig(newConfig: Partial<OfferConfig>): OfferConfig {
-  const current = getOfferConfig();
-  const updated = { ...current, ...newConfig };
+  const currentSettings = getDiscountSettings();
+
+  const updatedSettings: DiscountSettings = {
+    ...currentSettings,
+    ...(newConfig.OFFER_ENABLED !== undefined ? { enabled: newConfig.OFFER_ENABLED } : {}),
+    ...(newConfig.OFFER_TYPE ? { discountType: newConfig.OFFER_TYPE } : {}),
+    ...(newConfig.OFFER_VALUE !== undefined ? { discountValue: Number(newConfig.OFFER_VALUE) } : {}),
+    ...(newConfig.OFFER_CODE ? { code: newConfig.OFFER_CODE.trim().toUpperCase() } : {}),
+    ...(newConfig.OFFER_END_DATE ? { validUntil: newConfig.OFFER_END_DATE.slice(0, 10) } : {}),
+    ...(newConfig.OFFER_ELIGIBLE_PLANS ? { eligiblePlans: newConfig.OFFER_ELIGIBLE_PLANS } : {}),
+    ...(newConfig.OFFER_TITLE ? { offerTitle: newConfig.OFFER_TITLE } : {}),
+    ...(newConfig.OFFER_SUBTITLE ? { offerSubtitle: newConfig.OFFER_SUBTITLE } : {}),
+    ...(newConfig.OFFER_DESCRIPTION ? { offerDescription: newConfig.OFFER_DESCRIPTION } : {}),
+    ...(newConfig.OFFER_BENEFITS ? { offerBenefits: newConfig.OFFER_BENEFITS } : {}),
+  };
+
+  saveDiscountSettings(updatedSettings);
+  updateDiscountSettingsOnServer(updatedSettings);
+
   if (typeof window !== 'undefined') {
     try {
-      localStorage.setItem(STORAGE_KEYS.OFFER_CONFIG, JSON.stringify(updated));
-      window.dispatchEvent(new CustomEvent('youmatters-offer-update', { detail: updated }));
-    } catch (e) {
+      localStorage.setItem(STORAGE_KEYS.OFFER_CONFIG, JSON.stringify(newConfig));
+      window.dispatchEvent(new CustomEvent('youmatters-offer-update', { detail: newConfig }));
+    } catch {
       // ignore
     }
   }
-  return updated;
+
+  return getOfferConfig();
 }
 
-export function isOfferActive(config: OfferConfig = getOfferConfig()): boolean {
-  if (!config.OFFER_ENABLED) return false;
-  const target = new Date(config.OFFER_END_DATE).getTime();
-  const now = new Date().getTime();
-  return !isNaN(target) && now < target;
+export function isOfferActive(config?: OfferConfig): boolean {
+  if (config) {
+    if (!config.OFFER_ENABLED) return false;
+    const target = new Date(config.OFFER_END_DATE).getTime();
+    const now = new Date().getTime();
+    return !isNaN(target) && now < target;
+  }
+  return isDiscountOfferActive();
 }
 
 export function isOfferClaimed(): boolean {
   if (typeof window === 'undefined') return false;
-  // If claimed in this session or URL has ?offer=active
-  const hasParam = window.location.search.includes('offer=active') || window.location.search.includes('claim=true');
+  const hasParam =
+    window.location.search.includes('offer=active') ||
+    window.location.search.includes('claim=true');
   const stored = sessionStorage.getItem(STORAGE_KEYS.OFFER_CLAIMED) === 'true';
   return hasParam || stored;
 }
@@ -105,56 +155,26 @@ export interface DiscountCalculation {
 export function calculatePlanDiscount(
   planId: string,
   rawPrice: number,
-  currencySymbol: string = '',
+  currencySymbol: string = '₹',
   currencyCode: string = 'INR',
-  config: OfferConfig = getOfferConfig()
+  _config?: OfferConfig
 ): DiscountCalculation {
-  const active = isOfferActive(config);
-  const eligible = active && (config.OFFER_ELIGIBLE_PLANS.includes(planId) || config.OFFER_ELIGIBLE_PLANS.includes('all'));
+  const result = calculateDynamicDiscount(planId, rawPrice, currencySymbol, currencyCode);
 
-  let discountAmount = 0;
-  let discountPercentage = 0;
-
-  if (eligible) {
-    if (config.OFFER_TYPE === 'percentage') {
-      discountPercentage = config.OFFER_VALUE;
-      discountAmount = Math.round((rawPrice * config.OFFER_VALUE) / 100);
-    } else {
-      // Fixed discount
-      if (currencyCode === 'INR') {
-        discountAmount = Math.min(rawPrice * 0.5, config.OFFER_VALUE);
-      } else {
-        // scale fixed INR discount proportionally (~1.2% in USD)
-        const scale = rawPrice / 49999;
-        discountAmount = Math.round(Math.min(rawPrice * 0.5, config.OFFER_VALUE * scale));
-      }
-      discountPercentage = Math.round((discountAmount / rawPrice) * 100);
-    }
-  }
-
-  const finalPrice = Math.max(0, rawPrice - discountAmount);
-
-  const format = (amt: number) => {
-    if (currencyCode === 'INR') {
-      return `${currencySymbol}${amt.toLocaleString('en-IN')}`;
-    }
-    if (currencyCode === 'AED') {
-      return `${currencySymbol} ${amt.toLocaleString()}`;
-    }
-    return `${currencySymbol}${amt.toLocaleString()}`;
-  };
+  const discountPercentage =
+    result.originalPrice > 0 ? Math.round((result.discountAmount / result.originalPrice) * 100) : 0;
 
   return {
-    originalPrice: rawPrice,
-    discountAmount,
-    finalPrice,
+    originalPrice: result.originalPrice,
+    discountAmount: result.discountAmount,
+    finalPrice: result.finalPrice,
     discountPercentage,
-    formattedOriginal: format(rawPrice),
-    formattedDiscount: format(discountAmount),
-    formattedFinal: format(finalPrice),
-    isEligible: eligible,
-    isActive: active,
-    hasDiscount: eligible && discountAmount > 0,
+    formattedOriginal: result.formattedOriginal,
+    formattedDiscount: result.formattedDiscount,
+    formattedFinal: result.formattedFinal,
+    isEligible: result.isEligible,
+    isActive: result.isActive,
+    hasDiscount: result.hasDiscount,
   };
 }
 
