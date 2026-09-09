@@ -59,18 +59,18 @@ function getAdminCredentials() {
   const cleanPass = String(rawPass).replace(/\r/g, '').replace(/^['"]|['"]$/g, '');
   const cleanSecret = String(rawSecret).trim().replace(/^['"]|['"]$/g, '');
 
-  let source = 'fallback';
-  if (devEnv.ADMIN_USERNAME || devEnv.ADMIN_PASSWORD) {
+  let source = 'unconfigured';
+  if (devEnv.ADMIN_USERNAME && devEnv.ADMIN_PASSWORD) {
     source = 'ai_studio_settings';
-  } else if (process.env.ADMIN_USERNAME || process.env.ADMIN_PASSWORD) {
+  } else if (process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD) {
     source = 'process_env';
-  } else if (localEnv.ADMIN_USERNAME || localEnv.ADMIN_PASSWORD) {
+  } else if (localEnv.ADMIN_USERNAME && localEnv.ADMIN_PASSWORD) {
     source = 'local_env';
   }
 
   return {
-    username: cleanUser || 'admin',
-    password: cleanPass || 'YouMatters@Owner2026!',
+    username: cleanUser,
+    password: cleanPass,
     sessionSecret: cleanSecret || 'youmatters-secure-auth-secret-key-2026',
     isEnvConfigured: Boolean(cleanUser && cleanPass),
     source,
@@ -628,7 +628,7 @@ async function startServer() {
       usernameLength: creds.username.length,
       passwordConfigured: Boolean(creds.password),
       passwordLength: creds.password.length,
-      sessionSecretConfigured: Boolean(creds.sessionSecret),
+      sessionSecretConfigured: Boolean(creds.sessionSecret && creds.sessionSecret !== 'youmatters-secure-auth-secret-key-2026'),
       sessionSecretLength: creds.sessionSecret.length,
       source: creds.source,
       uptime: Math.floor(process.uptime()),
@@ -648,6 +648,16 @@ async function startServer() {
     }
 
     const creds = getAdminCredentials();
+
+    if (!creds.isEnvConfigured || !creds.username || !creds.password) {
+      return setTimeout(() => {
+        res.status(503).json({
+          success: false,
+          error: 'Server authentication unconfigured: Please configure ADMIN_USERNAME and ADMIN_PASSWORD in your hosting environment variables.',
+        });
+      }, 300);
+    }
+
     const rawUser = String(username);
     const trimmedUser = rawUser.trim();
     const rawPass = String(password);

@@ -28,5 +28,11 @@
     "username": "Admin",
     "createdAt": "2026-09-09T16:19:02.792Z",
     "expiresAt": 1789057142792
+  },
+  "7655c7629a338fd229776a724266b0f2802c4e257937232d63048464c8af34bf.acf873bf18b083f7a281adaf3eee8c5b41c908db6b6ba323b2b31fddc96f2f37": {
+    "sessionId": "7655c7629a338fd229776a724266b0f2802c4e257937232d63048464c8af34bf.acf873bf18b083f7a281adaf3eee8c5b41c908db6b6ba323b2b31fddc96f2f37",
+    "username": "admin",
+    "createdAt": "2026-09-09T16:39:22.326Z",
+    "expiresAt": 1789058362326
   }
 }
