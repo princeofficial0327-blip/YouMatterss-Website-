@@ -12,17 +12,34 @@ export interface SessionStatus {
   expiresAt?: number;
 }
 
+// Global token cache in memory & sessionStorage for resilient iframe / cross-origin preview support
+let cachedSessionToken: string | null = null;
+try {
+  if (typeof window !== 'undefined' && window.sessionStorage) {
+    cachedSessionToken = window.sessionStorage.getItem('ym_admin_session_token');
+  }
+} catch (e) {
+  // Graceful fallback
+}
+
 // Global helper for fetch with credentials
 async function apiRequest<T = any>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<{ success: boolean; data?: T; error?: string }> {
   try {
+    const authHeaders: Record<string, string> = {};
+    if (cachedSessionToken) {
+      authHeaders['Authorization'] = `Bearer ${cachedSessionToken}`;
+      authHeaders['x-admin-token'] = cachedSessionToken;
+    }
+
     const res = await fetch(endpoint, {
       ...options,
       credentials: 'include', // Ensures HttpOnly cookie is included
       headers: {
         'Content-Type': 'application/json',
+        ...authHeaders,
         ...options.headers,
       },
     });
@@ -51,13 +68,25 @@ async function apiRequest<T = any>(
 export const adminApi = {
   // Authentication
   async login(username: string, password: string): Promise<{ success: boolean; user?: AdminUser; error?: string }> {
-    const res = await apiRequest('/api/admin/login', {
+    const res = await apiRequest<{ success: boolean; token?: string; user?: AdminUser; error?: string }>('/api/admin/login', {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     });
     if (!res.success) {
       return { success: false, error: res.error };
     }
+
+    if (res.data?.token) {
+      cachedSessionToken = res.data.token;
+      try {
+        if (typeof window !== 'undefined' && window.sessionStorage) {
+          window.sessionStorage.setItem('ym_admin_session_token', res.data.token);
+        }
+      } catch (e) {
+        // Safe fallback
+      }
+    }
+
     return { success: true, user: res.data?.user };
   },
 
@@ -75,6 +104,14 @@ export const adminApi = {
     const res = await apiRequest('/api/admin/logout', {
       method: 'POST',
     });
+    cachedSessionToken = null;
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage) {
+        window.sessionStorage.removeItem('ym_admin_session_token');
+      }
+    } catch (e) {
+      // Safe fallback
+    }
     return res.success;
   },
 

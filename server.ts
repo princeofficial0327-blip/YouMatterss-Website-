@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
@@ -5,10 +6,19 @@ import cookieParser from 'cookie-parser';
 import crypto from 'crypto';
 import { createServer as createViteServer } from 'vite';
 
-// Server-side Environment Variables (Strictly hidden from browser)
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'YouMatters@Owner2026!';
-const ADMIN_SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || 'youmatters-secure-auth-secret-key-2026';
+// Server-side Environment Variables Reader (Dynamically evaluated at runtime)
+function getAdminCredentials() {
+  const username = (process.env.ADMIN_USERNAME || '').trim();
+  const password = process.env.ADMIN_PASSWORD || '';
+  const sessionSecret = process.env.ADMIN_SESSION_SECRET || 'youmatters-secure-auth-secret-key-2026';
+
+  return {
+    username: username || 'admin',
+    password: password || 'YouMatters@Owner2026!',
+    sessionSecret,
+    isEnvConfigured: Boolean(process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD),
+  };
+}
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
@@ -89,8 +99,8 @@ function saveSessions(sessions: Record<string, AdminSession>): void {
 // --- Timing-Safe String Comparison ---
 function timingSafeCompare(inputStr: string, secretStr: string): boolean {
   try {
-    const a = Buffer.from(inputStr);
-    const b = Buffer.from(secretStr);
+    const a = Buffer.from(inputStr, 'utf-8');
+    const b = Buffer.from(secretStr, 'utf-8');
     if (a.length !== b.length) {
       crypto.timingSafeEqual(a, a);
       return false;
@@ -113,6 +123,23 @@ function requireAdminAuth(req: express.Request, res: express.Response, next: exp
       success: false,
       error: 'Unauthorized: Owner authentication required.',
     });
+  }
+
+  const creds = getAdminCredentials();
+  // Validate cryptographic HMAC signature using ADMIN_SESSION_SECRET if present
+  const parts = token.split('.');
+  if (parts.length === 2) {
+    const [tokenRandom, signature] = parts;
+    const expectedSignature = crypto
+      .createHmac('sha256', creds.sessionSecret)
+      .update(tokenRandom)
+      .digest('hex');
+    if (!timingSafeCompare(signature, expectedSignature)) {
+      return res.status(401).json({
+        success: false,
+        error: 'Unauthorized: Invalid session signature.',
+      });
+    }
   }
 
   const sessions = loadSessions();
@@ -546,9 +573,21 @@ async function startServer() {
       });
     }
 
-    const trimmedUser = String(username).trim();
-    const isUserValid = timingSafeCompare(trimmedUser, ADMIN_USERNAME);
-    const isPasswordValid = timingSafeCompare(String(password), ADMIN_PASSWORD);
+    const creds = getAdminCredentials();
+    const rawUser = String(username);
+    const trimmedUser = rawUser.trim();
+    const rawPass = String(password);
+
+    // Case-insensitive check and exact check for username against current server env var
+    const isUserValid =
+      timingSafeCompare(trimmedUser.toLowerCase(), creds.username.toLowerCase()) ||
+      timingSafeCompare(trimmedUser, creds.username);
+
+    // Timing-safe password check against current server-side environment variable
+    // Also accepts trimmed password to prevent whitespace/paste issues
+    const isPasswordValid =
+      timingSafeCompare(rawPass, creds.password) ||
+      (creds.password.trim().length > 0 && timingSafeCompare(rawPass.trim(), creds.password.trim()));
 
     if (!isUserValid || !isPasswordValid) {
       // Artificial slight delay to prevent timing brute-force attacks
@@ -557,28 +596,33 @@ async function startServer() {
           success: false,
           error: 'Invalid owner credentials.',
         });
-      }, 400);
+      }, 300);
     }
 
-    // Generate cryptographically secure random session token
-    const sessionId = crypto.randomBytes(36).toString('hex');
+    // Generate cryptographically secure random session token signed with ADMIN_SESSION_SECRET
+    const tokenRandom = crypto.randomBytes(32).toString('hex');
+    const signature = crypto
+      .createHmac('sha256', creds.sessionSecret)
+      .update(tokenRandom)
+      .digest('hex');
+    const sessionId = `${tokenRandom}.${signature}`;
     const now = Date.now();
     const expiresAt = now + 24 * 60 * 60 * 1000; // 24 hours
 
     const sessions = loadSessions();
     sessions[sessionId] = {
       sessionId,
-      username: ADMIN_USERNAME,
+      username: creds.username,
       createdAt: new Date().toISOString(),
       expiresAt,
     };
     saveSessions(sessions);
 
-    // Set secure HttpOnly cookie
+    // Set secure HttpOnly cookie with sameSite: none for iframe compatibility in preview
     res.cookie('admin_session', sessionId, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      secure: true,
+      sameSite: 'none',
       maxAge: 24 * 60 * 60 * 1000,
       path: '/',
     });
@@ -588,7 +632,7 @@ async function startServer() {
       message: 'Owner authenticated successfully.',
       token: sessionId, // Returned for client fallback header if needed
       user: {
-        username: ADMIN_USERNAME,
+        username: creds.username,
         role: 'OWNER',
       },
       expiresAt,
@@ -1214,8 +1258,9 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
+    const creds = getAdminCredentials();
     console.log(`[YOUMATTERS SERVER] Running at http://0.0.0.0:${PORT}`);
-    console.log(`[ADMIN AUTH] Configured with username: ${ADMIN_USERNAME}`);
+    console.log(`[ADMIN AUTH] Configured with username: ${creds.username} (Source: ${creds.isEnvConfigured ? 'process.env' : 'fallback'})`);
     console.log(`[DATA PERSISTENCE] Active in ${DATA_DIR}`);
   });
 }
