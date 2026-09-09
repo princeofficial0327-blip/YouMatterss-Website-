@@ -8,15 +8,72 @@ import { createServer as createViteServer } from 'vite';
 
 // Server-side Environment Variables Reader (Dynamically evaluated at runtime)
 function getAdminCredentials() {
-  const username = (process.env.ADMIN_USERNAME || '').trim();
-  const password = process.env.ADMIN_PASSWORD || '';
-  const sessionSecret = process.env.ADMIN_SESSION_SECRET || 'youmatters-secure-auth-secret-key-2026';
+  // 1. Check AI Studio settings environment file (dynamically updated by UI)
+  const devEnvPath = path.resolve(process.cwd(), '..', '.dev.env.json');
+  let devEnv: Record<string, string> = {};
+  if (fs.existsSync(devEnvPath)) {
+    try {
+      devEnv = JSON.parse(fs.readFileSync(devEnvPath, 'utf-8'));
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // 2. Check local .env file if present
+  const localEnvPath = path.resolve(process.cwd(), '.env');
+  let localEnv: Record<string, string> = {};
+  if (fs.existsSync(localEnvPath)) {
+    try {
+      const lines = fs.readFileSync(localEnvPath, 'utf-8').split('\n');
+      for (const line of lines) {
+        const m = line.match(/^\s*([\w.-]+)\s*=\s*(.*)?\s*$/);
+        if (m) {
+          localEnv[m[1]] = m[2] ? m[2].replace(/(^['"]|['"]$)/g, '') : '';
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Priority: AI Studio UI settings (.dev.env.json) -> process.env -> local .env -> fallback
+  const rawUser =
+    (devEnv && devEnv.ADMIN_USERNAME) ||
+    process.env.ADMIN_USERNAME ||
+    (localEnv && localEnv.ADMIN_USERNAME) ||
+    '';
+
+  const rawPass =
+    (devEnv && devEnv.ADMIN_PASSWORD) ||
+    process.env.ADMIN_PASSWORD ||
+    (localEnv && localEnv.ADMIN_PASSWORD) ||
+    '';
+
+  const rawSecret =
+    (devEnv && devEnv.ADMIN_SESSION_SECRET) ||
+    process.env.ADMIN_SESSION_SECRET ||
+    (localEnv && localEnv.ADMIN_SESSION_SECRET) ||
+    '';
+
+  const cleanUser = String(rawUser).trim().replace(/^['"]|['"]$/g, '');
+  const cleanPass = String(rawPass).replace(/\r/g, '').replace(/^['"]|['"]$/g, '');
+  const cleanSecret = String(rawSecret).trim().replace(/^['"]|['"]$/g, '');
+
+  let source = 'fallback';
+  if (devEnv.ADMIN_USERNAME || devEnv.ADMIN_PASSWORD) {
+    source = 'ai_studio_settings';
+  } else if (process.env.ADMIN_USERNAME || process.env.ADMIN_PASSWORD) {
+    source = 'process_env';
+  } else if (localEnv.ADMIN_USERNAME || localEnv.ADMIN_PASSWORD) {
+    source = 'local_env';
+  }
 
   return {
-    username: username || 'admin',
-    password: password || 'YouMatters@Owner2026!',
-    sessionSecret,
-    isEnvConfigured: Boolean(process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD),
+    username: cleanUser || 'admin',
+    password: cleanPass || 'YouMatters@Owner2026!',
+    sessionSecret: cleanSecret || 'youmatters-secure-auth-secret-key-2026',
+    isEnvConfigured: Boolean(cleanUser && cleanPass),
+    source,
   };
 }
 
@@ -561,6 +618,23 @@ async function startServer() {
   // =========================================================================
   // 1. AUTHENTICATION ENDPOINTS (/api/admin/...)
   // =========================================================================
+
+  // GET /api/admin/auth-status (Diagnostic verification confirming server env vars are active without exposing values)
+  app.get('/api/admin/auth-status', (req, res) => {
+    const creds = getAdminCredentials();
+    res.json({
+      configured: creds.isEnvConfigured,
+      usernameConfigured: Boolean(creds.username),
+      usernameLength: creds.username.length,
+      passwordConfigured: Boolean(creds.password),
+      passwordLength: creds.password.length,
+      sessionSecretConfigured: Boolean(creds.sessionSecret),
+      sessionSecretLength: creds.sessionSecret.length,
+      source: creds.source,
+      uptime: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+    });
+  });
 
   // POST /api/admin/login
   app.post('/api/admin/login', (req, res) => {
