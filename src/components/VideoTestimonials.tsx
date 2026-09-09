@@ -19,12 +19,10 @@ import {
   VIDEO_TESTIMONIALS_UPDATE_EVENT, 
   VideoTestimonialItem 
 } from '../config/videoTestimonials';
-import { VideoTestimonialManagerModal } from './VideoTestimonialManagerModal';
 
 interface VideoTestimonialsProps {
   className?: string;
   badge?: string;
-  showManageButton?: boolean;
 }
 
 interface VideoTrainCardProps {
@@ -457,11 +455,9 @@ const TheaterPlayerModal: React.FC<TheaterPlayerModalProps> = React.memo(({ item
 export const VideoTestimonials: React.FC<VideoTestimonialsProps> = ({
   className = '',
   badge = 'TESTIMONIALS // VIDEO DISPATCHES',
-  showManageButton = true,
 }) => {
   const [activeItems, setActiveItems] = useState<VideoTestimonialItem[]>(getActiveVideoTestimonials);
   const [selectedVideo, setSelectedVideo] = useState<VideoTestimonialItem | null>(null);
-  const [isManagerOpen, setIsManagerOpen] = useState(false);
 
   // Sync with global updates from localStorage / event bus
   useEffect(() => {
@@ -475,11 +471,10 @@ export const VideoTestimonials: React.FC<VideoTestimonialsProps> = ({
   }, []);
 
   /**
-   * The carousel pauses ONLY when a customer clicks/taps a video card,
-   * or when the admin opens the manager modal.
+   * The carousel pauses ONLY when a customer clicks/taps a video card.
    * Crucially, it does NOT pause on hover or automatically between slides.
    */
-  const isPaused = Boolean(selectedVideo || isManagerOpen);
+  const isPaused = Boolean(selectedVideo);
 
   /**
    * Seamless infinite marquee calculation:
@@ -569,29 +564,6 @@ export const VideoTestimonials: React.FC<VideoTestimonialsProps> = ({
               Hear directly from the businesses and people who experienced YOUMATTERS.
             </p>
           </div>
-
-          {/* Centralized CMS / Video Feedback Management Triggers */}
-          {showManageButton && (
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <button
-                onClick={() => setIsManagerOpen(true)}
-                id="manage-video-testimonials-btn"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.03] hover:bg-[#5E0ED7]/20 border border-white/10 hover:border-[#5E0ED7]/50 text-neutral-300 hover:text-white text-xs font-mono font-bold tracking-wider uppercase transition-all duration-200 cursor-pointer shadow-sm active:scale-95"
-              >
-                <Sliders className="w-3.5 h-3.5 text-[#5E0ED7]" />
-                <span>MANAGE VIDEOS ({activeItems.length})</span>
-              </button>
-
-              <button
-                onClick={() => setIsManagerOpen(true)}
-                id="add-video-feedback-quick-btn"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#5E0ED7] hover:bg-[#5E0ED7]/90 text-white text-xs font-mono font-bold tracking-wider uppercase shadow-md shadow-[#5E0ED7]/25 transition-all duration-200 cursor-pointer active:scale-95"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>+ ADD VIDEO</span>
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -602,18 +574,12 @@ export const VideoTestimonials: React.FC<VideoTestimonialsProps> = ({
             <Film className="w-12 h-12 text-neutral-600 mx-auto" />
             <div className="space-y-1">
               <h3 className="text-sm font-mono font-bold text-white uppercase">
-                NO ACTIVE VIDEO TESTIMONIALS PUBLISHED
+                VIDEO TESTIMONIAL ARCHIVE
               </h3>
               <p className="text-xs text-neutral-400 font-sans">
-                Open the video manager above to enable or add customer video feedback.
+                Authentic client video case studies and dispatches.
               </p>
             </div>
-            <button
-              onClick={() => setIsManagerOpen(true)}
-              className="px-5 py-2.5 rounded-xl bg-[#5E0ED7] text-white text-xs font-mono font-bold uppercase"
-            >
-              OPEN MANAGER
-            </button>
           </div>
         </div>
       ) : (
@@ -647,12 +613,6 @@ export const VideoTestimonials: React.FC<VideoTestimonialsProps> = ({
       <TheaterPlayerModal
         item={selectedVideo}
         onClose={handleCloseVideo}
-      />
-
-      {/* Centralized Video Testimonials CMS / Manager Modal */}
-      <VideoTestimonialManagerModal
-        isOpen={isManagerOpen}
-        onClose={() => setIsManagerOpen(false)}
       />
     </section>
   );

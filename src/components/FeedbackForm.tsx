@@ -14,7 +14,6 @@ import {
   ArrowUpRight,
   ArrowRight,
   Tag,
-  Settings2,
   Sparkles,
   Gift,
   AlertCircle,
@@ -28,7 +27,6 @@ import {
   getDiscountSettings,
   formatIndianCurrency,
 } from '../config/discountConfig';
-import { DiscountControlPanelModal } from './DiscountControlPanelModal';
 
 interface FeedbackFormProps {
   onReviewSubmitted?: (review: TestimonialItem) => void;
@@ -58,7 +56,6 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({
   const [codeCopied, setCodeCopied] = useState(false);
   const [alreadyClaimedNotice, setAlreadyClaimedNotice] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
 
   const [errors, setErrors] = useState<{
     name?: string;
@@ -271,19 +268,6 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({
     >
       {/* Subtle top edge highlight */}
       <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#5E0ED7]/40 to-transparent pointer-events-none" />
-
-      {/* Admin Quick Control Trigger */}
-      <div className="absolute top-6 right-6 z-20">
-        <button
-          type="button"
-          onClick={() => setIsConfigModalOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7]/20 border border-white/10 hover:border-[#5E0ED7] text-[10px] font-mono font-bold text-neutral-400 hover:text-white uppercase tracking-wider transition-all cursor-pointer"
-          title="Open Discount Control Panel"
-        >
-          <Settings2 className="w-3 h-3 text-[#5E0ED7]" />
-          <span className="hidden sm:inline">DISCOUNT SETTINGS</span>
-        </button>
-      </div>
 
       <AnimatePresence mode="wait">
         {isSubmitted && lastSubmittedReview ? (
@@ -728,12 +712,6 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({
           </motion.form>
         )}
       </AnimatePresence>
-
-      {/* Discount Settings Control Panel Modal for Admin */}
-      <DiscountControlPanelModal
-        isOpen={isConfigModalOpen}
-        onClose={() => setIsConfigModalOpen(false)}
-      />
     </div>
   );
 };

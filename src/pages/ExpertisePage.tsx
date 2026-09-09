@@ -23,7 +23,6 @@ import { usePageTransition } from '../components/PageTransitionOverlay';
 import { useLanguage } from '../context/LanguageContext';
 import { ServiceItem } from '../types';
 import { ServiceVideoModal } from '../components/ServiceVideoModal';
-import { ServiceVideoManagerModal } from '../components/ServiceVideoManagerModal';
 
 interface ExpertisePageProps {
   onOpenMenu: () => void;
@@ -33,8 +32,6 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
   const { navigateWithTransition } = usePageTransition();
   const { t } = useLanguage();
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
-  const [isManagerOpen, setIsManagerOpen] = useState(false);
-  const [managerInitialServiceId, setManagerInitialServiceId] = useState<string>('branding');
 
   const servicesData: ServiceItem[] = [
     {
@@ -167,20 +164,6 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
                 {t.expertise.badge}
               </span>
             </div>
-
-            {/* Centralized Video Management System Trigger */}
-            <button
-              type="button"
-              onClick={() => {
-                setManagerInitialServiceId('branding');
-                setIsManagerOpen(true);
-              }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7]/20 border border-white/15 hover:border-[#5E0ED7] text-neutral-300 hover:text-white text-[11px] font-mono font-bold tracking-wider uppercase transition-all cursor-pointer"
-              title="Open Centralized Video Management System"
-            >
-              <Film className="w-3.5 h-3.5 text-[#5E0ED7]" />
-              <span>MANAGE SERVICE VIDEOS</span>
-            </button>
           </div>
 
           <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase text-white mb-6 font-['Inter',sans-serif]">
@@ -286,17 +269,6 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
         service={selectedService}
         isOpen={!!selectedService}
         onClose={() => setSelectedService(null)}
-        onOpenManager={(serviceId) => {
-          setManagerInitialServiceId(serviceId);
-          setIsManagerOpen(true);
-        }}
-      />
-
-      {/* CENTRALIZED SERVICE VIDEO MANAGEMENT MODAL */}
-      <ServiceVideoManagerModal
-        isOpen={isManagerOpen}
-        onClose={() => setIsManagerOpen(false)}
-        initialServiceId={managerInitialServiceId}
       />
 
       {/* Global Footer */}

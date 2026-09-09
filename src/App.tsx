@@ -17,6 +17,7 @@ import { FeedbackPage } from './pages/FeedbackPage';
 import { PricingPage } from './pages/PricingPage';
 import { ContactPage } from './pages/ContactPage';
 import { CheckoutPage } from './pages/CheckoutPage';
+import { AdminPortalPage } from './pages/AdminPortalPage';
 import { fetchDiscountSettings } from './config/discountConfig';
 
 function AppRoutes() {
@@ -106,6 +107,10 @@ function AppRoutes() {
           path="/checkout"
           element={<CheckoutPage onOpenMenu={() => setMobileMenuOpen(true)} />}
         />
+        {/* Secure Owner/Admin CMS Portal */}
+        <Route path="/admin" element={<AdminPortalPage />} />
+        <Route path="/admin/*" element={<AdminPortalPage />} />
+
         {/* Fallback to Home */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

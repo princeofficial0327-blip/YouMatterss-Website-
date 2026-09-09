@@ -30,14 +30,12 @@ interface ServiceVideoModalProps {
   service: ServiceItem | null;
   isOpen: boolean;
   onClose: () => void;
-  onOpenManager?: (serviceId: string) => void;
 }
 
 export const ServiceVideoModal: React.FC<ServiceVideoModalProps> = ({
   service,
   isOpen,
   onClose,
-  onOpenManager,
 }) => {
   const { navigateWithTransition } = usePageTransition();
   const { t } = useLanguage();
@@ -221,18 +219,6 @@ export const ServiceVideoModal: React.FC<ServiceVideoModalProps> = ({
             </div>
 
             <div className="flex items-center gap-3">
-              {onOpenManager && (
-                <button
-                  type="button"
-                  onClick={() => onOpenManager(service.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7]/20 border border-white/15 hover:border-[#5E0ED7] text-neutral-300 hover:text-white text-[11px] font-mono font-bold tracking-wider uppercase transition-all cursor-pointer"
-                  title="Edit or replace this service video"
-                >
-                  <Sliders className="w-3.5 h-3.5 text-[#5E0ED7]" />
-                  <span className="hidden sm:inline">EDIT VIDEO</span>
-                </button>
-              )}
-
               {/* PROMINENT CLOSE ↗ BUTTON */}
               <button
                 type="button"

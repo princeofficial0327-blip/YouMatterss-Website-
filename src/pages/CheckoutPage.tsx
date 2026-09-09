@@ -36,7 +36,6 @@ import {
   fetchDiscountSettings,
   calculateLocalDiscount,
 } from '../config/discountConfig';
-import { DiscountControlPanelModal } from '../components/DiscountControlPanelModal';
 
 interface CheckoutPageProps {
   onOpenMenu: () => void;
@@ -81,7 +80,6 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
     }
     return null;
   });
-  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
 
   // Synchronize discount with real-time discount settings updates from Owner Panel
   useEffect(() => {
@@ -921,21 +919,6 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
                   </div>
                 </div>
 
-                {/* Admin Quick Settings Link */}
-                <div className="flex justify-between items-center pt-1">
-                  <span className="text-[10px] font-mono text-neutral-500 uppercase">
-                    Admin / Owner Controls:
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setIsConfigModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7]/20 border border-white/10 hover:border-[#5E0ED7] text-[10px] font-mono font-bold text-neutral-300 hover:text-white uppercase tracking-wider transition-all cursor-pointer"
-                  >
-                    <Tag className="w-3 h-3 text-[#5E0ED7]" />
-                    <span>EDIT DISCOUNT</span>
-                  </button>
-                </div>
-
                 {/* Offer notice badge if active */}
                 {appliedDiscount && (
                   <div className="p-3.5 rounded-xl bg-[#5E0ED7]/15 border border-[#5E0ED7]/40 text-left space-y-1">
@@ -981,12 +964,6 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
       </main>
 
       <Footer />
-
-      {/* Discount Control Panel Modal */}
-      <DiscountControlPanelModal
-        isOpen={isConfigModalOpen}
-        onClose={() => setIsConfigModalOpen(false)}
-      />
     </div>
   );
 };

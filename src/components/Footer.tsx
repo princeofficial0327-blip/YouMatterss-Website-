@@ -1,18 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowUp, Instagram, Facebook, Linkedin, Settings2, Tag } from 'lucide-react';
+import { ArrowUp, Instagram, Facebook, Linkedin } from 'lucide-react';
 import { usePageTransition } from './PageTransitionOverlay';
 import { useLanguage } from '../context/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
-import { SocialConfigModal } from './SocialConfigModal';
 import { getSocialConfig, SOCIAL_UPDATE_EVENT, SocialLinksConfig } from '../config/socials';
-import { DiscountControlPanelModal } from './DiscountControlPanelModal';
 
 export const Footer: React.FC = () => {
   const { navigateWithTransition } = usePageTransition();
   const { t } = useLanguage();
   const [socials, setSocials] = useState<SocialLinksConfig>(() => getSocialConfig());
-  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
-  const [isDiscountModalOpen, setIsDiscountModalOpen] = useState(false);
 
   useEffect(() => {
     const handleSocialUpdate = () => {
@@ -166,49 +162,25 @@ export const Footer: React.FC = () => {
               </div>
               <span className="hidden sm:inline">LINKEDIN</span>
             </a>
-
-            {/* Centralized Social Links Settings Editor Trigger */}
-            <button
-              id="footer-edit-socials-btn"
-              onClick={() => setIsConfigModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#080808] border border-neutral-800 hover:border-[#5E0ED7] hover:bg-[#5E0ED7]/15 text-[#888888] hover:text-white text-xs font-mono font-bold tracking-[0.1em] uppercase transition-all cursor-pointer"
-              title="Configure Social Media Links & Handles"
-            >
-              <Settings2 className="w-3 h-3 text-[#5E0ED7]" />
-              <span>EDIT SOCIAL LINKS</span>
-            </button>
-
-            {/* Centralized Dynamic Discount Engine Editor Trigger */}
-            <button
-              id="footer-edit-discount-btn"
-              onClick={() => setIsDiscountModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#080808] border border-neutral-800 hover:border-[#5E0ED7] hover:bg-[#5E0ED7]/15 text-[#888888] hover:text-white text-xs font-mono font-bold tracking-[0.1em] uppercase transition-all cursor-pointer"
-              title="Configure Dynamic Discount Engine"
-            >
-              <Tag className="w-3 h-3 text-[#5E0ED7]" />
-              <span>EDIT DISCOUNT</span>
-            </button>
           </div>
         </div>
 
         {/* Bottom Row: Legal & Brand Punchline */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold tracking-[0.14em] text-[#888888] uppercase">
-          <p>© 2026 YOUMATTERS. ALL RIGHTS RESERVED.</p>
+          <div className="flex items-center gap-3">
+            <p>© 2026 YOUMATTERS. ALL RIGHTS RESERVED.</p>
+            <span className="text-neutral-700">•</span>
+            <a
+              href="/admin"
+              className="text-neutral-600 hover:text-[#5E0ED7] transition-colors text-[10px] font-mono tracking-widest"
+              title="Owner CMS Portal"
+            >
+              OWNER PORTAL
+            </a>
+          </div>
           <p className="text-[#CCCCCC]">WHERE LUXURY MEETS PERFORMANCE</p>
         </div>
       </div>
-
-      {/* Centralized Social Media Configuration Editor Modal */}
-      <SocialConfigModal
-        isOpen={isConfigModalOpen}
-        onClose={() => setIsConfigModalOpen(false)}
-      />
-
-      {/* Owner Discount Edit Panel Modal */}
-      <DiscountControlPanelModal
-        isOpen={isDiscountModalOpen}
-        onClose={() => setIsDiscountModalOpen(false)}
-      />
     </footer>
   );
 };

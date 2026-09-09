@@ -18,7 +18,6 @@ import {
   formatIndianCurrency,
 } from '../config/discountConfig';
 import { formatPrice } from '../config/pricing';
-import { DiscountControlPanelModal } from '../components/DiscountControlPanelModal';
 
 interface PricingPageProps {
   onOpenMenu: () => void;
@@ -30,7 +29,6 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenMenu }) => {
   const { selectedCountry, countryConfig, planPrices, availableCountries, setCountry } = useCurrency();
   const { t } = useLanguage();
   const [discountSettings, setDiscountSettings] = useState(() => getDiscountSettings());
-  const [isDiscountModalOpen, setIsDiscountModalOpen] = useState(false);
 
   // Check if user claimed offer or query param ?offer=active is passed
   const [offerActive, setOfferActive] = useState(() => {
@@ -207,7 +205,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenMenu }) => {
               {t.pricing.subtitle}
             </p>
 
-            {/* Dynamic discount offer active indicator banner & Owner edit button */}
+            {/* Dynamic discount offer active indicator banner */}
             {(() => {
               const status = getDiscountStatus(discountSettings);
               return (
@@ -236,16 +234,6 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenMenu }) => {
                       </span>
                     </div>
                   )}
-
-                  <button
-                    type="button"
-                    onClick={() => setIsDiscountModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.06] hover:bg-[#5E0ED7]/30 border border-white/15 hover:border-[#5E0ED7] text-white text-xs font-mono font-bold tracking-wider uppercase transition-all cursor-pointer shadow-sm"
-                    title="Edit active discount settings"
-                  >
-                    <Tag className="w-3.5 h-3.5 text-[#5E0ED7]" />
-                    <span>EDIT DISCOUNT</span>
-                  </button>
                 </div>
               );
             })()}
@@ -715,12 +703,6 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenMenu }) => {
         </div>
       </section>
     )}
-
-      {/* Owner Discount Edit Panel Modal */}
-      <DiscountControlPanelModal
-        isOpen={isDiscountModalOpen}
-        onClose={() => setIsDiscountModalOpen(false)}
-      />
 
       {/* Global Footer */}
       <Footer />

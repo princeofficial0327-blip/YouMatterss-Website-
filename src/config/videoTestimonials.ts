@@ -210,3 +210,22 @@ export const resetVideoTestimonials = () => {
     console.error('Failed to reset video testimonials:', err);
   }
 };
+
+/**
+ * Fetches latest video testimonials from server persistent repository
+ */
+export async function fetchVideoTestimonialsFromServer(): Promise<VideoTestimonialItem[]> {
+  try {
+    const res = await fetch('/api/content/video-testimonials');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.testimonials) && data.testimonials.length > 0) {
+        saveVideoTestimonials(data.testimonials);
+        return data.testimonials;
+      }
+    }
+  } catch (err) {
+    // Graceful fallback
+  }
+  return getVideoTestimonials();
+}

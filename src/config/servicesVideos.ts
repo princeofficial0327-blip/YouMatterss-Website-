@@ -312,3 +312,22 @@ export const resetServiceVideosToDefault = (): ServiceVideoItem[] => {
   }
   return DEFAULT_SERVICE_VIDEOS;
 };
+
+/**
+ * Fetches service videos from server persistent repository
+ */
+export async function fetchServiceVideosFromServer(): Promise<ServiceVideoItem[]> {
+  try {
+    const res = await fetch('/api/content/service-videos');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.videos) && data.videos.length > 0) {
+        saveServiceVideos(data.videos);
+        return data.videos;
+      }
+    }
+  } catch (err) {
+    // Graceful fallback
+  }
+  return getServiceVideos();
+}

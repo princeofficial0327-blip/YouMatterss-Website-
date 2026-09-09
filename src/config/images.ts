@@ -135,3 +135,29 @@ export const setOfferEndDate = (dateIso: string) => {
     window.dispatchEvent(new Event('youmatters-offer-update'));
   }
 };
+
+/**
+ * Fetches founder profile from server persistent database and updates local storage
+ */
+export async function fetchFounderProfileFromServer(): Promise<any> {
+  try {
+    const res = await fetch('/api/content/founder');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.founder) {
+        const f = data.founder;
+        if (typeof window !== 'undefined') {
+          if (f.name) localStorage.setItem(STORAGE_KEYS.FOUNDER_NAME, f.name);
+          if (f.photo) localStorage.setItem(STORAGE_KEYS.FOUNDER_PHOTO, f.photo);
+          if (f.objectPosition) localStorage.setItem(STORAGE_KEYS.FOUNDER_POSITION, f.objectPosition);
+          if (f.zoomLevel) localStorage.setItem(STORAGE_KEYS.FOUNDER_ZOOM, f.zoomLevel.toString());
+          window.dispatchEvent(new Event('youmatters-image-update'));
+        }
+        return f;
+      }
+    }
+  } catch (err) {
+    // Graceful fallback
+  }
+  return null;
+}

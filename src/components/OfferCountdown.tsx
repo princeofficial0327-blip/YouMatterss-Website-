@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Clock, CheckCircle2, Sparkles, Edit3, X, Save, RotateCcw, ShieldCheck, Tag } from 'lucide-react';
+import { ArrowUpRight, Clock, CheckCircle2, Sparkles, ShieldCheck } from 'lucide-react';
 import { usePageTransition } from './PageTransitionOverlay';
 import { useLanguage } from '../context/LanguageContext';
 import { getOfferConfig, saveOfferConfig, isOfferActive, claimOffer, DEFAULT_OFFER_CONFIG, OfferConfig } from '../config/offer';
-import { DiscountControlPanelModal } from './DiscountControlPanelModal';
-import { LAYERS } from '../utils/layerManager';
 
 interface TimeLeft {
   days: number;
@@ -105,16 +102,6 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
   const { navigateWithTransition } = usePageTransition();
   const { t } = useLanguage();
   const [offerConfig, setOfferConfig] = useState<OfferConfig>(() => getOfferConfig());
-  const [isEditing, setIsEditing] = useState(false);
-  const [isDiscountModalOpen, setIsDiscountModalOpen] = useState(false);
-
-  // Edit form state
-  const [editTitle, setEditTitle] = useState(offerConfig.OFFER_TITLE);
-  const [editSubtitle, setEditSubtitle] = useState(offerConfig.OFFER_SUBTITLE);
-  const [editDescription, setEditDescription] = useState(offerConfig.OFFER_DESCRIPTION);
-  const [editBenefitsText, setEditBenefitsText] = useState(offerConfig.OFFER_BENEFITS.join('\n'));
-  const [editEndDate, setEditEndDate] = useState(offerConfig.OFFER_END_DATE.slice(0, 16));
-  const [editCode, setEditCode] = useState(offerConfig.OFFER_CODE);
 
   const calculateTimeLeft = (targetIso: string, enabled: boolean): TimeLeft => {
     if (!enabled) {
@@ -184,51 +171,6 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
     if (e) e.stopPropagation();
     claimOffer();
     navigateWithTransition('/pricing?offer=active', '05', t.nav.pricing);
-  };
-
-  const openEditor = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setEditTitle(offerConfig.OFFER_TITLE);
-    setEditSubtitle(offerConfig.OFFER_SUBTITLE);
-    setEditDescription(offerConfig.OFFER_DESCRIPTION);
-    setEditBenefitsText(offerConfig.OFFER_BENEFITS.join('\n'));
-    setEditEndDate(offerConfig.OFFER_END_DATE.slice(0, 16));
-    setEditCode(offerConfig.OFFER_CODE);
-    setIsEditing(true);
-  };
-
-  const handleSaveEdit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsedBenefits = editBenefitsText
-      .split('\n')
-      .map((b) => b.trim())
-      .filter((b) => b.length > 0);
-
-    const newIso = new Date(editEndDate).toISOString();
-
-    const updated = saveOfferConfig({
-      OFFER_TITLE: editTitle.trim(),
-      OFFER_SUBTITLE: editSubtitle.trim(),
-      OFFER_DESCRIPTION: editDescription.trim(),
-      OFFER_BENEFITS: parsedBenefits.length > 0 ? parsedBenefits : DEFAULT_OFFER_CONFIG.OFFER_BENEFITS,
-      OFFER_END_DATE: isNaN(new Date(newIso).getTime()) ? offerConfig.OFFER_END_DATE : newIso,
-      OFFER_CODE: editCode.trim().toUpperCase(),
-    });
-
-    setOfferConfig(updated);
-    setIsEditing(false);
-  };
-
-  const handleResetToDefault = () => {
-    const reset = saveOfferConfig(DEFAULT_OFFER_CONFIG);
-    setOfferConfig(reset);
-    setEditTitle(reset.OFFER_TITLE);
-    setEditSubtitle(reset.OFFER_SUBTITLE);
-    setEditDescription(reset.OFFER_DESCRIPTION);
-    setEditBenefitsText(reset.OFFER_BENEFITS.join('\n'));
-    setEditEndDate(reset.OFFER_END_DATE.slice(0, 16));
-    setEditCode(reset.OFFER_CODE);
-    setIsEditing(false);
   };
 
   const pad = (n: number) => n.toString().padStart(2, '0');
@@ -306,27 +248,6 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
               <div className="px-3 py-1 rounded-full bg-black/60 border border-white/10 text-[11px] font-mono font-bold tracking-wider text-white">
                 CODE: <span className="text-[#5E0ED7]">{offerConfig.OFFER_CODE}</span>
               </div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsDiscountModalOpen(true);
-                }}
-                title="Directly edit discount amount, type and live checkout rules"
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5E0ED7]/20 hover:bg-[#5E0ED7]/40 border border-[#5E0ED7]/40 text-[11px] font-mono font-bold tracking-wider text-white transition-all cursor-pointer shadow-sm"
-              >
-                <Tag className="w-3 h-3 text-[#5E0ED7]" />
-                <span>EDIT DISCOUNT</span>
-              </button>
-              <button
-                type="button"
-                onClick={openEditor}
-                title="Edit offer content, benefits and dates"
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-[#5E0ED7]/40 text-[11px] font-mono font-bold tracking-wider text-[#B8B8B8] hover:text-white transition-all cursor-pointer"
-              >
-                <Edit3 className="w-3 h-3 text-[#5E0ED7]" />
-                <span>EDIT OFFER</span>
-              </button>
             </div>
           </div>
 
@@ -481,164 +402,6 @@ export const OfferCountdown: React.FC<OfferCountdownProps> = ({ className = '' }
           </div>
         </motion.div>
       </div>
-
-      {/* ========================================================================= */}
-      {/* OWNER EDIT MODAL: Allows editing offer title, subtitle, description, */}
-      {/* benefits, and end date directly from the UI without code changes */}
-      {/* ========================================================================= */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence>
-            {isEditing && (
-              <div
-                style={{ zIndex: LAYERS.MODALS_PANELS }}
-                className="fixed inset-0 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
-              >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-2xl rounded-[32px] bg-[#0A0A0A] border border-white/15 p-6 sm:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.95)] max-h-[90vh] overflow-y-auto space-y-6"
-            >
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div className="flex items-center gap-2.5">
-                  <Edit3 className="w-4 h-4 text-[#5E0ED7]" />
-                  <h3 className="text-lg font-black uppercase text-white tracking-wide">
-                    EDIT OFFER DETAILS & BENEFITS
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(false)}
-                  className="w-8 h-8 rounded-full bg-white/[0.05] hover:bg-white/15 flex items-center justify-center text-white cursor-pointer transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <form onSubmit={handleSaveEdit} className="space-y-4">
-                <div>
-                  <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#B8B8B8] block mb-1">
-                    OFFER CODE
-                  </label>
-                  <input
-                    type="text"
-                    value={editCode}
-                    onChange={(e) => setEditCode(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-white font-mono text-xs focus:border-[#5E0ED7] outline-none"
-                    placeholder="e.g. YOUMATTERS10"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#B8B8B8] block mb-1">
-                    OFFER TITLE
-                  </label>
-                  <input
-                    type="text"
-                    value={editTitle}
-                    onChange={(e) => setEditTitle(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-white font-bold text-xs focus:border-[#5E0ED7] outline-none"
-                    placeholder="e.g. EXECUTIVE PARTNERSHIP ALLOCATION"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#B8B8B8] block mb-1">
-                    OFFER SUBTITLE
-                  </label>
-                  <input
-                    type="text"
-                    value={editSubtitle}
-                    onChange={(e) => setEditSubtitle(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-white text-xs focus:border-[#5E0ED7] outline-none"
-                    placeholder="Sub-headline"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#B8B8B8] block mb-1">
-                    OFFER DESCRIPTION
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={editDescription}
-                    onChange={(e) => setEditDescription(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-white text-xs focus:border-[#5E0ED7] outline-none resize-none leading-relaxed"
-                    placeholder="Describe what the offer is and why customers should act before it expires."
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#B8B8B8] block mb-1">
-                    WHAT YOU GET (ONE BENEFIT PER LINE)
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={editBenefitsText}
-                    onChange={(e) => setEditBenefitsText(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-white text-xs focus:border-[#5E0ED7] outline-none resize-none leading-relaxed font-mono"
-                    placeholder="Benefit 1&#10;Benefit 2&#10;Benefit 3"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#B8B8B8] block mb-1">
-                    OFFER VALID UNTIL (LOCAL DATE / TIME)
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={editEndDate}
-                    onChange={(e) => setEditEndDate(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-white font-mono text-xs focus:border-[#5E0ED7] outline-none"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
-                  <button
-                    type="button"
-                    onClick={handleResetToDefault}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-mono font-bold text-[#B8B8B8] hover:text-white transition-colors cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>RESET DEFAULTS</span>
-                  </button>
-
-                  <div className="flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setIsEditing(false)}
-                      className="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-mono font-bold text-white transition-colors cursor-pointer"
-                    >
-                      CANCEL
-                    </button>
-                    <button
-                      type="submit"
-                      className="inline-flex items-center gap-1.5 px-6 py-2 rounded-xl bg-[#5E0ED7] hover:bg-[#4e09b5] text-xs font-mono font-black uppercase text-white transition-colors cursor-pointer shadow-lg"
-                    >
-                      <Save className="w-3.5 h-3.5" />
-                      <span>SAVE CHANGES</span>
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>,
-      document.body
-    )}
-      {/* Owner Discount Edit Panel Modal */}
-      <DiscountControlPanelModal
-        isOpen={isDiscountModalOpen}
-        onClose={() => setIsDiscountModalOpen(false)}
-      />
     </section>
   );
 };

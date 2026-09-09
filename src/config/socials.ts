@@ -92,13 +92,26 @@ export function saveSocialConfig(updated: SocialLinksConfig): void {
   }
 }
 
+export function resetSocialConfig(): void {
+  saveSocialConfig(DEFAULT_SOCIAL_CONFIG);
+}
+
 /**
- * Clears custom saved configuration and restores the default configuration.
+ * Fetches latest social configuration from server persistent database
+ * and updates local cache/subscribers.
  */
-export function resetSocialConfig(): SocialLinksConfig {
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem(SOCIAL_STORAGE_KEY);
-    window.dispatchEvent(new CustomEvent(SOCIAL_UPDATE_EVENT, { detail: DEFAULT_SOCIAL_CONFIG }));
+export async function fetchSocialConfigFromServer(): Promise<SocialLinksConfig> {
+  try {
+    const res = await fetch('/api/content/social-links');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.socials) {
+        saveSocialConfig(data.socials);
+        return data.socials;
+      }
+    }
+  } catch (err) {
+    // Graceful fallback to cached or default
   }
-  return DEFAULT_SOCIAL_CONFIG;
+  return getSocialConfig();
 }
