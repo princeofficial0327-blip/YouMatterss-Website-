@@ -184,7 +184,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
               </div>
             </div>
 
-            <h2 className="text-xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-white leading-snug mb-10 font-['Inter',sans-serif]">
+            <h2 className="text-xl sm:text-3xl font-semibold tracking-tight text-white leading-relaxed mb-10 font-['Inter',sans-serif]">
               “{current.quote}”
             </h2>
 
@@ -197,18 +197,18 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
                   size="lg"
                 />
                 <div>
-                  <h4 className="text-sm sm:text-base font-black tracking-widest uppercase text-white">
+                  <h3 className="text-sm sm:text-base font-bold tracking-wide text-white">
                     — {current.attribution}
-                  </h4>
+                  </h3>
                   {/* Automatically Masked Email Address */}
                   {current.maskedEmail && (
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs font-mono font-bold text-[#5E0ED7] tracking-wider">
+                      <span className="text-xs font-mono font-medium text-[#5E0ED7] tracking-wider">
                         {current.maskedEmail}
                       </span>
                     </div>
                   )}
-                  <p className="text-xs font-mono font-bold text-[#777777] uppercase mt-0.5">
+                  <p className="text-xs font-mono font-medium text-neutral-400 uppercase mt-0.5">
                     {current.role}
                   </p>
                 </div>
@@ -228,9 +228,9 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
       <section className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 bg-[#000000] border-b border-neutral-900">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-12">
-            <h3 className="text-2xl sm:text-4xl font-black tracking-tight uppercase text-white">
+            <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
               {t.feedback.executiveEndorsements}
-            </h3>
+            </h2>
             <span className="text-xs font-mono font-bold text-[#777777] uppercase">
               {t.feedback.confidentialDossier}
             </span>
@@ -245,12 +245,12 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onOpenMenu }) => {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono text-[#5E0ED7] font-black">#0{i + 1}</span>
-                    <span className="text-[10px] font-mono font-bold text-[#B8B8B8] uppercase px-3 py-1 rounded-full bg-[#080808] border border-neutral-800">
+                    <span className="text-xs font-mono font-medium text-neutral-300 uppercase px-3 py-1 rounded-full bg-[#080808] border border-neutral-800">
                       {item.metric || 'VERIFIED FEEDBACK'}
                     </span>
                   </div>
                   {/* Feedback / Review Text */}
-                  <p className="text-xs sm:text-sm font-bold uppercase text-[#B8B8B8] leading-relaxed">
+                  <p className="text-sm sm:text-base font-normal text-neutral-300 leading-relaxed">
                     “{item.quote}”
                   </p>
                 </div>

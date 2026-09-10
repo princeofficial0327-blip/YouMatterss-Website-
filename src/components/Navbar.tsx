@@ -85,6 +85,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMenu }) => {
         <nav className="hidden xl:flex items-center gap-4 2xl:gap-6">
           {dynamicNavLinks.map((link) => {
             const isActive = location.pathname === link.path;
+            const isContact = link.path === '/contact';
+
+            if (isContact) {
+              return (
+                <a
+                  id="nav-contact"
+                  key={link.path}
+                  href={link.path}
+                  onClick={(e) => handleNavClick(e, link.path, link.number, link.label)}
+                  className="px-4 py-1.5 rounded-full bg-[#5E0ED7] hover:bg-[#4d07b5] text-white text-xs font-black tracking-[0.16em] uppercase transition-all duration-200 cursor-pointer shadow-[0_2px_10px_rgba(94,14,215,0.35)] active:scale-95"
+                >
+                  <span>{link.label}</span>
+                </a>
+              );
+            }
+
             return (
               <a
                 id={`nav-${link.path.replace('/', '') || 'home'}`}
@@ -117,17 +133,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMenu }) => {
             <CountryCurrencySelector compact id="navbar-currency-selector-btn" />
           </div>
 
-          {/* Language Selector (Visible on small screens as compact, larger screens as normal) */}
+          {/* Language Selector */}
           <div className="hidden sm:block">
             <LanguageSelector compact />
           </div>
 
-          {/* Hamburger button with physical weighting — available on all viewports */}
+          {/* Hamburger button — hidden on desktop where full horizontal nav is present */}
           <button
             id="nav-hamburger-btn"
             onClick={handleHamburgerClick}
             aria-label="Open Navigation Menu"
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/[0.05] hover:bg-[#5E0ED7] backdrop-blur-md text-white flex items-center justify-center cursor-pointer transition-all duration-200 active:scale-95 shadow-lg group border border-white/15 hover:border-[#5E0ED7] shrink-0"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/[0.05] hover:bg-[#5E0ED7] backdrop-blur-md text-white flex xl:hidden items-center justify-center cursor-pointer transition-all duration-200 active:scale-95 shadow-lg group border border-white/15 hover:border-[#5E0ED7] shrink-0"
           >
             <div className="w-5 h-3.5 flex flex-col justify-between items-center pointer-events-none">
               <span className="w-full h-[2px] bg-white transition-all duration-200 group-hover:w-3" />

@@ -17,7 +17,8 @@ export const Founder: React.FC<FounderProps> = ({ className = '' }) => {
   });
 
   const [founderPhoto, setFounderPhoto] = useState<string | null>(() => {
-    return IMAGES_CONFIG.founder.getPhoto();
+    const p = IMAGES_CONFIG.founder.getPhoto();
+    return p && p.trim() !== '' ? p.trim() : null;
   });
 
   const [objectPosition, setObjectPosition] = useState<string>(() => {
@@ -33,14 +34,19 @@ export const Founder: React.FC<FounderProps> = ({ className = '' }) => {
     fetchFounderProfileFromServer().then((founder) => {
       if (founder) {
         if (founder.name) setFounderName(founder.name);
-        if (founder.photo) setFounderPhoto(founder.photo);
+        if (founder.photo && founder.photo.trim() !== '') {
+          setFounderPhoto(founder.photo.trim());
+        } else {
+          setFounderPhoto(null);
+        }
         if (founder.objectPosition) setObjectPosition(founder.objectPosition);
         if (founder.zoomLevel) setZoomLevel(founder.zoomLevel);
       }
     });
 
     const handleImageSync = () => {
-      setFounderPhoto(IMAGES_CONFIG.founder.getPhoto());
+      const p = IMAGES_CONFIG.founder.getPhoto();
+      setFounderPhoto(p && p.trim() !== '' ? p.trim() : null);
       setObjectPosition(IMAGES_CONFIG.founder.getPosition());
       setZoomLevel(IMAGES_CONFIG.founder.getZoom());
       if (typeof window !== 'undefined') {
@@ -132,9 +138,9 @@ export const Founder: React.FC<FounderProps> = ({ className = '' }) => {
 
             {/* Main Photograph Frame */}
             <div className="relative w-full h-[360px] sm:h-[420px] rounded-[24px] sm:rounded-[28px] overflow-hidden bg-black/80 border border-white/5 flex items-center justify-center">
-              {founderPhoto ? (
+              {founderPhoto && founderPhoto.trim() !== '' ? (
                 <img
-                  src={founderPhoto}
+                  src={founderPhoto.trim()}
                   alt={founderName}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover transition-transform duration-300"

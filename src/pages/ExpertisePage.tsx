@@ -7,6 +7,7 @@ import {
   TrendingUp, 
   Video, 
   Cpu, 
+  Building2,
   ArrowUpRight, 
   Check, 
   X,
@@ -130,6 +131,23 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
       iconName: 'Cpu',
       tags: ['AUTOMATION', 'AI WORKFLOW', 'INTELLIGENCE', 'OPTIMIZATION'],
     },
+    {
+      id: 'business-systems',
+      number: '07',
+      category: 'BUSINESS SYSTEMS',
+      title: t.expertise.crmTitle || 'CUSTOMIZED CRM DEVELOPMENT',
+      description: t.expertise.crmDesc || 'Custom CRM systems built for PVT LTD companies to manage employees, customers, leads, operations, workflows and business data from one centralized platform.',
+      deliverables: [
+        'Centralized Employee Management, Attendance & Leave Tracking',
+        'Custom Lead & Customer Pipeline Systems with Sales Workflow Automation',
+        'Internal Operational Workflow Engine & Task/Project Management',
+        'Granular Role-Based Access Control with Executive & Admin Dashboards',
+        'Real-Time Operational Analytics, Custom Reporting & Centralized Data Hub',
+      ],
+      timeline: t.expertise.crmTimeline || '4 - 8 WEEKS',
+      iconName: 'Building2',
+      tags: ['CUSTOM CRM', 'EMPLOYEE MANAGEMENT', 'BUSINESS AUTOMATION', 'WORKFLOW SYSTEMS'],
+    },
   ];
 
   const getIcon = (name: string) => {
@@ -140,6 +158,7 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
       case 'TrendingUp': return <TrendingUp className="w-5 h-5" />;
       case 'Video': return <Video className="w-5 h-5" />;
       case 'Cpu': return <Cpu className="w-5 h-5" />;
+      case 'Building2': return <Building2 className="w-5 h-5" />;
       default: return <Sparkles className="w-5 h-5" />;
     }
   };
@@ -181,12 +200,39 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
               {t.expertise.performanceMatters}
             </p>
           </div>
+
+          {/* Hero Conversion CTA */}
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <HeavyButton
+              onClick={() => navigateWithTransition('/contact', '08', 'CONTACT')}
+              className="px-8 py-4 bg-[#5E0ED7] hover:bg-[#4d07b5] text-white text-xs font-black tracking-[0.2em] uppercase border border-[#5E0ED7] shadow-[0_4px_20px_rgba(94,14,215,0.35)]"
+            >
+              <span>Work With Us</span>
+              <ArrowUpRight className="w-4 h-4 ml-1" />
+            </HeavyButton>
+
+            <a
+              href="#capabilities"
+              className="px-6 py-4 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs font-bold tracking-[0.2em] uppercase border border-white/10 transition-colors inline-flex items-center gap-2"
+            >
+              <span>Explore Capabilities</span>
+            </a>
+          </div>
         </div>
       </section>
 
       {/* Interactive 3D Architectural Service Cards Grid */}
-      <section className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 bg-[#030303] border-b border-neutral-900 relative">
+      <section id="capabilities" className="w-full pt-12 pb-20 sm:pb-28 px-5 sm:px-8 md:px-12 bg-[#030303] border-b border-neutral-900 relative">
         <div className="max-w-7xl mx-auto">
+          {/* Section Heading bridging H1 to H3 */}
+          <div className="flex items-center justify-between mb-8 pb-4 border-b border-neutral-900">
+            <h2 className="text-xs font-mono font-bold tracking-[0.25em] text-[#5E0ED7] uppercase flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
+              Core Disciplines &amp; Capabilities &bull; 07 Practices
+            </h2>
+            <span className="text-xs font-mono text-neutral-500 uppercase hidden sm:inline">Click to inspect specifications</span>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {servicesData.map((service) => (
               <TiltCard
@@ -197,9 +243,16 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
                 <div>
                   {/* Top Bar: Number & Icon */}
                   <div className="flex items-center justify-between pb-6 border-b border-neutral-900 mb-6">
-                    <span className="text-xs font-mono font-black text-[#5E0ED7] tracking-widest">
-                      {service.number}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-mono font-black text-[#5E0ED7] tracking-widest">
+                        {service.number}
+                      </span>
+                      {service.category && (
+                        <span className="text-xs font-mono font-black text-neutral-400 tracking-widest">
+                          / {service.category}
+                        </span>
+                      )}
+                    </div>
                     <div className="w-10 h-10 rounded-full bg-[#080808] border border-neutral-800 flex items-center justify-center text-[#B8B8B8] group-hover:bg-[#5E0ED7] group-hover:text-white transition-all">
                       {getIcon(service.iconName)}
                     </div>
@@ -217,7 +270,7 @@ export const ExpertisePage: React.FC<ExpertisePageProps> = ({ onOpenMenu }) => {
                 {/* Bottom Tags & Detail CTA */}
                 <div className="pt-8 border-t border-neutral-900">
                   <div className="flex flex-wrap gap-2 mb-4">
-                    {service.tags.slice(0, 3).map((tag, i) => (
+                    {service.tags.map((tag, i) => (
                       <span
                         key={i}
                         className="text-[10px] font-mono font-bold tracking-wider px-2 py-0.5 bg-[#000000] border border-neutral-800 text-[#777777] uppercase"

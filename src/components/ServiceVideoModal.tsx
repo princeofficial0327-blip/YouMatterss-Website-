@@ -210,7 +210,7 @@ export const ServiceVideoModal: React.FC<ServiceVideoModalProps> = ({
           <div className="relative z-10 flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5 border-b border-white/10 bg-[#080808]/80 backdrop-blur-md">
             <div className="flex items-center gap-3 sm:gap-4">
               <span className="text-xs sm:text-sm font-mono font-black text-[#5E0ED7] tracking-widest px-2.5 py-1 rounded-md bg-[#5E0ED7]/10 border border-[#5E0ED7]/25">
-                {service.number} // {service.title}
+                {service.number}{service.category ? ` / ${service.category}` : ''} // {service.title}
               </span>
               <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono text-neutral-400 uppercase tracking-wider font-bold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -271,111 +271,119 @@ export const ServiceVideoModal: React.FC<ServiceVideoModalProps> = ({
               {/* Backlight reflection */}
               <div className="absolute -inset-1 bg-gradient-to-r from-[#5E0ED7]/20 via-blue-600/10 to-[#5E0ED7]/20 blur-xl opacity-60 pointer-events-none -z-10" />
 
-              {parsedSource.type === 'html5' ? (
-                <>
-                  <video
-                    ref={videoRef}
-                    src={parsedSource.src}
-                    poster={currentVideo?.poster}
-                    playsInline
-                    preload="metadata"
-                    onTimeUpdate={handleTimeUpdate}
-                    onLoadedMetadata={handleLoadedMetadata}
-                    onEnded={() => setIsPlaying(false)}
-                    className="w-full h-full object-cover cursor-pointer"
-                    onClick={togglePlay}
-                  />
-
-                  {/* Poster / Play Overlay when not playing */}
-                  {(!hasStarted || !isPlaying) && (
-                    <div 
+              {parsedSource.src && parsedSource.src.trim() !== '' ? (
+                parsedSource.type === 'html5' ? (
+                  <>
+                    <video
+                      ref={videoRef}
+                      src={parsedSource.src.trim()}
+                      poster={currentVideo?.poster || undefined}
+                      playsInline
+                      preload="metadata"
+                      onTimeUpdate={handleTimeUpdate}
+                      onLoadedMetadata={handleLoadedMetadata}
+                      onEnded={() => setIsPlaying(false)}
+                      className="w-full h-full object-cover cursor-pointer"
                       onClick={togglePlay}
-                      className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex flex-col items-center justify-center cursor-pointer transition-opacity duration-300"
-                    >
-                      {/* Big Luxury Play Button */}
-                      <motion.div 
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="w-18 h-18 sm:w-22 sm:h-22 rounded-full bg-[#5E0ED7] hover:bg-[#4d07b5] text-white flex items-center justify-center shadow-[0_10px_35px_rgba(94,14,215,0.7)] transition-all border border-white/20"
+                    />
+
+                    {/* Poster / Play Overlay when not playing */}
+                    {(!hasStarted || !isPlaying) && (
+                      <div 
+                        onClick={togglePlay}
+                        className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex flex-col items-center justify-center cursor-pointer transition-opacity duration-300"
                       >
-                        <Play className="w-8 h-8 sm:w-9 sm:h-9 fill-white translate-x-0.5" />
-                      </motion.div>
-
-                      <span className="mt-4 text-xs sm:text-sm font-mono font-black uppercase tracking-[0.25em] text-white drop-shadow-md">
-                        PLAY SERVICE BRIEFING // {currentVideo?.duration || '03:00'}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Sleek Custom Controls Bar */}
-                  <div 
-                    className={`absolute bottom-0 left-0 right-0 p-3 sm:p-4 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-opacity duration-300 flex flex-col gap-2 ${
-                      showControls || !isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                    }`}
-                  >
-                    {/* Scrub Timeline */}
-                    <div className="w-full flex items-center gap-2">
-                      <input
-                        type="range"
-                        min={0}
-                        max={duration || 100}
-                        step={0.1}
-                        value={currentTime}
-                        onChange={handleSeek}
-                        className="w-full h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#5E0ED7]"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs font-mono font-bold text-neutral-300">
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={togglePlay}
-                          className="hover:text-white p-1 rounded hover:bg-white/10 transition-colors cursor-pointer"
-                          aria-label={isPlaying ? 'Pause' : 'Play'}
+                        {/* Big Luxury Play Button */}
+                        <motion.div 
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.95 }}
+                          className="w-18 h-18 sm:w-22 sm:h-22 rounded-full bg-[#5E0ED7] hover:bg-[#4d07b5] text-white flex items-center justify-center shadow-[0_10px_35px_rgba(94,14,215,0.7)] transition-all border border-white/20"
                         >
-                          {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
-                        </button>
+                          <Play className="w-8 h-8 sm:w-9 sm:h-9 fill-white translate-x-0.5" />
+                        </motion.div>
 
-                        <button
-                          type="button"
-                          onClick={toggleMute}
-                          className="hover:text-white p-1 rounded hover:bg-white/10 transition-colors cursor-pointer"
-                          aria-label={isMuted ? 'Unmute' : 'Mute'}
-                        >
-                          {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                        </button>
-
-                        <span className="text-[11px] text-neutral-400 tabular-nums">
-                          {formatTime(currentTime)} / {formatTime(duration)}
+                        <span className="mt-4 text-xs sm:text-sm font-mono font-black uppercase tracking-[0.25em] text-white drop-shadow-md">
+                          PLAY SERVICE BRIEFING // {currentVideo?.duration || '03:00'}
                         </span>
                       </div>
+                    )}
 
-                      <div className="flex items-center gap-3">
-                        <span className="hidden sm:inline text-[10px] uppercase text-[#5E0ED7] font-black tracking-widest">
-                          YOUMATTERS 4K MASTER
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handleFullscreen}
-                          className="hover:text-white p-1 rounded hover:bg-white/10 transition-colors cursor-pointer"
-                          aria-label="Toggle fullscreen"
-                        >
-                          <Maximize2 className="w-4 h-4" />
-                        </button>
+                    {/* Sleek Custom Controls Bar */}
+                    <div 
+                      className={`absolute bottom-0 left-0 right-0 p-3 sm:p-4 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-opacity duration-300 flex flex-col gap-2 ${
+                        showControls || !isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                      }`}
+                    >
+                      {/* Scrub Timeline */}
+                      <div className="w-full flex items-center gap-2">
+                        <input
+                          type="range"
+                          min={0}
+                          max={duration || 100}
+                          step={0.1}
+                          value={currentTime}
+                          onChange={handleSeek}
+                          className="w-full h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#5E0ED7]"
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs font-mono font-bold text-neutral-300">
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={togglePlay}
+                            className="hover:text-white p-1 rounded hover:bg-white/10 transition-colors cursor-pointer"
+                            aria-label={isPlaying ? 'Pause' : 'Play'}
+                          >
+                            {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={toggleMute}
+                            className="hover:text-white p-1 rounded hover:bg-white/10 transition-colors cursor-pointer"
+                            aria-label={isMuted ? 'Unmute' : 'Mute'}
+                          >
+                            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                          </button>
+
+                          <span className="text-[11px] text-neutral-400 tabular-nums">
+                            {formatTime(currentTime)} / {formatTime(duration)}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <span className="hidden sm:inline text-[10px] uppercase text-[#5E0ED7] font-black tracking-widest">
+                            YOUMATTERS 4K MASTER
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleFullscreen}
+                            className="hover:text-white p-1 rounded hover:bg-white/10 transition-colors cursor-pointer"
+                            aria-label="Toggle fullscreen"
+                          >
+                            <Maximize2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </>
+                  </>
+                ) : (
+                  /* YouTube or Vimeo Embed */
+                  <iframe
+                    src={parsedSource.src.trim()}
+                    title={currentVideo?.videoTitle || service.title}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                )
               ) : (
-                /* YouTube or Vimeo Embed */
-                <iframe
-                  src={parsedSource.src}
-                  title={currentVideo?.videoTitle || service.title}
-                  className="w-full h-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+                <div className="w-full h-full flex flex-col items-center justify-center text-center p-8 bg-black/60">
+                  <p className="text-xs font-mono text-neutral-400 uppercase tracking-wider">
+                    NO VIDEO SOURCE AVAILABLE
+                  </p>
+                </div>
               )}
             </div>
 
@@ -443,7 +451,7 @@ export const ServiceVideoModal: React.FC<ServiceVideoModalProps> = ({
                 </div>
 
                 <div className="space-y-2.5">
-                  {service.deliverables.map((item, idx) => (
+                  {(service.deliverables || []).map((item, idx) => (
                     <div 
                       key={idx} 
                       className="flex items-start gap-3 p-3.5 rounded-xl bg-[#080808] border border-white/10 hover:border-white/20 transition-colors"

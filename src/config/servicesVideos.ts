@@ -2,7 +2,7 @@ import { DEFAULT_MEDIA } from './images';
 
 export interface ServiceVideoItem {
   id: string;
-  serviceId: 'branding' | 'web-dev' | 'social-media' | 'performance-marketing' | 'creative-content' | 'digital-growth';
+  serviceId: 'branding' | 'web-dev' | 'social-media' | 'performance-marketing' | 'creative-content' | 'digital-growth' | 'business-systems' | string;
   serviceNumber: string;
   serviceTitle: string;
   videoTitle: string;
@@ -162,6 +162,36 @@ export const DEFAULT_SERVICE_VIDEOS: ServiceVideoItem[] = [
     ],
     active: true,
     createdAt: 1700000006000,
+    isDefault: true,
+  },
+  {
+    id: 'sv-business-systems',
+    serviceId: 'business-systems',
+    serviceNumber: '07',
+    serviceTitle: 'BUSINESS SYSTEMS',
+    videoTitle: 'CUSTOMIZED CRM DEVELOPMENT // PVT LTD ENTERPRISE PLATFORM',
+    shortDescription:
+      'Custom CRM systems built for PVT LTD companies to manage employees, customers, leads, operations, workflows and business data from one centralized platform.',
+    videoUrl: DEFAULT_MEDIA.heroVideo,
+    poster: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1600&auto=format&fit=crop',
+    duration: '03:40',
+    badge: 'OFFICIAL SERVICE BRIEFING',
+    topicsCovered: [
+      'Custom CRM architecture',
+      'Employee management',
+      'Attendance & leave tracking',
+      'Customer & lead management',
+      'Sales pipeline',
+      'Task & project management',
+      'Internal workflows',
+      'Role-based access',
+      'Admin & owner dashboards',
+      'Reports & analytics',
+      'Business automation',
+      'Centralized company data',
+    ],
+    active: true,
+    createdAt: 1700000007000,
     isDefault: true,
   },
 ];

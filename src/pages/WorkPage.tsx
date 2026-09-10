@@ -160,12 +160,12 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onOpenMenu }) => {
             {t.work.heroTitle}
           </h1>
 
-          <p className="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[#B8B8B8] max-w-4xl leading-relaxed uppercase">
+          <p className="text-lg sm:text-2xl font-medium tracking-tight text-[#B8B8B8] max-w-4xl leading-relaxed">
             {t.work.heroSubtitle}
           </p>
 
           {/* Category Filter Pills */}
-          <div className="flex flex-wrap gap-2.5 pt-10">
+          <div className="flex flex-wrap gap-2.5 pt-8">
             {categories.map((cat) => (
               <button
                 key={cat.key}
@@ -180,12 +180,26 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onOpenMenu }) => {
               </button>
             ))}
           </div>
+
+          <div className="pt-4 flex items-center gap-2 text-xs font-mono text-neutral-500 uppercase tracking-wider">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7] animate-pulse" />
+            <span>Viewing {filteredProjects.length} projects &bull; Click card to inspect case study</span>
+          </div>
         </div>
       </section>
 
       {/* Dark Gallery Portfolio Grid */}
-      <section className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 bg-[#030303] border-b border-neutral-900">
+      <section className="w-full pt-10 pb-20 sm:pb-28 px-5 sm:px-8 md:px-12 bg-[#030303] border-b border-neutral-900" id="portfolio-grid">
         <div className="max-w-7xl mx-auto">
+          {/* Semantic H2 heading restoring document outline */}
+          <div className="flex items-center justify-between mb-8 pb-4 border-b border-neutral-900">
+            <h2 className="text-xs font-mono font-bold tracking-[0.25em] text-[#5E0ED7] uppercase flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
+              Portfolio Index &bull; {filteredProjects.length} Engagements
+            </h2>
+            <span className="text-xs font-mono text-neutral-500 uppercase hidden sm:inline">Active Commercial Deployments</span>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredProjects.map((project) => (
               <TiltCard
@@ -254,16 +268,26 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onOpenMenu }) => {
                     </p>
                   </div>
 
-                  {/* Tags */}
-                  <div className="pt-4 border-t border-neutral-900 flex flex-wrap gap-2">
-                    {project.tags.map((tag, tIdx) => (
-                      <span
-                        key={tIdx}
-                        className="text-[10px] font-mono font-bold tracking-wider px-2 py-0.5 bg-[#000000] border border-neutral-800 text-[#777777] uppercase"
-                      >
-                        {tag}
+                  {/* Tags and CTA Action */}
+                  <div className="pt-4 border-t border-neutral-900 space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      {project.tags.map((tag, tIdx) => (
+                        <span
+                          key={tIdx}
+                          className="text-xs font-mono font-medium tracking-wider px-2 py-0.5 bg-[#000000] border border-neutral-800 text-neutral-400 uppercase"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="pt-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-white group-hover:text-[#5E0ED7] transition-colors">
+                      <span className="flex items-center gap-1">
+                        View Case Study
+                        <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </span>
-                    ))}
+                      <span className="text-xs font-mono text-neutral-500">SPEC: ARCH-0{project.id}</span>
+                    </div>
                   </div>
                 </div>
               </TiltCard>

@@ -33,11 +33,16 @@ export const IMAGES_CONFIG = {
   founder: {
     getPhoto: (): string | null => {
       if (typeof window === 'undefined') return null;
-      return localStorage.getItem(STORAGE_KEYS.FOUNDER_PHOTO) || null;
+      const stored = localStorage.getItem(STORAGE_KEYS.FOUNDER_PHOTO);
+      return stored && stored.trim() !== '' ? stored.trim() : null;
     },
     setPhoto: (base64OrUrl: string) => {
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.FOUNDER_PHOTO, base64OrUrl);
+        if (!base64OrUrl || base64OrUrl.trim() === '') {
+          localStorage.removeItem(STORAGE_KEYS.FOUNDER_PHOTO);
+        } else {
+          localStorage.setItem(STORAGE_KEYS.FOUNDER_PHOTO, base64OrUrl.trim());
+        }
         window.dispatchEvent(new Event('youmatters-image-update'));
       }
     },
@@ -148,7 +153,11 @@ export async function fetchFounderProfileFromServer(): Promise<any> {
         const f = data.founder;
         if (typeof window !== 'undefined') {
           if (f.name) localStorage.setItem(STORAGE_KEYS.FOUNDER_NAME, f.name);
-          if (f.photo) localStorage.setItem(STORAGE_KEYS.FOUNDER_PHOTO, f.photo);
+          if (f.photo && typeof f.photo === 'string' && f.photo.trim() !== '') {
+            localStorage.setItem(STORAGE_KEYS.FOUNDER_PHOTO, f.photo.trim());
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.FOUNDER_PHOTO);
+          }
           if (f.objectPosition) localStorage.setItem(STORAGE_KEYS.FOUNDER_POSITION, f.objectPosition);
           if (f.zoomLevel) localStorage.setItem(STORAGE_KEYS.FOUNDER_ZOOM, f.zoomLevel.toString());
           window.dispatchEvent(new Event('youmatters-image-update'));

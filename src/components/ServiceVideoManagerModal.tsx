@@ -44,6 +44,7 @@ const SERVICES_LIST = [
   { id: 'performance-marketing', number: '04', title: 'PERFORMANCE MARKETING' },
   { id: 'creative-content', number: '05', title: 'CREATIVE CONTENT' },
   { id: 'digital-growth', number: '06', title: 'AI INTEGRATION & AUTOMATION' },
+  { id: 'business-systems', number: '07', title: 'BUSINESS SYSTEMS' },
 ] as const;
 
 export const ServiceVideoManagerModal: React.FC<ServiceVideoManagerModalProps> = ({
@@ -596,7 +597,7 @@ export const ServiceVideoManagerModal: React.FC<ServiceVideoManagerModalProps> =
               </div>
 
               {/* Live Preview Card */}
-              {videoUrl && (
+              {currentPreviewSource.src && currentPreviewSource.src.trim() !== '' ? (
                 <div className="pt-2">
                   <span className="text-[10px] font-mono font-black text-[#5E0ED7] uppercase tracking-wider block mb-2">
                     LIVE VIDEO PLAYER PREVIEW
@@ -604,22 +605,22 @@ export const ServiceVideoManagerModal: React.FC<ServiceVideoManagerModalProps> =
                   <div className="aspect-video w-full rounded-xl overflow-hidden bg-black border border-white/10 relative">
                     {currentPreviewSource.type === 'html5' ? (
                       <video
-                        src={currentPreviewSource.src}
-                        poster={poster}
+                        src={currentPreviewSource.src.trim()}
+                        poster={poster && poster.trim() !== '' ? poster.trim() : undefined}
                         controls
                         playsInline
                         className="w-full h-full object-cover"
                       />
                     ) : (
                       <iframe
-                        src={currentPreviewSource.src}
+                        src={currentPreviewSource.src.trim()}
                         className="w-full h-full border-0"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       />
                     )}
                   </div>
                 </div>
-              )}
+              ) : null}
 
               {/* Action Buttons */}
               <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-4">

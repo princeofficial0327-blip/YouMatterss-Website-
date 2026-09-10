@@ -370,13 +370,19 @@ export const VideoTestimonialManagerModal: React.FC<VideoTestimonialManagerModal
                       <div className="flex items-start gap-4">
                         {/* Mini video frame */}
                         <div className="w-24 sm:w-28 aspect-video rounded-xl bg-black border border-white/10 overflow-hidden relative shrink-0">
-                          <video
-                            src={item.videoUrl}
-                            poster={item.poster}
-                            preload="metadata"
-                            muted
-                            className="w-full h-full object-cover"
-                          />
+                          {item.videoUrl && item.videoUrl.trim() !== '' ? (
+                            <video
+                              src={item.videoUrl.trim()}
+                              poster={item.poster && item.poster.trim() !== '' ? item.poster.trim() : undefined}
+                              preload="metadata"
+                              muted
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-neutral-900 flex items-center justify-center">
+                              <span className="text-[9px] font-mono text-neutral-600">NO MEDIA</span>
+                            </div>
+                          )}
                           <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
                             <Play className="w-4 h-4 text-white/80" />
                           </div>

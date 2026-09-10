@@ -50,7 +50,7 @@ export const Footer: React.FC = () => {
 
       <div className="max-w-7xl mx-auto">
         {/* Top Row: Brand Statement + Direct Inquiries & Contact + Back to Top */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-14 border-b border-neutral-900">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-14 border-b border-neutral-900">
           <div className="space-y-3">
             <span className="text-2xl sm:text-4xl font-black tracking-[0.25em] uppercase text-white font-['Inter',sans-serif] block">
               YOUMATTERS
@@ -68,7 +68,7 @@ export const Footer: React.FC = () => {
               </span>
               <a
                 href="mailto:hello@youmatterss.com"
-                className="text-white hover:text-[#5E0ED7] transition-colors font-bold uppercase tracking-wide text-sm sm:text-[15px] block"
+                className="text-white hover:text-[#5E0ED7] transition-colors font-medium lowercase tracking-normal text-sm sm:text-base block"
               >
                 hello@youmatterss.com
               </a>
@@ -80,14 +80,14 @@ export const Footer: React.FC = () => {
               </span>
               <a
                 href="tel:7042027183"
-                className="text-white hover:text-[#5E0ED7] transition-colors font-bold uppercase tracking-wide text-sm sm:text-[15px] block"
+                className="text-white hover:text-[#5E0ED7] transition-colors font-medium text-sm sm:text-base block"
               >
                 7042027183
               </a>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4 self-start lg:self-auto">
             <div className="flex items-center gap-2">
               <LanguageSelector compact />
             </div>
@@ -172,7 +172,7 @@ export const Footer: React.FC = () => {
             <span className="text-neutral-700">•</span>
             <a
               href="/admin"
-              className="text-neutral-600 hover:text-[#5E0ED7] transition-colors text-[10px] font-mono tracking-widest"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-neutral-400 hover:text-white transition-colors tracking-wider px-2 py-0.5 rounded bg-neutral-950 border border-neutral-800 hover:border-neutral-700"
               title="Owner CMS Portal"
             >
               OWNER PORTAL

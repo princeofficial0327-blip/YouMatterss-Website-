@@ -466,20 +466,20 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({
             <div className="p-6 rounded-[24px] bg-black/60 border border-white/10 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <label className="block text-xs font-mono font-black tracking-widest uppercase text-[#B8B8B8]">
+                  <label className="block text-xs font-mono font-bold tracking-wider uppercase text-neutral-300">
                     {t.feedback.profilePhotoLabel}
                   </label>
-                  <p className="text-[10px] text-neutral-500 font-mono uppercase tracking-wider mt-0.5">
-                    Optional: Upload your real portrait or corporate avatar
+                  <p className="text-xs text-neutral-400 font-normal mt-1">
+                    Optional: Upload your portrait or corporate avatar (PNG, JPG, up to 5MB)
                   </p>
                 </div>
                 {avatarUrl && (
                   <button
                     type="button"
                     onClick={handleRemovePhoto}
-                    className="inline-flex items-center gap-1 text-[10px] font-mono text-neutral-400 hover:text-red-400 uppercase tracking-wider cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-mono text-neutral-400 hover:text-red-400 uppercase tracking-wider cursor-pointer"
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3.5 h-3.5" />
                     Remove
                   </button>
                 )}

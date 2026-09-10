@@ -27,9 +27,10 @@ export const CustomerAvatar: React.FC<CustomerAvatarProps> = React.memo(({
     xl: 'w-18 h-18 sm:w-20 sm:h-20 text-xl sm:text-2xl',
   }[size];
 
-  const hasCustomPhoto = Boolean(avatarUrl && !imageFailed);
+  const safeAvatarUrl = typeof avatarUrl === 'string' && avatarUrl.trim() !== '' ? avatarUrl.trim() : null;
+  const hasCustomPhoto = Boolean(safeAvatarUrl && !imageFailed);
 
-  if (hasCustomPhoto) {
+  if (hasCustomPhoto && safeAvatarUrl) {
     return (
       <div
         className={`relative shrink-0 rounded-full overflow-hidden border shadow-sm ${
@@ -37,7 +38,7 @@ export const CustomerAvatar: React.FC<CustomerAvatarProps> = React.memo(({
         } ${sizeClasses} ${className}`}
       >
         <img
-          src={avatarUrl}
+          src={safeAvatarUrl}
           alt={name ? `${name} profile` : 'Customer avatar'}
           className="w-full h-full object-cover rounded-full transition-transform duration-300 hover:scale-105"
           referrerPolicy="no-referrer"

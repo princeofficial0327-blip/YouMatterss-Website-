@@ -47,11 +47,29 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
           <p className="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[#B8B8B8] max-w-4xl leading-relaxed">
             {t.story.heroSubtitle}
           </p>
+
+          {/* Hero Conversion CTA */}
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <HeavyButton
+              onClick={() => navigateWithTransition('/contact', '08', 'CONTACT')}
+              className="px-8 py-4 bg-[#5E0ED7] hover:bg-[#4e09b5] text-white text-xs font-black tracking-[0.25em] uppercase border border-[#5E0ED7] shadow-[0_4px_20px_rgba(94,14,215,0.35)]"
+            >
+              <span>{t.story.workWithUs}</span>
+              <ArrowUpRight className="w-4 h-4 ml-1" />
+            </HeavyButton>
+
+            <a
+              href="#chapter-01"
+              className="px-6 py-4 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs font-bold tracking-[0.2em] uppercase border border-white/10 transition-colors inline-flex items-center gap-2"
+            >
+              <span>Explore The Blueprint</span>
+            </a>
+          </div>
         </div>
       </section>
 
       {/* Chapter 01: Why YOUMATTERS Exists & The Blind Spot */}
-      <section className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 border-b border-neutral-900 bg-[#030303] relative">
+      <section id="chapter-01" className="w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 border-b border-neutral-900 bg-[#030303] relative">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           <div className="lg:col-span-4 space-y-4">
             <span className="text-xs font-mono font-bold tracking-[0.3em] text-[#5E0ED7] uppercase">
@@ -106,17 +124,17 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
               <div className="p-5 bg-[#050505] border border-neutral-900">
                 <span className="text-xs font-mono font-black text-[#5E0ED7]">01</span>
-                <h4 className="text-sm font-black uppercase text-white mt-1.5">{t.story.creativeTitle}</h4>
+                <h3 className="text-sm font-black uppercase text-white mt-1.5">{t.story.creativeTitle}</h3>
                 <p className="text-xs text-[#777777] font-bold mt-1 uppercase">{t.story.creativeDesc}</p>
               </div>
               <div className="p-5 bg-[#050505] border border-neutral-900">
                 <span className="text-xs font-mono font-black text-[#5E0ED7]">02</span>
-                <h4 className="text-sm font-black uppercase text-white mt-1.5">{t.story.digitalTitle}</h4>
+                <h3 className="text-sm font-black uppercase text-white mt-1.5">{t.story.digitalTitle}</h3>
                 <p className="text-xs text-[#777777] font-bold mt-1 uppercase">{t.story.digitalDesc}</p>
               </div>
               <div className="p-5 bg-[#050505] border border-neutral-900">
                 <span className="text-xs font-mono font-black text-[#5E0ED7]">03</span>
-                <h4 className="text-sm font-black uppercase text-white mt-1.5">{t.story.perfTitle}</h4>
+                <h3 className="text-sm font-black uppercase text-white mt-1.5">{t.story.perfTitle}</h3>
                 <p className="text-xs text-[#777777] font-bold mt-1 uppercase">{t.story.perfDesc}</p>
               </div>
             </div>
@@ -170,7 +188,7 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
               </div>
               <div className="pt-4 border-t border-neutral-900 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
-                <span className="text-[10px] tracking-widest text-[#777777] font-bold uppercase">{t.story.tenetBadge}</span>
+                <span className="text-xs font-mono tracking-wider text-[#777777] font-bold uppercase">{t.story.tenetBadge}</span>
               </div>
             </TiltCard>
 
@@ -186,7 +204,7 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
               </div>
               <div className="pt-4 border-t border-neutral-900 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
-                <span className="text-[10px] tracking-widest text-[#777777] font-bold uppercase">{t.story.tenetBadge}</span>
+                <span className="text-xs font-mono tracking-wider text-[#777777] font-bold uppercase">{t.story.tenetBadge}</span>
               </div>
             </TiltCard>
 
@@ -202,7 +220,7 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onOpenMenu }) => {
               </div>
               <div className="pt-4 border-t border-neutral-900 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#5E0ED7]" />
-                <span className="text-[10px] tracking-widest text-[#777777] font-bold uppercase">{t.story.tenetBadge}</span>
+                <span className="text-xs font-mono tracking-wider text-[#777777] font-bold uppercase">{t.story.tenetBadge}</span>
               </div>
             </TiltCard>
           </div>

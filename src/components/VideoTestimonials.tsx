@@ -88,10 +88,10 @@ const VideoTrainCard: React.FC<VideoTrainCardProps> = React.memo(({ item, index,
       <div className="space-y-4 sm:space-y-5">
         {/* Top Header Row: Metric Badge & Verified Tag */}
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[10px] sm:text-[11px] font-mono font-black text-[#5E0ED7] uppercase tracking-widest px-3 py-1 rounded-full bg-[#5E0ED7]/10 border border-[#5E0ED7]/30">
+          <span className="text-xs font-mono font-bold text-[#5E0ED7] uppercase tracking-wider px-3 py-1 rounded-full bg-[#5E0ED7]/10 border border-[#5E0ED7]/30">
             {item.metric || 'VERIFIED IMPACT'}
           </span>
-          <span className="text-[10px] font-mono text-neutral-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+          <span className="text-xs font-mono text-neutral-400 font-medium uppercase tracking-wider flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             VERIFIED CLIENT
           </span>
@@ -100,17 +100,23 @@ const VideoTrainCard: React.FC<VideoTrainCardProps> = React.memo(({ item, index,
         {/* Video Preview Box */}
         <div className="relative aspect-video rounded-2xl overflow-hidden bg-black border border-white/10 shadow-inner group/videoContainer">
           {/* Muted auto-looping teaser video */}
-          <video
-            ref={videoRef}
-            src={item.videoUrl}
-            poster={item.poster}
-            playsInline
-            muted
-            autoPlay
-            loop
-            preload="metadata"
-            className="w-full h-full object-cover transition-transform duration-500 group-hover/videoContainer:scale-105"
-          />
+          {item.videoUrl && item.videoUrl.trim() !== '' ? (
+            <video
+              ref={videoRef}
+              src={item.videoUrl.trim()}
+              poster={item.poster && item.poster.trim() !== '' ? item.poster.trim() : undefined}
+              playsInline
+              muted
+              autoPlay
+              loop
+              preload="metadata"
+              className="w-full h-full object-cover transition-transform duration-500 group-hover/videoContainer:scale-105"
+            />
+          ) : (
+            <div className="w-full h-full bg-neutral-950 flex items-center justify-center">
+              <span className="text-xs font-mono text-neutral-500 uppercase">NO VIDEO ARCHIVE</span>
+            </div>
+          )}
 
           {/* Vignette Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30 pointer-events-none" />
@@ -145,13 +151,13 @@ const VideoTrainCard: React.FC<VideoTrainCardProps> = React.memo(({ item, index,
       {/* Attribution & Organization Footer */}
       <div className="pt-4 mt-4 sm:pt-5 sm:mt-5 border-t border-white/10 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h4 className="text-xs sm:text-sm font-black text-white uppercase tracking-wider font-['Inter',sans-serif] truncate">
+          <h3 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider font-['Inter',sans-serif] truncate">
             — {displayName}
-          </h4>
-          <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold text-neutral-400 uppercase mt-0.5 truncate">
+          </h3>
+          <div className="flex items-center gap-1.5 text-xs font-mono text-neutral-400 uppercase mt-0.5 truncate">
             <span className="truncate">{displayCompany}</span>
             <span>•</span>
-            <span className="text-[#888888] shrink-0">{displayRole}</span>
+            <span className="text-neutral-400 shrink-0">{displayRole}</span>
           </div>
         </div>
 
@@ -324,18 +330,24 @@ const TheaterPlayerModal: React.FC<TheaterPlayerModalProps> = React.memo(({ item
             className="relative aspect-video w-full bg-black cursor-pointer group/videoPlayer overflow-hidden"
             onClick={togglePlay}
           >
-            <video
-              ref={videoRef}
-              src={item.videoUrl}
-              poster={item.poster}
-              playsInline
-              muted={isMuted}
-              preload="auto"
-              onTimeUpdate={handleTimeUpdate}
-              onLoadedMetadata={handleLoadedMetadata}
-              onEnded={() => setIsPlaying(false)}
-              className="w-full h-full object-cover"
-            />
+            {item.videoUrl && item.videoUrl.trim() !== '' ? (
+              <video
+                ref={videoRef}
+                src={item.videoUrl.trim()}
+                poster={item.poster && item.poster.trim() !== '' ? item.poster.trim() : undefined}
+                playsInline
+                muted={isMuted}
+                preload="auto"
+                onTimeUpdate={handleTimeUpdate}
+                onLoadedMetadata={handleLoadedMetadata}
+                onEnded={() => setIsPlaying(false)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-black">
+                <span className="text-xs font-mono text-neutral-500 uppercase">VIDEO STREAM UNAVAILABLE</span>
+              </div>
+            )}
 
             {/* Play/Pause Overlay indicator */}
             {!isPlaying && (

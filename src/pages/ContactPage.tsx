@@ -307,6 +307,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onOpenMenu }) => {
                         <option value="04 PERFORMANCE">04 PERFORMANCE MARKETING (META & GOOGLE ADS)</option>
                         <option value="05 CONTENT">05 CREATIVE CONTENT (REELS & VISUAL STORYTELLING)</option>
                         <option value="06 DIGITAL GROWTH">06 DIGITAL GROWTH (CONVERSION & FUNNELS)</option>
+                        <option value="07 BUSINESS SYSTEMS">07 BUSINESS SYSTEMS (CUSTOMIZED CRM DEVELOPMENT)</option>
                         <option value="MULTI-STUDIO MANDATE">MULTI-STUDIO FULL-STACK MANDATE</option>
                       </select>
                     </div>

@@ -286,6 +286,9 @@ export interface TranslationSchema {
     aiTitle: string;
     aiDesc: string;
     aiTimeline: string;
+    crmTitle?: string;
+    crmDesc?: string;
+    crmTimeline?: string;
     deliverablesLabel: string;
     timelineLabel: string;
     viewDetails: string;

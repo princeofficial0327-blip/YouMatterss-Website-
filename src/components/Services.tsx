@@ -7,6 +7,7 @@ import {
   TrendingUp, 
   Film, 
   Rocket, 
+  Building2,
   ArrowUpRight 
 } from 'lucide-react';
 import { ServiceItem } from '../types';
@@ -61,6 +62,15 @@ const services: ServiceItem[] = [
     iconName: 'Rocket',
     tags: ['AI Workflows', 'Lead Routing', 'CRM Sync', 'Automations'],
   },
+  {
+    id: 'business-systems',
+    number: '07',
+    category: 'BUSINESS SYSTEMS',
+    title: 'CUSTOMIZED CRM DEVELOPMENT',
+    description: 'Custom CRM systems built for PVT LTD companies to manage employees, customers, leads, operations, workflows and business data from one centralized platform.',
+    iconName: 'Building2',
+    tags: ['CUSTOM CRM', 'EMPLOYEE MANAGEMENT', 'BUSINESS AUTOMATION', 'WORKFLOW SYSTEMS'],
+  },
 ];
 
 const renderIcon = (name: string) => {
@@ -72,6 +82,7 @@ const renderIcon = (name: string) => {
     case 'TrendingUp': return <TrendingUp {...iconProps} />;
     case 'Film': return <Film {...iconProps} />;
     case 'Rocket': return <Rocket {...iconProps} />;
+    case 'Building2': return <Building2 {...iconProps} />;
     default: return <Sparkles {...iconProps} />;
   }
 };

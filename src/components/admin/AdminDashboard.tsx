@@ -877,7 +877,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
                         SERVICE BRIEFING VIDEOS
                       </h2>
                       <p className="text-xs text-neutral-400 font-sans mt-1">
-                        Manage high-definition video presentations for the 6 core agency disciplines.
+                        Manage high-definition video presentations for the core agency disciplines.
                       </p>
                     </div>
                   </div>
@@ -1412,9 +1412,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
                         </div>
 
                         <div className="relative w-full h-80 rounded-2xl bg-black border border-white/10 overflow-hidden flex items-center justify-center">
-                          {founderProfile?.photo ? (
+                          {founderProfile?.photo && typeof founderProfile.photo === 'string' && founderProfile.photo.trim() !== '' ? (
                             <img
-                              src={founderProfile.photo}
+                              src={founderProfile.photo.trim()}
                               alt="Founder Portrait Preview"
                               className="w-full h-full object-cover transition-transform duration-300"
                               style={{

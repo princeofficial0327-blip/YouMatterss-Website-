@@ -1,15 +1,11 @@
-import React, { useRef, useState, useEffect, useMemo } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { TiltCard } from '../components/3d/TiltCard';
-import { HeavyButton } from '../components/3d/MagneticButton';
 import { Founder } from '../components/Founder';
 import { Pricing } from '../components/Pricing';
 import { VideoTestimonials } from '../components/VideoTestimonials';
 import { OfferCountdown } from '../components/OfferCountdown';
-import { usePageTransition } from '../components/PageTransitionOverlay';
 import { useLanguage } from '../context/LanguageContext';
 import { DEFAULT_MEDIA } from '../config/images';
 
@@ -20,7 +16,6 @@ interface HomePageProps {
 export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const heroSectionRef = useRef<HTMLElement>(null);
-  const { navigateWithTransition } = usePageTransition();
   const { t } = useLanguage();
 
   // Pause Hero background video when scrolled out of view or tab hidden to preserve GPU/battery
@@ -59,27 +54,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
-
-  const expertiseHighlights = useMemo(() => [
-    {
-      category: t.home.brandingCategory,
-      title: t.home.brandingTitle,
-      desc: t.home.brandingDesc,
-      tags: ['Brand Strategy', 'Visual Identity', 'Typography Systems', 'Design Systems'],
-    },
-    {
-      category: t.home.digitalCategory,
-      title: t.home.digitalTitle,
-      desc: t.home.digitalDesc,
-      tags: ['React & Next.js', 'WebGL & 3D', 'Headless CMS', 'Motion Systems'],
-    },
-    {
-      category: t.home.perfCategory,
-      title: t.home.perfTitle,
-      desc: t.home.perfDesc,
-      tags: ['Conversion Rate Optimization', 'Paid Acquisition', 'Funnel Analytics', 'Retention'],
-    },
-  ], [t]);
 
   // Cinematic opening sequence
   const [openingPhase, setOpeningPhase] = useState<'punchline' | 'reveal' | 'ready'>('punchline');
@@ -168,15 +142,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
       <section ref={heroSectionRef} className="relative w-full min-h-screen flex flex-col justify-between overflow-hidden bg-[#000000]">
         {/* Fullscreen Video Background */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <video
-            ref={videoRef}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-60 scale-105 filter brightness-95 contrast-125"
-            src={DEFAULT_MEDIA.heroVideo}
-          />
+          {DEFAULT_MEDIA.heroVideo && DEFAULT_MEDIA.heroVideo.trim() !== '' ? (
+            <video
+              ref={videoRef}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover opacity-60 scale-105 filter brightness-95 contrast-125"
+              src={DEFAULT_MEDIA.heroVideo.trim()}
+            />
+          ) : null}
           {/* True cinematic dark grading overlays */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/35 to-black pointer-events-none" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(94,14,215,0.18)_0%,transparent_60%)] pointer-events-none" />
@@ -347,134 +323,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenMenu }) => {
           ))}
         </motion.div>
       </div>
-
-      {/* ========================================================================= */}
-      {/* 3. EXPERTISE CAPABILITIES (BRAND, DIGITAL & GROWTH) */}
-      {/* ========================================================================= */}
-      <section className="w-full bg-[#030303] py-24 sm:py-32 px-5 sm:px-8 md:px-12 relative overflow-hidden border-b border-neutral-900">
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-            <div className="space-y-4 max-w-2xl">
-              <div className="flex items-center gap-3">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#5E0ED7]" />
-                <span className="text-xs font-mono font-bold tracking-[0.16em] text-[#5E0ED7] uppercase">
-                  {t.home.expertiseBadge}
-                </span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase text-white leading-tight font-['Inter',sans-serif]">
-                {t.home.expertiseTitle}
-              </h2>
-            </div>
-
-            <HeavyButton
-              onClick={() => navigateWithTransition('/expertise', '01', t.nav.expertise)}
-              className="px-6 py-3 rounded-full bg-white/[0.04] hover:bg-[#5E0ED7] text-white text-xs font-bold tracking-[0.12em] uppercase border border-white/10"
-            >
-              <span>{t.home.viewFullCapabilities}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 ml-1 text-[#5E0ED7]" />
-            </HeavyButton>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {expertiseHighlights.map((item, idx) => (
-              <TiltCard
-                key={idx}
-                className="p-8 sm:p-10 rounded-[32px] bg-[#050505]/90 border border-white/10 hover:border-[#5E0ED7]/50 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.9)] flex flex-col justify-between min-h-[360px] group transition-all"
-              >
-                <div className="space-y-4">
-                  <span className="text-xs font-mono font-bold text-[#5E0ED7] tracking-[0.14em] block">
-                    {item.category}
-                  </span>
-                  <h3 className="text-2xl font-black uppercase tracking-tight text-white group-hover:text-[#5E0ED7] transition-colors font-['Inter',sans-serif]">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-[#D0D0D0] font-medium leading-[1.6]">
-                    {item.desc}
-                  </p>
-                </div>
-
-                <div className="pt-6 border-t border-white/10 flex flex-wrap gap-2">
-                  {item.tags.map((tag, tIdx) => (
-                    <span
-                      key={tIdx}
-                      className="px-3 py-1 rounded-full bg-white/[0.03] border border-white/10 text-xs font-mono font-bold text-neutral-300 uppercase tracking-wide"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </TiltCard>
-            ))}
-          </div>
-
-          {/* ========================================================================= */}
-          {/* ANIMATED MOVING HORIZONTAL LINE */}
-          {/* ========================================================================= */}
-          <div className="relative w-full h-[1px] bg-white/10 overflow-hidden my-14 sm:my-18">
-            <motion.div
-              animate={{ x: ['-100%', '200%'] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute top-0 left-0 w-1/3 h-full bg-gradient-to-r from-transparent via-[#5E0ED7] to-transparent pointer-events-none transform-gpu"
-              style={{ willChange: 'transform' }}
-            />
-          </div>
-
-          {/* ========================================================================= */}
-          {/* PREMIUM EDITORIAL BRAND STATEMENT (LEFT-ALIGNED UNDER THE MOVING LINE) */}
-          {/* ========================================================================= */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="lg:col-span-8 xl:col-span-7 space-y-6"
-            >
-              {/* Statement Heading */}
-              <div className="space-y-3">
-                <h3 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white leading-tight font-['Inter',sans-serif]">
-                  WE DON'T JUST BUILD.<br />
-                  <span className="text-[#5E0ED7]">WE CREATE ADVANTAGE.</span>
-                </h3>
-              </div>
-
-              {/* Supporting Copy */}
-              <p className="text-base sm:text-lg text-[#D0D0D0] font-medium leading-[1.65] max-w-2xl font-['Inter',sans-serif]">
-                YOUMATTERS combines strategic thinking, fearless creativity and precise digital execution to transform ambitious businesses into brands that lead, compete and grow.
-              </p>
-
-              {/* Small Premium Indicator: STRATEGY → CREATIVE → TECHNOLOGY → PERFORMANCE */}
-              <div className="pt-1">
-                <div className="inline-flex flex-wrap items-center gap-2 sm:gap-3 py-2.5 px-4.5 rounded-full bg-white/[0.03] border border-white/10 text-xs font-mono font-bold tracking-[0.14em] text-[#CCCCCC] uppercase backdrop-blur-md">
-                  <span className="text-white">STRATEGY</span>
-                  <span className="text-[#5E0ED7]">→</span>
-                  <span className="text-white">CREATIVE</span>
-                  <span className="text-[#5E0ED7]">→</span>
-                  <span className="text-white">TECHNOLOGY</span>
-                  <span className="text-[#5E0ED7]">→</span>
-                  <span className="text-white">PERFORMANCE</span>
-                </div>
-              </div>
-
-              {/* Subtle CTA: DISCOVER OUR APPROACH ↗ */}
-              <div className="pt-2">
-                <button
-                  onClick={() => navigateWithTransition('/story', '00', t.nav.story)}
-                  className="group inline-flex items-center gap-3 px-6 py-3.5 rounded-full bg-[#050505] hover:bg-[#5E0ED7] border border-white/15 hover:border-[#5E0ED7] text-white text-xs font-bold tracking-[0.14em] uppercase backdrop-blur-xl transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.6)] cursor-pointer"
-                >
-                  <span>DISCOVER OUR APPROACH</span>
-                  <span className="w-6 h-6 rounded-full bg-white/10 group-hover:bg-white/20 flex items-center justify-center transition-colors">
-                    <ArrowUpRight className="w-3.5 h-3.5 text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </span>
-                </button>
-              </div>
-            </motion.div>
-
-            {/* Right side: generous open negative space */}
-            <div className="hidden lg:block lg:col-span-4 xl:col-span-5 pointer-events-none min-h-[100px]" />
-          </div>
-        </div>
-      </section>
 
       {/* ========================================================================= */}
       {/* 5. OWNER / FOUNDER SECTION (NEAR THE BOTTOM OF THE FIRST PAGE) */}

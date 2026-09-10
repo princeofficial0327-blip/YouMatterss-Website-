@@ -14,6 +14,7 @@ export interface StatItem {
 export interface ServiceItem {
   id: string;
   number: string;
+  category?: string;
   title: string;
   description: string;
   deliverables?: string[];
