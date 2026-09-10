@@ -4,7 +4,9 @@ import path from 'path';
 import fs from 'fs';
 import cookieParser from 'cookie-parser';
 import crypto from 'crypto';
+import Razorpay from 'razorpay';
 import { createServer as createViteServer } from 'vite';
+import { COUNTRIES_PRICING, DEFAULT_COUNTRY, getPlanDetailsById } from './src/config/pricing';
 
 // Server-side Environment Variables Reader (Dynamically evaluated at runtime)
 function getAdminCredentials() {
@@ -77,6 +79,94 @@ function getAdminCredentials() {
   };
 }
 
+// Server-side Razorpay Credentials Reader (Dynamically evaluated at runtime)
+function getRazorpayCredentials() {
+  const devEnvPath = path.resolve(process.cwd(), '..', '.dev.env.json');
+  let devEnv: Record<string, string> = {};
+  if (fs.existsSync(devEnvPath)) {
+    try {
+      devEnv = JSON.parse(fs.readFileSync(devEnvPath, 'utf-8'));
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  const localEnvPath = path.resolve(process.cwd(), '.env');
+  let localEnv: Record<string, string> = {};
+  if (fs.existsSync(localEnvPath)) {
+    try {
+      const lines = fs.readFileSync(localEnvPath, 'utf-8').split('\n');
+      for (const line of lines) {
+        const m = line.match(/^\s*([\w.-]+)\s*=\s*(.*)?\s*$/);
+        if (m) {
+          localEnv[m[1]] = m[2] ? m[2].replace(/(^['"]|['"]$)/g, '') : '';
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Priority: AI Studio UI settings (.dev.env.json) -> process.env -> local .env
+  const rawKeyId =
+    (devEnv && devEnv.RAZORPAY_KEY_ID) ||
+    process.env.RAZORPAY_KEY_ID ||
+    (localEnv && localEnv.RAZORPAY_KEY_ID) ||
+    '';
+
+  const rawKeySecret =
+    (devEnv && devEnv.RAZORPAY_KEY_SECRET) ||
+    process.env.RAZORPAY_KEY_SECRET ||
+    (localEnv && localEnv.RAZORPAY_KEY_SECRET) ||
+    '';
+
+  const rawWebhookSecret =
+    (devEnv && devEnv.RAZORPAY_WEBHOOK_SECRET) ||
+    process.env.RAZORPAY_WEBHOOK_SECRET ||
+    (localEnv && localEnv.RAZORPAY_WEBHOOK_SECRET) ||
+    '';
+
+  const cleanKeyId = String(rawKeyId).trim().replace(/^['"]|['"]$/g, '');
+  const cleanKeySecret = String(rawKeySecret).trim().replace(/^['"]|['"]$/g, '');
+  const cleanWebhookSecret = String(rawWebhookSecret).trim().replace(/^['"]|['"]$/g, '');
+
+  return {
+    keyId: cleanKeyId,
+    keySecret: cleanKeySecret,
+    webhookSecret: cleanWebhookSecret || cleanKeySecret,
+    isConfigured: Boolean(cleanKeyId && cleanKeySecret),
+    isTestMode: cleanKeyId.startsWith('rzp_test_'),
+    isLiveMode: cleanKeyId.startsWith('rzp_live_'),
+  };
+}
+
+// Lazy initialization of Razorpay SDK to avoid startup crashes if keys are unset
+function getRazorpayInstance(): { rzp: any; creds: ReturnType<typeof getRazorpayCredentials> } {
+  const creds = getRazorpayCredentials();
+  if (!creds.isConfigured) {
+    throw new Error(
+      'Razorpay payment gateway credentials not configured. Please set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in your hosting environment variables.'
+    );
+  }
+  const rzp = new (Razorpay as any)({
+    key_id: creds.keyId,
+    key_secret: creds.keySecret,
+  });
+  return { rzp, creds };
+}
+
+function getAmountInSubunits(amount: number, currency: string = 'INR'): number {
+  const zeroDecimalCurrencies = ['JPY', 'KRW', 'VND', 'CLP', 'PYG'];
+  if (zeroDecimalCurrencies.includes(currency.toUpperCase())) {
+    return Math.round(amount);
+  }
+  const threeDecimalCurrencies = ['KWD', 'BHD', 'OMR'];
+  if (threeDecimalCurrencies.includes(currency.toUpperCase())) {
+    return Math.round(amount * 1000);
+  }
+  return Math.round(amount * 100);
+}
+
 const DATA_DIR = path.join(process.cwd(), 'data');
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 
@@ -100,6 +190,9 @@ const FOUNDER_FILE = path.join(DATA_DIR, 'founder_profile.json');
 const BUSINESS_INFO_FILE = path.join(DATA_DIR, 'business_info.json');
 const SOCIAL_LINKS_FILE = path.join(DATA_DIR, 'social_links.json');
 const WEBSITE_CONTENT_FILE = path.join(DATA_DIR, 'website_content.json');
+const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
+const PROCESSED_WEBHOOKS_FILE = path.join(DATA_DIR, 'processed_webhooks.json');
+
 
 // --- Helper for Safe JSON Reads/Writes ---
 function readJsonFile<T>(filePath: string, fallback: T): T {
@@ -570,6 +663,56 @@ function loadWebsiteContent() {
   return { ...DEFAULT_WEBSITE_CONTENT, ...existing };
 }
 
+export interface OrderItem {
+  id: string;
+  orderNumber: string;
+  planId: string;
+  planName: string;
+  countryCode: string;
+  currency: string;
+  currencySymbol: string;
+  basePrice: number;
+  discountCode?: string;
+  discountAmount: number;
+  finalPrice: number;
+  customer: {
+    fullName: string;
+    email: string;
+    phone: string;
+    company?: string;
+    billingAddress?: string;
+    city?: string;
+    stateRegion?: string;
+    postalCode?: string;
+    projectDetails?: string;
+  };
+  status: 'CREATED' | 'PAYMENT_PENDING' | 'PAID' | 'FAILED' | 'CANCELLED';
+  paymentMethod?: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  razorpaySignature?: string;
+  createdAt: string;
+  updatedAt: string;
+  paidAt?: string;
+  failureReason?: string;
+}
+
+function loadOrders(): OrderItem[] {
+  return readJsonFile<OrderItem[]>(ORDERS_FILE, []);
+}
+
+function saveOrders(orders: OrderItem[]): void {
+  writeJsonFile(ORDERS_FILE, orders);
+}
+
+function loadProcessedWebhooks(): string[] {
+  return readJsonFile<string[]>(PROCESSED_WEBHOOKS_FILE, []);
+}
+
+function saveProcessedWebhooks(events: string[]): void {
+  writeJsonFile(PROCESSED_WEBHOOKS_FILE, events);
+}
+
 // Ensure seed files exist on disk
 if (!fs.existsSync(SETTINGS_FILE)) writeJsonFile(SETTINGS_FILE, DEFAULT_SETTINGS);
 if (!fs.existsSync(SERVICE_VIDEOS_FILE)) writeJsonFile(SERVICE_VIDEOS_FILE, DEFAULT_SERVICE_VIDEOS);
@@ -579,6 +722,8 @@ if (!fs.existsSync(BUSINESS_INFO_FILE)) writeJsonFile(BUSINESS_INFO_FILE, DEFAUL
 if (!fs.existsSync(SOCIAL_LINKS_FILE)) writeJsonFile(SOCIAL_LINKS_FILE, DEFAULT_SOCIAL_CONFIG);
 if (!fs.existsSync(PRICING_FILE)) writeJsonFile(PRICING_FILE, DEFAULT_PRICING_OVERRIDES);
 if (!fs.existsSync(WEBSITE_CONTENT_FILE)) writeJsonFile(WEBSITE_CONTENT_FILE, DEFAULT_WEBSITE_CONTENT);
+if (!fs.existsSync(ORDERS_FILE)) writeJsonFile(ORDERS_FILE, []);
+if (!fs.existsSync(PROCESSED_WEBHOOKS_FILE)) writeJsonFile(PROCESSED_WEBHOOKS_FILE, []);
 
 function formatCurrency(amount: number, symbol: string = '₹'): string {
   const rounded = Math.round(amount * 100) / 100;
@@ -588,6 +733,172 @@ function formatCurrency(amount: number, symbol: string = '₹'): string {
     maximumFractionDigits: 2,
   });
   return `${symbol}${formatted}`;
+}
+
+// Reusable internal discount recorder
+function recordDiscountUsageInternal(code: string, email: string, planId: string, finalPrice: number) {
+  const currentSettings = loadSettings();
+  const currentUsage = loadUsage();
+  const cleanEmail = (email || '').trim().toLowerCase();
+  const cleanCode = (code || '').trim().toUpperCase();
+
+  if (cleanEmail) {
+    const alreadyRecorded = currentUsage.some(
+      (u) =>
+        u.email.toLowerCase() === cleanEmail &&
+        u.code === cleanCode &&
+        Date.now() - new Date(u.usedAt).getTime() < 60000
+    );
+    if (!alreadyRecorded) {
+      currentUsage.push({
+        email: cleanEmail,
+        code: cleanCode || currentSettings.code,
+        planId: planId || '',
+        finalPrice: Number(finalPrice) || 0,
+        usedAt: new Date().toISOString(),
+      });
+      saveUsage(currentUsage);
+    }
+  }
+
+  const currentUses = (currentSettings.usageCount || currentSettings.totalUsesCount || 0) + 1;
+  currentSettings.usageCount = currentUses;
+  currentSettings.totalUsesCount = currentUses;
+  currentSettings.updatedAt = new Date().toISOString();
+  saveSettings(currentSettings);
+}
+
+interface CalculatedOrderPricing {
+  valid: boolean;
+  error?: string;
+  planId: string;
+  planName: string;
+  countryCode: string;
+  currency: string;
+  currencySymbol: string;
+  basePrice: number;
+  discountCode?: string;
+  discountAmount: number;
+  finalPrice: number;
+  appliedLabel?: string;
+}
+
+// Canonical, server-authoritative pricing and discount engine
+function calculateServerOrderPricing(params: {
+  planId: string;
+  countryCode?: string;
+  promoCode?: string;
+  email?: string;
+}): CalculatedOrderPricing {
+  const countryCode = (params.countryCode || 'IN').toUpperCase();
+  const countryConfig = COUNTRIES_PRICING[countryCode] || COUNTRIES_PRICING[DEFAULT_COUNTRY];
+  const planInfo = getPlanDetailsById(params.planId, countryCode);
+
+  if (!planInfo) {
+    return {
+      valid: false,
+      error: 'Invalid plan selected.',
+      planId: params.planId,
+      planName: 'Unknown Plan',
+      countryCode,
+      currency: countryConfig.currency,
+      currencySymbol: countryConfig.symbol,
+      basePrice: 0,
+      discountAmount: 0,
+      finalPrice: 0,
+    };
+  }
+
+  const basePrice = planInfo.rawPrice;
+  const currentSettings = loadSettings();
+  const currentClaims = loadClaims();
+  const currentUsage = loadUsage();
+  const cleanCode = (params.promoCode || '').trim().toUpperCase();
+  const cleanEmail = (params.email || '').trim().toLowerCase();
+
+  let discountAmount = 0;
+  let appliedLabel = '';
+  let finalPrice = basePrice;
+  let activeDiscountCode = '';
+
+  // Check if promo code provided matches or direct active offer applies
+  const codeMatches = cleanCode && cleanCode === currentSettings.code.toUpperCase();
+  const isDirectOffer = !cleanCode && currentSettings.enabled;
+
+  if ((codeMatches || isDirectOffer) && currentSettings.enabled) {
+    const now = new Date().toISOString().slice(0, 10);
+    const dateValid =
+      (!currentSettings.validUntil || now <= currentSettings.validUntil) &&
+      (!currentSettings.validFrom || now >= currentSettings.validFrom);
+
+    const normalizedPlan = (planInfo.id || '').toLowerCase();
+    const planIsEligible =
+      currentSettings.eligiblePlans.includes('all') ||
+      currentSettings.eligiblePlans.includes(normalizedPlan) ||
+      (normalizedPlan === 'pro' && currentSettings.eligiblePlans.includes('pro-max')) ||
+      (normalizedPlan === 'promax' && currentSettings.eligiblePlans.includes('pro-max'));
+
+    const minOrderMet = currentSettings.minOrderValue <= 0 || basePrice >= currentSettings.minOrderValue;
+    const currentTotalUses = currentSettings.usageCount || currentSettings.totalUsesCount || 0;
+    const maxUsesNotReached = currentSettings.maxUses <= 0 || currentTotalUses < currentSettings.maxUses;
+
+    let feedbackMet = true;
+    if (currentSettings.feedbackRequired) {
+      if (cleanEmail) {
+        feedbackMet = currentClaims.some((c) => c.email.toLowerCase() === cleanEmail);
+      } else {
+        feedbackMet = false;
+      }
+    }
+
+    let oneUseMet = true;
+    if (currentSettings.oneUsePerCustomer && cleanEmail) {
+      const alreadyUsed = currentUsage.some(
+        (u) => u.email.toLowerCase() === cleanEmail && u.code === currentSettings.code
+      );
+      if (alreadyUsed) oneUseMet = false;
+    }
+
+    if (dateValid && planIsEligible && minOrderMet && maxUsesNotReached && feedbackMet && oneUseMet) {
+      activeDiscountCode = currentSettings.code;
+      if (currentSettings.discountType === 'percentage') {
+        appliedLabel = `Discount (${currentSettings.discountValue}%)`;
+        discountAmount = (basePrice * currentSettings.discountValue) / 100;
+        if (currentSettings.maxDiscount > 0) {
+          discountAmount = Math.min(discountAmount, currentSettings.maxDiscount);
+        }
+      } else {
+        appliedLabel = 'Discount';
+        discountAmount = Math.min(basePrice, currentSettings.discountValue);
+      }
+      discountAmount = Math.round(discountAmount * 100) / 100;
+      finalPrice = Math.max(0, Math.round((basePrice - discountAmount) * 100) / 100);
+    }
+  }
+
+  const planNames: Record<string, string> = {
+    welcome: 'Welcome Plan',
+    saga: 'Saga Plan',
+    'pro-max': 'Pro Max Plan',
+    'basic-website': 'Basic Website',
+    'business-website': 'Business Website',
+    'ecommerce-website': 'E-Commerce Website',
+  };
+  const planName = planNames[planInfo.id] || planInfo.id.toUpperCase();
+
+  return {
+    valid: true,
+    planId: planInfo.id,
+    planName,
+    countryCode,
+    currency: countryConfig.currency,
+    currencySymbol: countryConfig.symbol,
+    basePrice,
+    discountCode: activeDiscountCode || undefined,
+    discountAmount,
+    finalPrice,
+    appliedLabel,
+  };
 }
 
 // =========================================================================
@@ -600,8 +911,16 @@ async function startServer() {
 
   // Middlewares
   app.use(cookieParser());
-  app.use(express.json({ limit: '25mb' }));
+  app.use(
+    express.json({
+      limit: '25mb',
+      verify: (req: any, _res, buf) => {
+        req.rawBody = buf;
+      },
+    })
+  );
   app.use(express.urlencoded({ extended: true, limit: '25mb' }));
+
 
   // Serve persistent uploaded media statically
   app.use('/uploads', express.static(UPLOADS_DIR));
@@ -1023,6 +1342,464 @@ async function startServer() {
     saveSettings(currentSettings);
 
     res.json({ success: true, totalUses: currentUses, usageCount: currentUses });
+  });
+
+  // =========================================================================
+  // 2.5 RAZORPAY PAYMENT GATEWAY & SECURE ORDER APIS
+  // =========================================================================
+
+  // GET /api/razorpay/config-status (Public status of payment gateway integration)
+  app.get('/api/razorpay/config-status', (req, res) => {
+    const creds = getRazorpayCredentials();
+    const host = req.get('host') || 'youmatterss.com';
+    const protocol = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
+    const webhookUrl = `${protocol}://${host}/api/razorpay/webhook`;
+
+    res.json({
+      configured: creds.isConfigured,
+      keyId: creds.isConfigured ? creds.keyId : null,
+      mode: creds.isLiveMode ? 'live' : creds.isTestMode ? 'test' : 'unconfigured',
+      webhookConfigured: Boolean(creds.webhookSecret),
+      webhookUrl,
+      recommendedEvents: ['payment.captured', 'payment.failed', 'order.paid'],
+    });
+  });
+
+  // POST /api/razorpay/create-order (Secure server-side order creation)
+  app.post('/api/razorpay/create-order', async (req, res) => {
+    try {
+      const { planId, countryCode, promoCode, customer } = req.body || {};
+
+      if (!planId) {
+        return res.status(400).json({ success: false, error: 'Plan ID is required.' });
+      }
+
+      if (!customer || !customer.fullName || !customer.email || !customer.phone) {
+        return res.status(400).json({
+          success: false,
+          error: 'Customer name, email address, and phone number are required.',
+        });
+      }
+
+      const creds = getRazorpayCredentials();
+      if (!creds.isConfigured) {
+        return res.status(503).json({
+          success: false,
+          error:
+            'Razorpay payment gateway is not configured on this server. Please ensure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are configured in the hosting environment.',
+        });
+      }
+
+      const { rzp } = getRazorpayInstance();
+
+      // Server-side authoritative price calculation — NEVER trust frontend amount
+      const calculated = calculateServerOrderPricing({
+        planId,
+        countryCode,
+        promoCode,
+        email: customer.email,
+      });
+
+      if (!calculated.valid) {
+        return res.status(400).json({
+          success: false,
+          error: calculated.error || 'Selected plan pricing could not be validated.',
+        });
+      }
+
+      const amountInSubunits = getAmountInSubunits(calculated.finalPrice, calculated.currency);
+      if (amountInSubunits <= 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'Calculated order amount must be greater than zero.',
+        });
+      }
+
+      const orders = loadOrders();
+      const internalId = `ord_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+      const orderNumber = `YM-ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+
+      // Razorpay receipt max 40 chars
+      const receiptId = orderNumber.slice(0, 40);
+
+      const rzpOrder: any = await rzp.orders.create({
+        amount: amountInSubunits,
+        currency: calculated.currency,
+        receipt: receiptId,
+        notes: {
+          internalOrderId: internalId,
+          orderNumber,
+          planId: calculated.planId,
+          customerName: String(customer.fullName).slice(0, 50),
+          customerEmail: String(customer.email).slice(0, 50),
+          customerPhone: String(customer.phone).slice(0, 30),
+          discountCode: calculated.discountCode || 'NONE',
+        },
+      });
+
+      const newOrder: OrderItem = {
+        id: internalId,
+        orderNumber,
+        planId: calculated.planId,
+        planName: calculated.planName,
+        countryCode: calculated.countryCode,
+        currency: calculated.currency,
+        currencySymbol: calculated.currencySymbol,
+        basePrice: calculated.basePrice,
+        discountCode: calculated.discountCode,
+        discountAmount: calculated.discountAmount,
+        finalPrice: calculated.finalPrice,
+        customer: {
+          fullName: String(customer.fullName).trim(),
+          email: String(customer.email).trim().toLowerCase(),
+          phone: String(customer.phone).trim(),
+          company: customer.company ? String(customer.company).trim() : undefined,
+          billingAddress: customer.billingAddress ? String(customer.billingAddress).trim() : undefined,
+          city: customer.city ? String(customer.city).trim() : undefined,
+          stateRegion: customer.stateRegion ? String(customer.stateRegion).trim() : undefined,
+          postalCode: customer.postalCode ? String(customer.postalCode).trim() : undefined,
+          projectDetails: customer.projectDetails ? String(customer.projectDetails).trim() : undefined,
+        },
+        status: 'PAYMENT_PENDING',
+        razorpayOrderId: rzpOrder.id,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      orders.push(newOrder);
+      saveOrders(orders);
+
+      return res.json({
+        success: true,
+        keyId: creds.keyId,
+        orderId: rzpOrder.id,
+        amount: rzpOrder.amount,
+        currency: rzpOrder.currency,
+        internalOrderId: newOrder.id,
+        orderNumber: newOrder.orderNumber,
+        planName: newOrder.planName,
+        basePrice: newOrder.basePrice,
+        finalPrice: newOrder.finalPrice,
+        discountAmount: newOrder.discountAmount,
+        currencySymbol: newOrder.currencySymbol,
+        customer: {
+          fullName: newOrder.customer.fullName,
+          email: newOrder.customer.email,
+          phone: newOrder.customer.phone,
+        },
+      });
+    } catch (err: any) {
+      console.error('[Create Razorpay Order Error]:', err);
+      const msg = err?.error?.description || err?.message || 'Failed to initialize payment gateway order.';
+      return res.status(500).json({ success: false, error: msg });
+    }
+  });
+
+  // POST /api/razorpay/verify-payment (Server-side HMAC verification and state transition)
+  app.post('/api/razorpay/verify-payment', async (req, res) => {
+    try {
+      const { internalOrderId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body || {};
+
+      if (!internalOrderId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return res.status(400).json({
+          success: false,
+          error: 'Missing required payment verification parameters.',
+        });
+      }
+
+      const creds = getRazorpayCredentials();
+      if (!creds.isConfigured) {
+        return res.status(503).json({
+          success: false,
+          error: 'Razorpay payment gateway credentials not configured on server.',
+        });
+      }
+
+      const orders = loadOrders();
+      const order = orders.find((o) => o.id === internalOrderId || o.razorpayOrderId === razorpay_order_id);
+
+      if (!order) {
+        return res.status(404).json({
+          success: false,
+          error: 'Order record not found.',
+        });
+      }
+
+      // Idempotency: if already marked PAID, return success immediately
+      if (order.status === 'PAID') {
+        return res.json({
+          success: true,
+          alreadyPaid: true,
+          orderNumber: order.orderNumber,
+          transactionId: order.razorpayPaymentId || razorpay_payment_id,
+          order,
+        });
+      }
+
+      // 1. Verify HMAC SHA256 signature server-side
+      const expectedSignature = crypto
+        .createHmac('sha256', creds.keySecret)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest('hex');
+
+      if (expectedSignature !== razorpay_signature) {
+        order.status = 'FAILED';
+        order.failureReason = 'Cryptographic signature mismatch';
+        order.updatedAt = new Date().toISOString();
+        saveOrders(orders);
+        return res.status(400).json({
+          success: false,
+          error: 'Payment signature mismatch. Transaction not authorized.',
+        });
+      }
+
+      // 2. Fetch payment entity from Razorpay to verify amount, currency, and capture status
+      const { rzp } = getRazorpayInstance();
+      let payment: any = null;
+      try {
+        payment = await rzp.payments.fetch(razorpay_payment_id);
+      } catch (fetchErr: any) {
+        console.error('[Razorpay Fetch Payment Error]:', fetchErr);
+      }
+
+      if (!payment) {
+        order.status = 'FAILED';
+        order.failureReason = 'Payment record not found on Razorpay';
+        order.updatedAt = new Date().toISOString();
+        saveOrders(orders);
+        return res.status(400).json({
+          success: false,
+          error: 'Payment could not be verified with gateway.',
+        });
+      }
+
+      // Verify payment order ID
+      if (payment.order_id && payment.order_id !== razorpay_order_id) {
+        order.status = 'FAILED';
+        order.failureReason = 'Payment order ID mismatch';
+        order.updatedAt = new Date().toISOString();
+        saveOrders(orders);
+        return res.status(400).json({
+          success: false,
+          error: 'Payment order ID mismatch.',
+        });
+      }
+
+      // Verify amount in subunits
+      const expectedSubunits = getAmountInSubunits(order.finalPrice, order.currency);
+      if (payment.amount && payment.amount < expectedSubunits) {
+        order.status = 'FAILED';
+        order.failureReason = `Amount paid (${payment.amount}) is less than expected (${expectedSubunits})`;
+        order.updatedAt = new Date().toISOString();
+        saveOrders(orders);
+        return res.status(400).json({
+          success: false,
+          error: 'Amount paid does not match order total.',
+        });
+      }
+
+      // Verify status: captured or authorized
+      if (payment.status === 'authorized') {
+        try {
+          await rzp.payments.capture(razorpay_payment_id, payment.amount, payment.currency);
+        } catch (captureErr) {
+          console.warn('[Razorpay Capture Notice]:', captureErr);
+        }
+      } else if (payment.status !== 'captured') {
+        order.status = 'FAILED';
+        order.failureReason = `Gateway status is ${payment.status}`;
+        order.updatedAt = new Date().toISOString();
+        saveOrders(orders);
+        return res.status(400).json({
+          success: false,
+          error: `Payment is not completed. Gateway status: ${payment.status}`,
+        });
+      }
+
+      // Authoritative State Transition: Mark order as PAID
+      order.status = 'PAID';
+      order.razorpayPaymentId = razorpay_payment_id;
+      order.razorpaySignature = razorpay_signature;
+      order.paidAt = new Date().toISOString();
+      order.updatedAt = new Date().toISOString();
+      order.paymentMethod = payment.method || 'razorpay';
+      saveOrders(orders);
+
+      // Record discount usage if applied
+      if (order.discountCode) {
+        recordDiscountUsageInternal(
+          order.discountCode,
+          order.customer.email,
+          order.planId,
+          order.finalPrice
+        );
+      }
+
+      console.log(
+        `[Order Confirmed] Order ${order.orderNumber} successfully marked PAID. Total: ${order.currencySymbol}${order.finalPrice}`
+      );
+
+      return res.json({
+        success: true,
+        orderNumber: order.orderNumber,
+        transactionId: razorpay_payment_id,
+        order,
+      });
+    } catch (err: any) {
+      console.error('[Verify Payment Exception]:', err);
+      return res.status(500).json({
+        success: false,
+        error: 'Error verifying payment. Please contact support.',
+      });
+    }
+  });
+
+  // POST /api/razorpay/cancel-order (Customer dismissed checkout popup)
+  app.post('/api/razorpay/cancel-order', (req, res) => {
+    const { orderId } = req.body || {};
+    if (orderId) {
+      const orders = loadOrders();
+      const order = orders.find((o) => o.id === orderId || o.razorpayOrderId === orderId);
+      if (order && order.status === 'PAYMENT_PENDING') {
+        order.status = 'CANCELLED';
+        order.updatedAt = new Date().toISOString();
+        saveOrders(orders);
+      }
+    }
+    return res.json({ success: true });
+  });
+
+  // POST /api/razorpay/payment-failed (Payment failure callback)
+  app.post('/api/razorpay/payment-failed', (req, res) => {
+    const { internalOrderId, error } = req.body || {};
+    if (internalOrderId) {
+      const orders = loadOrders();
+      const order = orders.find((o) => o.id === internalOrderId || o.razorpayOrderId === internalOrderId);
+      if (order && order.status !== 'PAID') {
+        order.status = 'FAILED';
+        order.failureReason = error?.description || error?.reason || 'Payment failed';
+        order.updatedAt = new Date().toISOString();
+        saveOrders(orders);
+      }
+    }
+    return res.json({ success: true });
+  });
+
+  // POST /api/razorpay/webhook (Secure Razorpay webhook for asynchronous reconciliation)
+  app.post('/api/razorpay/webhook', async (req, res) => {
+    try {
+      const creds = getRazorpayCredentials();
+      const webhookSecret = creds.webhookSecret || creds.keySecret;
+
+      if (!webhookSecret) {
+        console.error('[Razorpay Webhook] Webhook secret not configured on server.');
+        return res.status(500).json({ success: false, error: 'Razorpay webhook secret not configured on server' });
+      }
+
+      const signature = (req.headers['x-razorpay-signature'] as string) || '';
+      if (!signature) {
+        console.warn('[Razorpay Webhook] Missing x-razorpay-signature header');
+        return res.status(400).json({ success: false, error: 'Missing x-razorpay-signature header' });
+      }
+
+      const rawBody = (req as any).rawBody || Buffer.from(JSON.stringify(req.body));
+      const expectedSignature = crypto
+        .createHmac('sha256', webhookSecret)
+        .update(rawBody)
+        .digest('hex');
+
+      if (signature !== expectedSignature) {
+        console.warn('[Razorpay Webhook] Signature verification failed');
+        return res.status(400).json({ success: false, error: 'Invalid webhook signature' });
+      }
+
+      const eventPayload = req.body || {};
+      const eventId = (req.headers['x-razorpay-event-id'] as string) || eventPayload.id || `evt_${Date.now()}`;
+
+      // Idempotency: prevent processing duplicate webhook deliveries
+      const processedEvents = loadProcessedWebhooks();
+      if (processedEvents.includes(eventId)) {
+        return res.status(200).json({ success: true, status: 'already_processed', eventId });
+      }
+
+      processedEvents.push(eventId);
+      if (processedEvents.length > 5000) {
+        processedEvents.splice(0, processedEvents.length - 5000);
+      }
+      saveProcessedWebhooks(processedEvents);
+
+      const eventName = eventPayload.event;
+      const orders = loadOrders();
+
+      if (eventName === 'payment.captured' || eventName === 'order.paid') {
+        const paymentEntity = eventPayload.payload?.payment?.entity;
+        const orderEntity = eventPayload.payload?.order?.entity;
+        const rzpOrderId = (paymentEntity && paymentEntity.order_id) || (orderEntity && orderEntity.id);
+        const rzpPaymentId = paymentEntity ? paymentEntity.id : undefined;
+
+        if (rzpOrderId) {
+          const targetOrder = orders.find((o) => o.razorpayOrderId === rzpOrderId);
+          if (targetOrder && targetOrder.status !== 'PAID') {
+            targetOrder.status = 'PAID';
+            targetOrder.paidAt = new Date().toISOString();
+            targetOrder.updatedAt = new Date().toISOString();
+            if (rzpPaymentId) targetOrder.razorpayPaymentId = rzpPaymentId;
+            if (paymentEntity?.method) targetOrder.paymentMethod = paymentEntity.method;
+            saveOrders(orders);
+
+            if (targetOrder.discountCode) {
+              recordDiscountUsageInternal(
+                targetOrder.discountCode,
+                targetOrder.customer.email,
+                targetOrder.planId,
+                targetOrder.finalPrice
+              );
+            }
+            console.log(`[Razorpay Webhook] Order ${targetOrder.orderNumber} successfully marked as PAID`);
+          }
+        }
+      } else if (eventName === 'payment.failed') {
+        const paymentEntity = eventPayload.payload?.payment?.entity;
+        const rzpOrderId = paymentEntity && paymentEntity.order_id;
+        if (rzpOrderId) {
+          const targetOrder = orders.find((o) => o.razorpayOrderId === rzpOrderId);
+          if (targetOrder && targetOrder.status !== 'PAID') {
+            targetOrder.status = 'FAILED';
+            targetOrder.failureReason =
+              paymentEntity.error_description || paymentEntity.error_reason || 'Payment failed';
+            targetOrder.updatedAt = new Date().toISOString();
+            saveOrders(orders);
+            console.log(
+              `[Razorpay Webhook] Order ${targetOrder.orderNumber} marked as FAILED: ${targetOrder.failureReason}`
+            );
+          }
+        }
+      }
+
+      return res.status(200).json({ success: true, received: true, event: eventName });
+    } catch (err: any) {
+      console.error('[Razorpay Webhook Error]:', err);
+      return res.status(500).json({ success: false, error: 'Internal webhook processing error' });
+    }
+  });
+
+  // GET /api/admin/orders (Owner only: list customer orders)
+  app.get('/api/admin/orders', requireAdminAuth, (req, res) => {
+    const orders = loadOrders();
+    const sorted = [...orders].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    res.json({ success: true, orders: sorted });
+  });
+
+  // GET /api/admin/orders/:id (Owner only: retrieve single order details)
+  app.get('/api/admin/orders/:id', requireAdminAuth, (req, res) => {
+    const orders = loadOrders();
+    const order = orders.find(
+      (o) => o.id === req.params.id || o.orderNumber === req.params.id || o.razorpayOrderId === req.params.id
+    );
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Order not found' });
+    }
+    res.json({ success: true, order });
   });
 
   // =========================================================================

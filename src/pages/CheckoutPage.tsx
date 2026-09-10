@@ -210,6 +210,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [transactionId, setTransactionId] = useState('');
+  const [paymentError, setPaymentError] = useState('');
+  const [confirmedOrder, setConfirmedOrder] = useState<{
+    orderNumber: string;
+    transactionId: string;
+    planName: string;
+    amountFormatted: string;
+    discountFormatted?: string;
+    discountLabel?: string;
+  } | null>(null);
 
   // Load session storage plan if present
   useEffect(() => {
@@ -249,6 +258,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
   };
 
   const handleProceedPayment = async () => {
+    setPaymentError('');
     if (!validateForm()) {
       // scroll to first error
       window.scrollTo({ top: 300, behavior: 'smooth' });
@@ -257,44 +267,163 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
 
     setIsProcessing(true);
 
-    // SECURITY: Validate discount code against authoritative backend before processing
-    if (appliedDiscount && appliedDiscount.code) {
-      const recheck = await validateDiscountCode({
-        code: appliedDiscount.code,
-        planId: planDetails.id,
-        rawPrice: planDetails.rawPrice,
-        email,
-        currencySymbol: countryConfig.symbol,
-        currencyCode: countryConfig.currency,
+    try {
+      // 1. Authoritative server-side order creation
+      const activeCode = manualPromoCode || (appliedDiscount ? appliedDiscount.code : undefined);
+      const res = await fetch('/api/razorpay/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          planId: planDetails.id,
+          countryCode: selectedCountry,
+          promoCode: activeCode,
+          customer: {
+            fullName: fullName.trim(),
+            email: email.trim(),
+            phone: phone.trim(),
+            company: company.trim() || undefined,
+            billingAddress: billingAddress.trim() || undefined,
+            city: city.trim() || undefined,
+            stateRegion: stateRegion.trim() || undefined,
+            postalCode: postalCode.trim() || undefined,
+            projectDetails: projectDetails.trim() || undefined,
+          },
+        }),
       });
 
-      if (!recheck.valid) {
+      const data = await res.json();
+      if (!res.ok || !data.success) {
         setIsProcessing(false);
-        setAppliedDiscount(null);
-        setPromoError(recheck.error || 'DISCOUNT VALIDATION FAILED');
-        window.scrollTo({ top: 400, behavior: 'smooth' });
+        setPaymentError(data.error || 'Unable to initiate payment with gateway. Please try again.');
         return;
       }
-    }
 
-    // Simulate bank-grade transaction authorization
-    setTimeout(async () => {
-      // Authoritative backend record of usage
-      if (appliedDiscount && appliedDiscount.code) {
-        await recordDiscountUsage({
-          code: appliedDiscount.code,
-          email,
-          planId: planDetails.id,
-          finalPrice: appliedDiscount.finalPrice || planDetails.rawPrice,
-        });
+      // 2. Ensure Razorpay Checkout script is loaded
+      if (typeof (window as any).Razorpay === 'undefined') {
+        await new Promise<void>((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error('Failed to load Razorpay SDK'));
+          document.body.appendChild(script);
+        }).catch(() => {});
       }
 
+      if (typeof (window as any).Razorpay === 'undefined') {
+        setIsProcessing(false);
+        setPaymentError('Razorpay Checkout SDK is unavailable. Please check your network and refresh.');
+        return;
+      }
+
+      // 3. Open Razorpay Standard Checkout
+      const options: any = {
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: 'YOUMATTERS',
+        description: `${data.planName} — Digital Luxury & Performance`,
+        image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=256&auto=format&fit=crop',
+        order_id: data.orderId,
+        prefill: {
+          name: fullName.trim(),
+          email: email.trim(),
+          contact: phone.trim(),
+          ...(selectedMethod === 'upi' && upiId.trim() ? { vpa: upiId.trim() } : {}),
+        },
+        notes: {
+          internalOrderId: data.internalOrderId,
+          orderNumber: data.orderNumber,
+          planId: planDetails.id,
+          countryCode: selectedCountry,
+        },
+        theme: {
+          color: '#5E0ED7',
+          backdrop_color: 'rgba(0, 0, 0, 0.85)',
+        },
+        modal: {
+          ondismiss: async () => {
+            setIsProcessing(false);
+            setPaymentError('Payment window was closed. Your card was not charged.');
+            try {
+              await fetch('/api/razorpay/cancel-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderId: data.internalOrderId }),
+              });
+            } catch {
+              // ignore
+            }
+          },
+        },
+        handler: async (response: any) => {
+          // 4. Server-Side HMAC verification and authoritative order status update
+          try {
+            const verifyRes = await fetch('/api/razorpay/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                internalOrderId: data.internalOrderId,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+
+            const verifyData = await verifyRes.json();
+
+            if (verifyRes.ok && verifyData.success) {
+              setTransactionId(response.razorpay_payment_id || data.orderNumber);
+              setConfirmedOrder({
+                orderNumber: data.orderNumber,
+                transactionId: response.razorpay_payment_id || data.orderNumber,
+                planName: data.planName || t.pricing[planDetails.nameKey] || planDetails.id.toUpperCase(),
+                amountFormatted:
+                  appliedDiscount?.formattedFinal ||
+                  `${data.currencySymbol || countryConfig.symbol}${data.finalPrice?.toLocaleString('en-IN')}`,
+                discountFormatted: appliedDiscount?.formattedDiscount,
+                discountLabel: appliedDiscount?.appliedLabel,
+              });
+              setPaymentSuccess(true);
+              setPaymentError('');
+              window.scrollTo({ top: 100, behavior: 'smooth' });
+            } else {
+              setPaymentError(
+                verifyData.error || 'Payment signature verification failed. Please contact YOUMATTERS support.'
+              );
+            }
+          } catch (verifyErr) {
+            console.error('Verification network error:', verifyErr);
+            setPaymentError('Network error while verifying payment. Please contact concierge support.');
+          } finally {
+            setIsProcessing(false);
+          }
+        },
+      };
+
+      const rzpInstance = new (window as any).Razorpay(options);
+
+      rzpInstance.on('payment.failed', (failResp: any) => {
+        setIsProcessing(false);
+        const reason =
+          failResp?.error?.description || failResp?.error?.reason || 'Payment could not be completed.';
+        setPaymentError(`Payment failed: ${reason}`);
+
+        fetch('/api/razorpay/payment-failed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            internalOrderId: data.internalOrderId,
+            error: failResp?.error,
+          }),
+        }).catch(() => {});
+      });
+
+      rzpInstance.open();
+    } catch (err: any) {
+      console.error('Checkout error:', err);
       setIsProcessing(false);
-      const randomRef = 'YM-TXN-' + Math.floor(100000 + Math.random() * 900000);
-      setTransactionId(randomRef);
-      setPaymentSuccess(true);
-      window.scrollTo({ top: 100, behavior: 'smooth' });
-    }, 1800);
+      setPaymentError(err?.message || 'An unexpected error occurred during checkout.');
+    }
   };
 
   const handlePrintReceipt = () => {
@@ -355,8 +484,16 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
             <div className="rounded-[24px] bg-white/[0.03] border border-white/10 p-6 sm:p-8 text-left space-y-4 max-w-xl mx-auto">
               <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm">
                 <span className="text-[#888888] font-mono uppercase">{t.checkout.transactionReference}</span>
-                <span className="font-mono font-black text-[#5E0ED7]">{transactionId}</span>
+                <span className="font-mono font-black text-[#5E0ED7]">
+                  {confirmedOrder?.transactionId || transactionId}
+                </span>
               </div>
+              {confirmedOrder?.orderNumber && (
+                <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm">
+                  <span className="text-[#888888] font-mono uppercase">ORDER NUMBER</span>
+                  <span className="font-mono font-bold text-white uppercase">{confirmedOrder.orderNumber}</span>
+                </div>
+              )}
               <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm">
                 <span className="text-[#888888] font-mono uppercase">{t.checkout.clientName}</span>
                 <span className="font-bold text-white uppercase">{fullName}</span>
@@ -364,19 +501,25 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
               <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm">
                 <span className="text-[#888888] font-mono uppercase">{t.checkout.selectedPlan}</span>
                 <span className="font-bold text-white uppercase">
-                  {t.pricing[planDetails.nameKey] || planDetails.id.toUpperCase()}
+                  {confirmedOrder?.planName || t.pricing[planDetails.nameKey] || planDetails.id.toUpperCase()}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm">
                 <span className="text-[#888888] font-mono uppercase">{t.checkout.amountPaid}</span>
                 <span className="font-black text-xl text-white font-mono">
-                  {appliedDiscount?.formattedFinal || formatIndianCurrency(planDetails.rawPrice, countryConfig.symbol)}
+                  {confirmedOrder?.amountFormatted ||
+                    appliedDiscount?.formattedFinal ||
+                    formatIndianCurrency(planDetails.rawPrice, countryConfig.symbol)}
                 </span>
               </div>
-              {appliedDiscount && (
+              {(confirmedOrder?.discountFormatted || appliedDiscount) && (
                 <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs sm:text-sm text-[#5E0ED7]">
-                  <span className="font-mono uppercase font-bold">{appliedDiscount.appliedLabel}</span>
-                  <span className="font-mono font-bold">−{appliedDiscount.formattedDiscount}</span>
+                  <span className="font-mono uppercase font-bold">
+                    {confirmedOrder?.discountLabel || appliedDiscount?.appliedLabel}
+                  </span>
+                  <span className="font-mono font-bold">
+                    −{confirmedOrder?.discountFormatted || appliedDiscount?.formattedDiscount}
+                  </span>
                 </div>
               )}
             </div>
@@ -929,6 +1072,17 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOpenMenu }) => {
                     <p className="text-[11px] text-[#DDDDDD] font-medium leading-snug">
                       Promotional code {appliedDiscount.code} is applied. You are saving {appliedDiscount.formattedDiscount} on this order.
                     </p>
+                  </div>
+                )}
+
+                {/* Payment Gateway Error Alert */}
+                {paymentError && (
+                  <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-mono flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <span className="font-bold uppercase block">PAYMENT NOTICE</span>
+                      <span className="leading-relaxed block">{paymentError}</span>
+                    </div>
                   </div>
                 )}
 

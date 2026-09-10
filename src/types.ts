@@ -172,3 +172,59 @@ export interface FeedbackRewardClaim {
   hasConsentedToPublic: boolean;
 }
 
+export type PaymentStatus = 'CREATED' | 'PAYMENT_PENDING' | 'PAID' | 'FAILED' | 'CANCELLED';
+
+export interface CustomerDetails {
+  fullName: string;
+  email: string;
+  phone: string;
+  company?: string;
+  billingAddress?: string;
+  city?: string;
+  stateRegion?: string;
+  postalCode?: string;
+  projectDetails?: string;
+}
+
+export interface OrderItem {
+  id: string;
+  orderNumber: string;
+  planId: string;
+  planName: string;
+  countryCode: string;
+  currency: string;
+  currencySymbol: string;
+  basePrice: number;
+  discountCode?: string;
+  discountAmount: number;
+  finalPrice: number;
+  customer: CustomerDetails;
+  status: PaymentStatus;
+  paymentMethod?: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  razorpaySignature?: string;
+  createdAt: string;
+  updatedAt: string;
+  paidAt?: string;
+  failureReason?: string;
+}
+
+export interface RazorpayOrderResponse {
+  success: boolean;
+  error?: string;
+  keyId?: string;
+  orderId?: string;
+  amount?: number;
+  currency?: string;
+  internalOrderId?: string;
+  orderNumber?: string;
+  planName?: string;
+  basePrice?: number;
+  finalPrice?: number;
+  discountAmount?: number;
+  currencySymbol?: string;
+  customer?: CustomerDetails;
+}
+
+
